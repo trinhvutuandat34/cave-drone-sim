@@ -24,23 +24,32 @@ def test_map_marks_the_wall_and_carves_the_way_to_it():
     assert m.L[w] == L_MAX and m.L[tuple(m.cells([[2.0, 0, 0]])[0])] < 0   # rock at the wall, free before it
     assert m.L[tuple(m.cells([[8.0, 0, 0]])[0])] == 0                       # behind it: never seen
     assert np.all(np.abs(m.occupied()[:, 0] - 5.25) < 1e-9)
+    assert m.free_along(np.zeros(3), np.array([[1.0, 0, 0]]), 8.0)[0] == 5.0               # up to the wall cell
+    assert m.free_along(np.zeros(3), np.array([[-1.0, 0, 0]]), 8.0)[0] == 0.5              # never seen: blocks
+    assert m.free_along(np.zeros(3), np.array([[-1.0, 0, 0]]), 4.0, unknown_blocks=False)[0] == 4.0
 
 
-def test_reaches_the_entrance_and_maps_the_rock_there():
+def test_enters_the_cave_without_hits_and_maps_the_rock():
     sim = Simulator(MAPS / "rescue_easy", 1, TeamAgent, lidar="lite", seed=0)
     try:
         d = sim.drones[0]
         entrance = np.array(sim.meta["entrance"])
-        while sim.step() and sim.t < 20.0:
+        closest = np.inf
+        while sim.step() and sim.t < 45.0:
             assert d.error is None, d.error
-        assert np.linalg.norm(d.true_pos() - entrance) < 3.0
-        assert d.hits == [] and d.status == "flying"
+            closest = min(closest, np.linalg.norm(d.true_pos() - entrance))
+        assert closest < 3.0                                       # step 2: through the entrance
+        assert d.hits == [] and d.status == "flying"               # step 4: no rock touched ...
+        assert d.true_pos()[0] > 45.0                              # ... on the way 30+ m down the tunnel
         occ = sim.agents[0].map.occupied()
-        rock = surface_points(MAPS / "rescue_easy", d.true_pos(), 40.0)    # the whole way from base is mapped
+        mid = d.true_pos() / 2
+        rock = surface_points(MAPS / "rescue_easy", mid, np.linalg.norm(mid) + 20.0)   # all the way from base
         off = cKDTree(rock).query(occ)[0]
-        assert len(occ) > 1000
-        # a cell centre is <= 0.43 m from rock in it; the few misses are the base station, not in the cave mesh
-        assert np.mean(off < RES) > 0.99, np.percentile(off, [50, 95, 99])
+        assert len(occ) > 5000
+        # step 3: a cell centre is <= 0.43 m from rock in it; a return off by a little (attitude error, what
+        # deskew leaves) lands one cell over (<= 0.75 m). The rest: odometry drift (the map is in the odom
+        # frame, the mesh in the world's) and the base station, not in the cave mesh. Measured: 98.9-99.2 %.
+        assert np.median(off) < 0.3 and np.mean(off < 1.5 * RES) > 0.98, np.percentile(off, [50, 95, 99])
     finally:
         sim.close()
 
