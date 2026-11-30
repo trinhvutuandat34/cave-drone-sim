@@ -112,3 +112,18 @@ def test_rescue_sensor_and_planning_contract():
     a.approach = [obs.pos.copy()]
     a.step(obs)
     assert a.enter_i == 1  # hand over to the map at the public entrance, without a blind extra leg
+
+
+def test_rescue_cruise_uses_open_passages():
+    """Aimed at a point at most 2 m ahead, the PID settled near 1.5 m/s even in open passages."""
+    a = Agent(0, 1, {"base": [0, 0, 1.5], "target": [150, -240, 20], "agent_hz": 10,
+                     "lidar_channels": 16, "lidar_azimuth_steps": 256, "lidar_max_range": 35, "n_artifacts": 1})
+    a.rescue_target = np.array([50., 0., 1.5])
+    a.line_clear = lambda p, q: True
+    a.path, a.path_i = [np.array([x, 0., 1.5]) for x in np.arange(0, 40, 0.5)], 0
+    ring = np.linspace(0, 2 * np.pi, 64, endpoint=False)
+    obs = SimpleNamespace(pos=np.array([10., 0., 1.5]), vel=np.array([2.0, 0, 0]),
+                          lidar=np.c_[np.zeros(64), 4 * np.cos(ring), 4 * np.sin(ring)])   # rock 4 m away
+    assert np.linalg.norm(a.follow(obs, v_cap=2.5)) > 2.3
+    obs.lidar[:, 1:] /= 4                                                                  # rock 1 m away
+    assert np.linalg.norm(a.follow(obs, v_cap=2.5)) <= 0.6 + 1.5 * 0.5 + 1e-9

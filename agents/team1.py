@@ -37,6 +37,8 @@ CLAIM_COST = 50.0                           # m-equivalent penalty for going the
 TEAM_COST = 30.0                            # m-equivalent penalty for a block a teammate already flew through
 REPLAN_S = 1.5
 V_MAX = 3.0
+V_RESCUE = 2.5                              # m/s cap on rescue maps; the rock-clearance cap still slows narrow passages
+RESCUE_LOOK = 3.0                           # m: PID aim point ahead on rescue maps; cruise settles near 0.96x this
 BRAKE = 2.0                                 # m/s^2 assumed when limiting speed by free distance ahead
 V_HOME = 2.5                                # m/s, most we assume when budgeting the trip home
 ANCHOR_S = 5.0                              # s of early scans (odometry still ~exact) kept as the base reference
@@ -327,7 +329,10 @@ class TeamAgent(Agent):
             delta = pos - self.rescue_target
             delta[:, 2] *= 0.4
             score += 2.0 * np.linalg.norm(delta, axis=1)
-            score += 1.0 * np.abs(pos[:, 2] - obs.pos[2])
+            # No penalty for leaving our current height: it held the drone on whatever level it had dropped
+            # to. Small clusters are mostly LiDAR shadow on chamber floors, not tunnel mouths (seed 0: a
+            # 14-19-cell floor pocket beat the 76-89-cell passage up to the survivor for 60 s).
+            score += 10.0 * (sizes[lab[tuple(idx.T)] - 1] < 30)
             score += 30.0 * np.maximum(1.0 - rock_clear[tuple(idx.T)], 0.0)
         if self.team_blocks:    # a teammate has been there: leftovers, worth it only when nothing fresh is near
             blocks = np.floor(pos / BLOCK).astype(int)
@@ -467,7 +472,7 @@ class TeamAgent(Agent):
         near = range(self.path_i, min(self.path_i + 12, len(self.path)))
         self.path_i = min(near, key=lambda i: np.linalg.norm(self.path[i] - obs.pos))
         k = min(self.path_i + 1, len(self.path) - 1)
-        while k + 1 < len(self.path) and np.linalg.norm(self.path[k + 1] - obs.pos) < 2.0 \
+        while k + 1 < len(self.path) and np.linalg.norm(self.path[k + 1] - obs.pos) < RESCUE_LOOK \
                 and self.line_clear(obs.pos, self.path[k + 1]):
             k += 1
         v = self.flight.update(self.path[k] - obs.pos, obs.vel, 1.0 / self.info["agent_hz"])
@@ -718,7 +723,7 @@ class TeamAgent(Agent):
             xy = 0.8 * to[:2]
             v = np.array([*xy * min(1.0, 0.5 / max(np.linalg.norm(xy), 1e-6)), vz])
         else:
-            v = self.follow(obs, v_cap=2.0 if self.rescue_target is not None else V_MAX) if self.path else (
+            v = self.follow(obs, v_cap=V_RESCUE if self.rescue_target is not None else V_MAX) if self.path else (
                 self.escape(obs) if self.rescue_target is not None else np.zeros(3))
             if self.mode == "explore" and self.rescue_target is not None:
                 survivor = next((d for d in obs.detections if d.type == "survivor"), None)
@@ -756,7 +761,7 @@ class TeamAgent(Agent):
             if self.roof_gap < 0.8 and obs.vel[2] > 0.2:
                 v[2] = min(v[2], max(-1.2, 0.7 - obs.range_down))
             v[2] = max(v[2], 0.7 - obs.range_down) if np.isfinite(obs.range_down) else max(v[2], -0.5)
-            v *= min(1.0, 2.0 / max(np.linalg.norm(v), 1e-9))
+            v *= min(1.0, V_RESCUE / max(np.linalg.norm(v), 1e-9))
 
         # No progress along the path (a gap we can't fit, a target behind rock): give up on that goal.
         left = self.togo(obs)

@@ -1,29 +1,56 @@
 # Autonomous rescue test progress and results
 
-Report date: **2026-11-05, Asia/Seoul**. All mission times below are **simulated seconds**.
+Report date: **2026-12-01, Asia/Seoul**. All mission times below are **simulated seconds**.
 
-The final flight code completed **both tested seeds (0 and 1)**: it entered the cave,
-rescued the survivor, returned, and landed inside the required base radius. These
-results describe the two tested seeds, not reliability across all seeds.
+The current flight code completed **all ten seeds tested (0–9)** on the course's unmodified
+simulator: it entered the cave, rescued the survivor, returned, and landed inside the required
+base radius. Mean lap time **608.2 s**.
 
 ## Final autonomous results
 
 | Seed | Result | Rescue time | Mission time | Landing distance | Battery remaining | Contacts / maximum impact |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| 0 | Pass | 363.3 s | 640.6 s | 2.73 m | 43.4% | 1 / 0.39 m/s |
-| 1 | Pass | 451.2 s | 720.6 s | 0.92 m | 36.5% | 2 / 0.92 m/s |
+| 0 | Pass | 423.8 s | 645.1 s | 1.58 m | 41.9% | 2 / 0.95 m/s |
+| 1 | Pass | 424.7 s | 637.9 s | 1.13 m | 42.4% | 4 / 0.99 m/s |
+| 2 | Pass | 307.1 s | 528.0 s | 1.14 m | 52.1% | 1 / 0.45 m/s |
+| 3 | Pass | 410.3 s | 678.2 s | 2.61 m | 39.3% | 4 / 0.53 m/s |
+| 4 | Pass | 317.2 s | 565.2 s | 1.12 m | 49.0% | 3 / 0.51 m/s |
+| 5 | Pass | 330.4 s | 563.8 s | 1.39 m | 49.0% | 2 / 0.49 m/s |
+| 6 | Pass | 371.0 s | 615.5 s | 1.28 m | 44.8% | 2 / 0.85 m/s |
+| 7 | Pass | 399.1 s | 681.7 s | 1.92 m | 38.6% | 9 / 1.17 m/s |
+| 8 | Pass | 378.4 s | 588.0 s | 1.08 m | 46.7% | 4 / 0.79 m/s |
+| 9 | Pass | 362.8 s | 578.7 s | 1.53 m | 47.7% | 2 / 0.78 m/s |
 
-Both results have `finished: true`, `success: true`, `returned: [0]`, a recorded
-rescue time, and empty `crashed`, `out_of_course`, and `battery_dead` lists. Contacts
-were minor; these were not collision-free flights. Landing distances are calculated
-from the final stored true positions, rather than drifting odometry positions.
-The mean lap time across these two tests is **680.6 s**.
+All results have `finished: true`, `success: true`, `returned: [0]`, a recorded rescue time,
+and empty `crashed`, `out_of_course`, and `battery_dead` lists. Contacts include the landing
+touchdown; none came near the 2.0 m/s crash speed. Landing distances are calculated from the
+final stored true positions, rather than drifting odometry positions.
 
-- **Seed 0:** [score and trajectories](runs/team1_rescue_easy_seed0_20261105_223227.json),
-  [progress log](runs/team1_rescue_easy_seed0_20261105_223227_progress.jsonl).
-- **Seed 1:** [score and trajectories](runs/team1_rescue_easy_seed1_20261105_220956.json),
-  [progress log](runs/team1_rescue_easy_seed1_20261105_220956_progress.jsonl).
-- [Complete run archive and status index](runs/README.md).
+Result files are `runs/team1_rescue_easy_seed<N>_<timestamp>.json` with a matching
+`_progress.jsonl`; the [run archive](runs/README.md) links each one.
+
+### Compared with the previous agent
+
+The previous agent (hash `fa6a474a…`, the 2026-11-05 version) was flown on the same unmodified
+simulator for comparison:
+
+| Seed | Previous lap | Current lap | Previous rescue | Current rescue |
+| --- | ---: | ---: | ---: | ---: |
+| 0 | 770.8 s | 645.1 s | 471.6 s | 423.8 s |
+| 1 | 780.0 s | 637.9 s | 456.3 s | 424.7 s |
+| 2 | 765.4 s | 528.0 s | 416.3 s | 307.1 s |
+| 3 | 729.5 s | 678.2 s | 445.4 s | 410.3 s |
+| 4 | 649.6 s | 565.2 s | 374.7 s | 317.2 s |
+| 6 | 917.8 s | 615.5 s | 405.0 s | 371.0 s |
+| Mean | 768.9 s | 611.7 s | 428.2 s | 375.7 s |
+
+The speed-up comes from a longer PID look-ahead (cruise 2.5 m/s instead of about 1.5 m/s in
+open passages) and frontier scoring that no longer holds the drone on its current level; see
+[the agent guide](docs/team1.md#faster-laps-2026-12-01). The cost is more slow contacts in
+the survivor shaft: 11 before landing on these six seeds, against 4. The previous agent's seed 0
+file records hash `f0294a0f…`, the same source with Windows line endings (hashed before the
+evaluator normalised them). Its seed 9 run was killed by an out-of-memory error at 588 s
+after rescuing at 484.9 s, and is not archived.
 
 ## Configuration and success criteria
 
@@ -47,7 +74,7 @@ See the [agent guide](docs/team1.md) and [course rules](docs/student_guide.md).
 ## Progress during development
 
 These records cover different code versions. They are not pooled with the final
-two tests when reporting the final result.
+ten tests when reporting the final result.
 
 | Stage / saved record | Observed result |
 | --- | --- |
@@ -58,8 +85,10 @@ two tests when reporting the final result.
 | [First complete autonomous mission, seed 0](runs/team1_rescue_easy_seed0_20261105_211109.json) | Completed success in 639.6 s using an earlier agent version. |
 | [Earlier seed 1 attempt](runs/team1_rescue_easy_seed1_20261105_211109.json) | Returned and landed at 844.7 s without rescuing the survivor; mission failed. |
 | [3D recovery revision, seed 1](runs/team1_rescue_easy_seed1_20261105_215030.json) | Rescued at 482.6 s; interrupted during return at 564.4 s. Not a completed mission. |
-| [Final seed 1](runs/team1_rescue_easy_seed1_20261105_220956.json) | Completed success in 720.6 s. |
-| [Final seed 0](runs/team1_rescue_easy_seed0_20261105_223227.json) | Completed success in 640.6 s. |
+| [Previous final seed 1](runs/team1_rescue_easy_seed1_20261105_220956.json) | Completed success in 720.6 s (Mac-adjusted simulator). |
+| [Previous final seed 0](runs/team1_rescue_easy_seed0_20261105_223227.json) | Completed success in 640.6 s (Mac-adjusted simulator). |
+| Previous agent on the unmodified simulator, seeds 0–4 and 6 | Six passes, mean lap 768.9 s; see the comparison table above. |
+| Current agent, seeds 0–9 | Ten passes, mean lap 608.2 s. |
 
 The changes leading to the final version included:
 
@@ -70,6 +99,7 @@ The changes leading to the final version included:
 5. Using 3D recovery exclusions so a failed search does not hide a passage above it.
 6. Searching nearby ground outside recorded camera coverage when odometry makes the hint insufficient.
 7. Using scan matching and reacquired GPS on return and landing.
+8. A 3 m PID look-ahead with a 2.5 m/s cap, and frontier scoring without a height penalty (2026-12-01).
 
 Interrupted records are retained for diagnosis. They count as neither completed
 successes nor completed failures. Some legacy records lack a `finished` field;
@@ -77,15 +107,18 @@ the archive index identifies that missing completion metadata explicitly.
 
 ## Tested source identity
 
-Both final result files record the following SHA-256 values. They match the
-checked-in flight sources and the flight code in commit `b469a98`:
+All ten final result files record the following SHA-256 values (computed with LF line
+endings, so they are the same on Windows and macOS). They match the checked-in flight sources:
 
 | File | SHA-256 |
 | --- | --- |
-| `agents/team1.py` | `fa6a474a9b38d3f2044db313b6d9d2bcd4dbaff2b433cef23747f5a67c37d615` |
+| `agents/team1.py` | `1f35cf4964b0765b68e764a6b87d2d9122818d5ab8a3c4b050901c06c1764086` |
 | `agents/flight_control.py` | `2bccf6e6e5f5172d96be3fb1541b77781c9f10cfa7519ebf3756a16a51f6c364` |
 
-The archive update does not change those flight sources. It adds compatibility for
+The previous agent's 2026-11-05 results record `agents/team1.py` as
+`fa6a474a9b38d3f2044db313b6d9d2bcd4dbaff2b433cef23747f5a67c37d615` (commit `b469a98`).
+
+The archive also has compatibility for
 legacy progress metadata: older Python logs sometimes contain `roof_gap: Infinity`.
 The viewer reads that sentinel as missing metadata; new evaluator exports use JSON
 `null`. Original archived measurements, scores and trajectories remain unchanged.
@@ -124,7 +157,7 @@ After following the [environment setup](README.md), activate the environment and
 
 ```bash
 conda activate cave-drone
-python -m agents.eval_rescue --seeds 0 1
+python -m agents.eval_rescue --seeds 0 1 2 3 4 5 6 7 8 9
 ```
 
 The evaluator writes timestamped scores and progress logs into `runs/` and returns a
@@ -142,10 +175,10 @@ To replay an archived autonomous trajectory:
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [seed 0 replay](http://127.0.0.1:8000/viewer/?record=/runs/team1_rescue_easy_seed0_20261105_223227.json&main=map&inset=chase)
-or [seed 1 replay](http://127.0.0.1:8000/viewer/?record=/runs/team1_rescue_easy_seed1_20261105_220956.json&main=map&inset=chase).
+Open [seed 0 replay](http://127.0.0.1:8000/viewer/?record=/runs/team1_rescue_easy_seed0_20261201_041518.json&main=map&inset=chase)
+or [seed 2 replay](http://127.0.0.1:8000/viewer/?record=/runs/team1_rescue_easy_seed2_20261201_044350.json&main=map&inset=chase).
 Press the bottom play button or scrub the timeline. At 16×, these replays take about
-40 s and 45 s respectively. Autonomous headings are reconstructed from recorded
+40 s and 33 s respectively. Autonomous headings are reconstructed from recorded
 positions; full attitude, LiDAR and video were not recorded in these evaluations.
 
 ## Archive scope and limitations
@@ -155,6 +188,6 @@ recordings, routes, CSV output, small diagnostics and historical agent source sn
 The local `runs/env/` environment, `runs/tooling/`, and large `.pkl` / `.pkl.gz`
 debugging snapshots stay local and can be regenerated when needed.
 
-The final agent has only been fully checked on seeds 0 and 1 with zero added target
-error. Seed 2 development records are incomplete or lack completion metadata. The
-optional 20 m target-error challenge and broader seed reliability remain unverified.
+The final agent has been checked on seeds 0–9 with zero added target error, one drone and
+LiDAR lite. The optional 20 m target-error challenge, other maps and multi-drone runs remain
+unverified.
