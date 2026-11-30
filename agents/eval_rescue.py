@@ -30,7 +30,8 @@ def main():
     out.mkdir(exist_ok=True)
     module = importlib.import_module(args.agent)
     agent = module.Agent
-    sources = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in
+    # LF-normalised, like the Git blob: a Windows checkout (CRLF) hashes the same as the Mac one.
+    sources = {p.name: hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest() for p in
                [Path(module.__file__), root / "agents/flight_control.py"]}
     failed = False
     for seed in args.seeds:
@@ -53,6 +54,16 @@ def main():
                                "gps": None if d.last_obs.gps is None else np.round(d.last_obs.gps, 2).tolist(),
                                "roof_gap": float(roof_gap) if np.isfinite(roof_gap) else None,
                                "score": sim.score()}
+                        # Evaluator-side drift (the agent never sees truth): raw odometry, and the agent's
+                        # own corrected frame when it keeps one (team1: world ~= rot_z(yaw) @ odom + t).
+                        true = np.array(d.last_truth["pos"])
+                        row["true"] = true.tolist()
+                        row["drift"] = round(float(np.linalg.norm(d.last_obs.pos - true)), 3)
+                        if hasattr(a, "corr"):
+                            c, s = np.cos(a.corr[0]), np.sin(a.corr[0])
+                            p = d.last_obs.pos
+                            fixed = np.array([c * p[0] - s * p[1], s * p[0] + c * p[1], p[2]]) + a.corr[1]
+                            row["drift_corrected"] = round(float(np.linalg.norm(fixed - true)), 3)
                         trace.write(json.dumps(row, default=lambda x: np.asarray(x).tolist()) + "\n")
                         print(json.dumps({"t": row["t"], "status": row["status"], "mode": row["debug"].get("mode"),
                                           "pos": row["pos"], "goal": row["debug"].get("goal"), "battery": row["battery"]},
