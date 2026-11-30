@@ -20,6 +20,26 @@ ROUTE = ROOT / "runs/team1_route.json"
 KP, KI, KD = 1.2, 0.02, 0.25
 SPEED = 1.5
 ACCEPT_R = 1.2
+PASS_R = 3.0      # m: on the return, a crumb we are already past along the trail counts as reached
+STALL_S = 10.0    # s without getting 0.5 m closer to a waypoint: skip it (it drifted into rock)
+SLIDE_DEG = (30, -30, 60, -60, 90, -90)
+
+
+def slide(obs, v, error):
+    """safe_velocity, but when rock on the straight line stops us, the turned heading that still gets
+    us closest to the goal. Odometry drifts between laying a crumb and flying back to it (1.9 m on
+    seed 0), which can put it just behind a rock edge; a zero command then left us stuck for good."""
+    safe = safe_velocity(obs, v.copy())
+    speed = np.linalg.norm(v)
+    if speed < 1e-6 or np.linalg.norm(safe) > 0.5 * speed:
+        return safe
+    u = error / max(np.linalg.norm(error), 1e-9)
+    for a in np.radians(SLIDE_DEG):
+        c, s = np.cos(a), np.sin(a)
+        turned = safe_velocity(obs, np.array([c * v[0] - s * v[1], s * v[0] + c * v[1], v[2]]))
+        if turned @ u > safe @ u:
+            safe = turned
+    return safe
 
 
 def prepare_route(log_path, out=ROUTE):
@@ -60,6 +80,7 @@ class PIDRescueAgent(Agent):
         self.last_t = None
         self.gps_offset = None
         self.goal = self.wps[0]
+        self.stall = (-1, np.inf, 0.0)  # (waypoint, closest we got to it, when)
         self.crumbs = []
         self.log_file = (ROOT / "runs/team1_pid_log.csv").open("w", newline="", buffering=1)
         self.log = csv.writer(self.log_file)
@@ -106,8 +127,16 @@ class PIDRescueAgent(Agent):
                 near = np.linalg.norm(delta) < ACCEPT_R
                 # Near the floor, its live range is a better height reference than a drifted log.
                 near |= obs.range_down < 2.0 and np.linalg.norm(delta[:2]) < 1.0 and abs(delta[2]) < 2.5
+                if self.mode == "return" and np.linalg.norm(delta) < PASS_R:   # drifted crumb we went past
+                    near |= (obs.pos - self.wps[self.i]) @ (self.wps[self.i + 1] - self.wps[self.i]) > 0
                 if not near:
                     break
+                self.i += 1
+                self.pid.integral[:] = 0
+            d = np.linalg.norm(self.wps[self.i] - obs.pos)
+            if self.stall[0] != self.i or d < self.stall[1] - 0.5:
+                self.stall = (self.i, d, obs.t)
+            elif obs.t - self.stall[2] > STALL_S and self.i < limit:
                 self.i += 1
                 self.pid.integral[:] = 0
             self.goal = self.wps[self.i].copy()
@@ -119,7 +148,7 @@ class PIDRescueAgent(Agent):
         v *= min(1.0, SPEED / max(np.linalg.norm(v), 1e-9))
         v[2] = np.clip(v[2], -self.info["max_speed_z"], self.info["max_speed_z"])
         if self.mode != "home":
-            v = safe_velocity(obs, v)
+            v = slide(obs, v, error)
         turn = (yaw - obs.yaw + np.pi) % (2 * np.pi) - np.pi
         self.log.writerow([round(obs.t, 1), self.mode, self.i, *np.round(error, 3), *np.round(v, 3)])
         return Command(vel=v, yaw_rate=np.clip(1.5 * turn, -0.8, 0.8))

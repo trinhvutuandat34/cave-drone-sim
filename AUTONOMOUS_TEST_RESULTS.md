@@ -101,11 +101,22 @@ This manual flight is a separate reference, not part of the autonomous pass coun
 - [Manual observations and keyboard inputs](runs/manual_20261105_221651.jsonl).
 - [Manual score, trajectories and original viewer history](runs/manual_20261105_221651_mission.json).
 
-The PID exercise was flown on this recording's route on 2026-12-01, seed 0
-([result](runs/team1_pid_rescue_easy_seed0_20261201_094155.json),
-[progress](runs/team1_pid_rescue_easy_seed0_20261201_094155_progress.jsonl)). It rescued the
-survivor at 255.5 s, then stalled on the return near breadcrumb 114 and exhausted the battery at
-1,168.6 s with 75 contacts (worst 1.29 m/s). It has not passed yet.
+## Recorded-route PID exercise
+
+`agents/team1_pid.py` follows the route from this manual recording with a PID controller.
+On seed 0 it passes ([result](runs/team1_pid_rescue_easy_seed0_20261201_004751.json),
+[progress](runs/team1_pid_rescue_easy_seed0_20261201_004751_progress.jsonl)):
+
+| Mission time | Rescue time | Landing distance | Collisions | Result |
+| ---: | ---: | ---: | ---: | --- |
+| 528.1 s | 255.5 s | 0.92 m | 4 (worst 0.84 m/s) | Pass |
+
+The first try with this route ([result](runs/team1_pid_rescue_easy_seed0_20261201_094155.json))
+rescued at the same 255.5 s but stalled on the return and exhausted the battery at 1,168.6 s:
+odometry drift between laying a breadcrumb and flying back to it put the crumb behind a rock
+edge, and the LiDAR brake zeroed the command. See [the agent guide](docs/team1.md) for the fix
+and the [tracking-error plot](docs/team1_pid_error.svg). Only seed 0, the seed the route was
+recorded on, has been flown.
 
 ## Reproduce and inspect
 

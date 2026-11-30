@@ -87,9 +87,16 @@ The latest manual recording, `runs/manual_20261105_221651.jsonl`, completed the 
 in 369.5 s, rescued at 195.4 s, had no collisions and landed 2.09 m from base.
 Its full viewer history and score are saved in
 [`runs/manual_20261105_221651_mission.json`](../runs/manual_20261105_221651_mission.json).
-The separate recorded-route PID exercise was flown on that recording's route on 2026-12-01
-(seed 0): it rescued the survivor at 255.5 s, then stalled on the return near breadcrumb 114
-and exhausted the battery at 1,168.6 s (75 contacts, worst 1.29 m/s). It has not passed yet.
+The separate recorded-route PID exercise (`agents/team1_pid.py`) flies that recording's route
+and passes on seed 0: rescue 255.5 s, lap 528.1 s, landed 0.92 m from base, 4 contacts (worst
+0.84 m/s). The first try on 2026-12-01 rescued at the same time but stalled on the return:
+odometry drifted 1.9 m between laying a breadcrumb and flying back to it, which put the crumb
+behind a rock edge, and the LiDAR brake then zeroed the command for good. The return now slides
+round such edges (the turned heading with the most progress), counts a crumb it has passed as
+reached, and skips a waypoint after 10 s without progress. `python -m agents.team1_pid_plot`
+draws the tracking error from `runs/team1_pid_log.csv` into
+[`docs/team1_pid_error.svg`](team1_pid_error.svg): the error shrinks on every one of the 666
+waypoint legs (median 2.2 m when a waypoint becomes current, 1.3 m when it is reached).
 
 Focused checks:
 
