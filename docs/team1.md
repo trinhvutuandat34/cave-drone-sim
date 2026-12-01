@@ -87,7 +87,9 @@ The latest manual recording, `runs/manual_20261105_221651.jsonl`, completed the 
 in 369.5 s, rescued at 195.4 s, had no collisions and landed 2.09 m from base.
 Its full viewer history and score are saved in
 [`runs/manual_20261105_221651_mission.json`](../runs/manual_20261105_221651_mission.json).
-The separate recorded-route PID exercise has not been validated using that new recording.
+The separate recorded-route PID exercise was flown on that recording's route on 2026-12-01
+(seed 0): it rescued the survivor at 255.5 s, then stalled on the return near breadcrumb 114
+and exhausted the battery at 1,168.6 s (75 contacts, worst 1.29 m/s). It has not passed yet.
 
 Focused checks:
 

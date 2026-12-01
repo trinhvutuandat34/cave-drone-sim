@@ -101,7 +101,11 @@ This manual flight is a separate reference, not part of the autonomous pass coun
 - [Manual observations and keyboard inputs](runs/manual_20261105_221651.jsonl).
 - [Manual score, trajectories and original viewer history](runs/manual_20261105_221651_mission.json).
 
-The new manual recording has not yet been used to validate the separate PID exercise.
+The PID exercise was flown on this recording's route on 2026-12-01, seed 0
+([result](runs/team1_pid_rescue_easy_seed0_20261201_094155.json),
+[progress](runs/team1_pid_rescue_easy_seed0_20261201_094155_progress.jsonl)). It rescued the
+survivor at 255.5 s, then stalled on the return near breadcrumb 114 and exhausted the battery at
+1,168.6 s with 75 contacts (worst 1.29 m/s). It has not passed yet.
 
 ## Reproduce and inspect
 

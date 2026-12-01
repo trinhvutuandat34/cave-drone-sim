@@ -1,8 +1,8 @@
 # Run archive
 
-Portable evidence from the 2026-11-05 development session. See the [autonomous test report](../AUTONOMOUS_TEST_RESULTS.md) for the verified final results and interpretation.
+Portable evidence from the 2026-11-05 development session, plus the 2026-12-01 PID run. See the [autonomous test report](../AUTONOMOUS_TEST_RESULTS.md) for the verified final results and interpretation.
 
-This archive contains **79 data files (12.77 MiB)**, plus this index. Mission times are simulated seconds.
+This archive contains **81 data files (13.64 MiB)**, plus this index. Mission times are simulated seconds.
 
 ## Start with the final autonomous tests
 
@@ -26,6 +26,7 @@ Only those two completed tests belong to the final tested source version. Earlie
 | [team1_pid_rescue_easy_seed0_20261105_191942.json](team1_pid_rescue_easy_seed0_20261105_191942.json) | 0 | Legacy: completion not recorded | — | 85.7 | — | [log](team1_pid_rescue_easy_seed0_20261105_191942_progress.jsonl) |
 | [team1_pid_seed0.json](team1_pid_seed0.json) | 0 | Legacy: completion not recorded | — | 674.6 | — | — |
 | [team1_pid_seed0_retry.json](team1_pid_seed0_retry.json) | 0 | Legacy: completion not recorded | — | 904.1 | — | — |
+| [team1_pid_rescue_easy_seed0_20261201_094155.json](team1_pid_rescue_easy_seed0_20261201_094155.json) | 0 | Completed failure: battery exhausted (route from `manual_20261105_221651`) | 255.5 | 1168.6 | — | [log](team1_pid_rescue_easy_seed0_20261201_094155_progress.jsonl) |
 | [team1_rescue_easy_seed0.json](team1_rescue_easy_seed0.json) | 0 | Legacy: crash | — | 197.7 | — | [log](team1_rescue_easy_seed0_progress.jsonl) |
 | [team1_rescue_easy_seed0_20261105_191518.json](team1_rescue_easy_seed0_20261105_191518.json) | 0 | Legacy: course departure | — | 490.0 | — | [log](team1_rescue_easy_seed0_20261105_191518_progress.jsonl) |
 | [team1_rescue_easy_seed0_20261105_192300.json](team1_rescue_easy_seed0_20261105_192300.json) | 0 | Legacy: completion not recorded | — | 352.8 | — | [log](team1_rescue_easy_seed0_20261105_192300_progress.jsonl) |
