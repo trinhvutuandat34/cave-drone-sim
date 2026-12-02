@@ -1,12 +1,76 @@
 # Autonomous rescue test progress and results
 
-Report date: **2026-12-01, Asia/Seoul**. All mission times below are **simulated seconds**.
+Report date: **2026-12-03, Asia/Seoul**. All mission times below are **simulated seconds**.
 
-The current flight code completed **all ten seeds tested (0–9)** on the course's unmodified
-simulator: it entered the cave, rescued the survivor, returned, and landed inside the required
-base radius. Mean lap time **608.2 s**.
+**20 of 20 missions pass** with the final agent on the instructor's unmodified simulator: standard hint 10/10, median lap 320.6 s (the previous validated version averaged 608.2 s); 20 m hint error 10/10, median 348.8 s. Worst contact 1.17 m/s, every landing within 1.21 m of base. The 300 s median target was not reached.
 
-## Final autonomous results
+## Final autonomous results (hash `0adabf69…`)
+
+One run per seed, flown with `python -m agents.eval_rescue` on the course's unmodified simulator.
+Landing distances are from the stored true trail (first point = base), not from odometry.
+"Survivor reached" is the simulator's rescue time (within 3 m with a clear line); contacts include
+any touchdown bump. This branch's own `cavesim/` carries macOS mesh-chunking changes, so these runs
+were flown from a worktree with the instructor's `cavesim/` (see [Reproduce](#reproduce-and-inspect)).
+
+### Standard hint (target error 0 m)
+
+| Seed | Result | Survivor reached | Lap | Landing from base | Battery left | Contacts / worst | Failure cause |
+| --- | --- | ---: | ---: | ---: | ---: | --- | --- |
+| [0](runs/team1_rescue_easy_seed0_20261203_035630.json) | Pass | 177.9 s | 315.9 s | 0.27 m | 67.5% | 2 / 0.89 m/s | — |
+| [1](runs/team1_rescue_easy_seed1_20261203_043615.json) | Pass | 183.3 s | 320.8 s | 0.35 m | 67.1% | 1 / 0.76 m/s | — |
+| [2](runs/team1_rescue_easy_seed2_20261203_045653.json) | Pass | 220.1 s | 391.7 s | 0.90 m | 60.9% | 1 / 0.56 m/s | — |
+| [3](runs/team1_rescue_easy_seed3_20261203_041632.json) | Pass | 177.9 s | 311.1 s | 0.55 m | 68.0% | 0 / 0.00 m/s | — |
+| [4](runs/team1_rescue_easy_seed4_20261203_053404.json) | Pass | 178.0 s | 312.0 s | 0.16 m | 67.8% | 1 / 0.72 m/s | — |
+| [5](runs/team1_rescue_easy_seed5_20261203_055422.json) | Pass | 185.5 s | 321.9 s | 0.28 m | 67.1% | 0 / 0.00 m/s | — |
+| [6](runs/team1_rescue_easy_seed6_20261203_061758.json) | Pass | 214.8 s | 346.5 s | 0.43 m | 64.8% | 2 / 0.87 m/s | — |
+| [7](runs/team1_rescue_easy_seed7_20261203_064741.json) | Pass | 182.4 s | 320.5 s | 0.60 m | 67.1% | 1 / 0.90 m/s | — |
+| [8](runs/team1_rescue_easy_seed8_20261203_033521.json) | Pass | 188.7 s | 325.6 s | 0.65 m | 66.5% | 1 / 0.40 m/s | — |
+| [9](runs/team1_rescue_easy_seed9_20261203_071733.json) | Pass | 185.1 s | 320.4 s | 1.21 m | 67.1% | 2 / 0.86 m/s | — |
+
+**10/10 pass.** Lap median **320.6 s**, mean 328.6 s (311.1–391.7 s); worst contact 0.90 m/s (a crash needs 2.0 m/s); landing 0.16–1.21 m from base (limit 3 m).
+
+### 20 m hint error (`--target-error 20`)
+
+| Seed | Result | Survivor reached | Lap | Landing from base | Battery left | Contacts / worst | Failure cause |
+| --- | --- | ---: | ---: | ---: | ---: | --- | --- |
+| [0](runs/team1_rescue_easy_err20_seed0_20261203_064418.json) | Pass | 187.0 s | 349.4 s | 0.81 m | 64.6% | 1 / 0.52 m/s | — |
+| [1](runs/team1_rescue_easy_err20_seed1_20261203_070809.json) | Pass | 196.5 s | 329.6 s | 0.40 m | 66.3% | 1 / 0.90 m/s | — |
+| [2](runs/team1_rescue_easy_err20_seed2_20261203_075425.json) | Pass | 189.1 s | 325.3 s | 0.99 m | 66.5% | 1 / 0.60 m/s | — |
+| [3](runs/team1_rescue_easy_err20_seed3_20261203_075425.json) | Pass | 257.1 s | 398.0 s | 0.89 m | 60.2% | 3 / 1.17 m/s | — |
+| [4](runs/team1_rescue_easy_err20_seed4_20261203_033521.json) | Pass | 261.4 s | 393.4 s | 0.40 m | 60.3% | 1 / 0.44 m/s | — |
+| [5](runs/team1_rescue_easy_err20_seed5_20261203_041006.json) | Pass | 213.8 s | 345.2 s | 0.88 m | 65.1% | 2 / 0.78 m/s | — |
+| [6](runs/team1_rescue_easy_err20_seed6_20261203_043945.json) | Pass | 215.5 s | 348.2 s | 1.12 m | 64.6% | 2 / 0.87 m/s | — |
+| [7](runs/team1_rescue_easy_err20_seed7_20261203_051117.json) | Pass | 252.4 s | 385.1 s | 0.14 m | 61.0% | 2 / 0.50 m/s | — |
+| [8](runs/team1_rescue_easy_err20_seed8_20261203_054352.json) | Pass | 197.9 s | 332.9 s | 0.59 m | 65.9% | 0 / 0.00 m/s | — |
+| [9](runs/team1_rescue_easy_err20_seed9_20261203_060808.json) | Pass | 253.4 s | 388.2 s | 0.63 m | 61.0% | 2 / 0.72 m/s | — |
+
+**10/10 pass.** Lap median **348.8 s**, mean 359.5 s (325.3–398.0 s); worst contact 1.17 m/s (a crash needs 2.0 m/s); landing 0.14–1.12 m from base (limit 3 m).
+
+### Failures found by the validation sweeps
+
+The first frozen version of this pass (hash `480ceb4d…`) passed seed 0 (381.7 s) and then
+**crashed on seed 1** at 156.2 s: at the top of the survivor shaft it climbed at 34° and 2.9 m/s
+into the LiDAR's blind cone (above 33° the props hide everything), met rock 1.26 m off, hit at
+1.54 m/s and flipped ([result](runs/team1_rescue_easy_seed1_20261202_195650.json),
+[progress](runs/team1_rescue_easy_seed1_20261202_195650_progress.jsonl), per-tick probe
+`runs/diagnostics/seed1_blind_climb_flip.npz`). Climbs steeper than 25° are now held to 1.5 m/s,
+and every run above was flown again on the fixed code. See
+[the agent guide](docs/team1.md#third-pass-where-the-outbound-leg-loses-time-the-shaft-column-landing-2026-12-02),
+item 9. That sweep's seed 0 pass ([result](runs/team1_rescue_easy_seed0_20261202_192924.json))
+is kept as evidence but not counted.
+
+The second sweep (hash `c5cce6de…`) passed standard seeds 0 and 1 and err20 seeds 0–2, then
+**failed to rescue on standard seed 2**: odometry had drifted 9.3 m by the shaft top, the exact
+hint sat in rock in the agent's frame, nothing reachable came within the 5 m search radius, and the
+drone circled the shaft top for over 130 s (stopped at 310 s, partial progress
+`runs/diagnostics/seed2_drifted_hint_no_rescue_progress.jsonl`). The agent now starts the search
+after 30 s within 5 m + 2% of its odometry of the hint (item 10 of the guide), and all twenty runs
+above were flown on that final code.
+
+## Previous validated version (fallback, hash `1f35cf49…`, commit `f91c059`)
+
+Kept as the fallback (local tag `team1-fallback-f91c059`); restore it with
+`git checkout f91c059 -- agents/team1.py agents/flight_control.py`.
 
 | Seed | Result | Rescue time | Mission time | Landing distance | Battery remaining | Contacts / maximum impact |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
@@ -60,7 +124,7 @@ after rescuing at 484.9 s, and is not archived.
 | Map / drones | `rescue_easy` / 1 |
 | LiDAR | `lite` (16 channels, 256 azimuth steps) |
 | Odometry, IMU and aerodynamic disturbances | Simulator defaults |
-| Added target-coordinate error | 0 m |
+| Added target-coordinate error | 0 m, and 20 m (`--target-error 20`) |
 | Mission limit | 1,200 simulated seconds |
 | Rescue | Within 3 m of the survivor with clear visibility |
 | Return | Land within 3 m horizontally of base |
@@ -88,7 +152,12 @@ ten tests when reporting the final result.
 | [Previous final seed 1](runs/team1_rescue_easy_seed1_20261105_220956.json) | Completed success in 720.6 s (Mac-adjusted simulator). |
 | [Previous final seed 0](runs/team1_rescue_easy_seed0_20261105_223227.json) | Completed success in 640.6 s (Mac-adjusted simulator). |
 | Previous agent on the unmodified simulator, seeds 0–4 and 6 | Six passes, mean lap 768.9 s; see the comparison table above. |
-| Current agent, seeds 0–9 | Ten passes, mean lap 608.2 s. |
+| Fallback agent (`1f35cf49…`, commit `f91c059`), seeds 0–9 | Ten passes, mean lap 608.2 s. |
+| Intermediate (`c2b9190a…`), seeds 0–4 and seeds 0–3 at 20 m error | Nine passes, laps 340.5–386.4 s; worst contact 1.75 m/s (seed 3 shaft). Not committed separately. |
+| First frozen third-pass version (`480ceb4d…`) | Seed 0 pass (381.7 s); **seed 1 crash** at 156.2 s (steep blind climb). Sweep stopped and the code fixed. |
+| Second frozen version (`c5cce6de…`) | Seeds 0 and 1 pass (313.0 s, 320.8 s), seeds 0–2 at 20 m error pass; **seed 2 no rescue** (drift hid the exact hint). Sweep stopped and the code fixed. |
+| Final agent (`0adabf69…`) on this branch's `cavesim/` | 18 of 18 pass; superseded by the unmodified-simulator runs ([`runs/diagnostics/branch_sim/`](runs/diagnostics/branch_sim/)). |
+| Final agent (`0adabf69…`), seeds 0–9 and seeds 0–9 at 20 m error, unmodified simulator | See the final tables above. |
 
 The changes leading to the final version included:
 
@@ -100,6 +169,9 @@ The changes leading to the final version included:
 6. Searching nearby ground outside recorded camera coverage when odometry makes the hint insufficient.
 7. Using scan matching and reacquired GPS on return and landing.
 8. A 3 m PID look-ahead with a 2.5 m/s cap, and frontier scoring without a height penalty (2026-12-01).
+9. Second pass: speed limits that ignore dust and the airframe, roof and leaning-wall brakes in the shaft, the blind column overhead, the 20 m hint search (2026-12-01).
+10. Third pass: clearance-seeking paths, a closing brake, the shaft column over the open middle, landing by the corrected frame, the steep-climb cap, and a search start that allows for odometry drift (2026-12-02).
+    Ablations and the failure analysis are in [the agent guide](docs/team1.md#third-pass-where-the-outbound-leg-loses-time-the-shaft-column-landing-2026-12-02).
 
 Interrupted records are retained for diagnosis. They count as neither completed
 successes nor completed failures. Some legacy records lack a `finished` field;
@@ -107,13 +179,17 @@ the archive index identifies that missing completion metadata explicitly.
 
 ## Tested source identity
 
-All ten final result files record the following SHA-256 values (computed with LF line
+All twenty final result files record the following SHA-256 values (computed with LF line
 endings, so they are the same on Windows and macOS). They match the checked-in flight sources:
 
 | File | SHA-256 |
 | --- | --- |
-| `agents/team1.py` | `1f35cf4964b0765b68e764a6b87d2d9122818d5ab8a3c4b050901c06c1764086` |
-| `agents/flight_control.py` | `2bccf6e6e5f5172d96be3fb1541b77781c9f10cfa7519ebf3756a16a51f6c364` |
+| `agents/team1.py` | `0adabf692d9d17a718a71b64679d8513f118aa39bcd0c21c3ce624b35567ef50` |
+| `agents/flight_control.py` | `045129cba08bbc9fdd6dda499860c9f0ad155e7ac66d8510ee8f76d9b3553eea` |
+
+The fallback version's ten results (commit `f91c059`) record `agents/team1.py` as
+`1f35cf4964b0765b68e764a6b87d2d9122818d5ab8a3c4b050901c06c1764086` and
+`agents/flight_control.py` as `2bccf6e6e5f5172d96be3fb1541b77781c9f10cfa7519ebf3756a16a51f6c364`.
 
 The previous agent's 2026-11-05 results record `agents/team1.py` as
 `fa6a474a9b38d3f2044db313b6d9d2bcd4dbaff2b433cef23747f5a67c37d615` (commit `b469a98`).
@@ -158,7 +234,19 @@ After following the [environment setup](README.md), activate the environment and
 ```bash
 conda activate cave-drone
 python -m agents.eval_rescue --seeds 0 1 2 3 4 5 6 7 8 9
+python -m agents.eval_rescue --seeds 0 1 2 3 4 5 6 7 8 9 --target-error 20
 ```
+
+The final tables were flown with this branch's agents on the instructor's unmodified `cavesim/`
+(this branch's `cavesim/` carries macOS mesh-chunking changes); to do the same:
+
+```bash
+git worktree add --detach ../stock-sim HEAD
+cd ../stock-sim && git checkout origin/main -- cavesim   # origin = the instructor's repository
+```
+
+Runs are deterministic per seed: the same source and seed reproduce the same lap to the 0.1 s
+(seed 0 of the first frozen version gave 381.7 s both under the probe and under the evaluator).
 
 The evaluator writes timestamped scores and progress logs into `runs/` and returns a
 nonzero exit status if a mission fails. To check the focused regressions:
@@ -188,6 +276,19 @@ recordings, routes, CSV output, small diagnostics and historical agent source sn
 The local `runs/env/` environment, `runs/tooling/`, and large `.pkl` / `.pkl.gz`
 debugging snapshots stay local and can be regenerated when needed.
 
-The final agent has been checked on seeds 0–9 with zero added target error, one drone and
-LiDAR lite. The optional 20 m target-error challenge, other maps and multi-drone runs remain
-unverified.
+The final agent has been checked on seeds 0–9 with zero and with 20 m added target error, one
+drone and LiDAR lite. Other maps and multi-drone runs remain unverified.
+
+Remaining limitations of the final agent, from the runs above:
+
+- The standard median lap is 320.6 s, above the 300 s target. The known slow spots are a ledge
+  stall under a low roof (seed 0), a return along the outbound trail when the map route is costlier,
+  and a late turn for home: the agent turns home on a survivor detection within 2 m, while the
+  simulator counts the rescue at 3 m (standard seed 2: rescue at 220.1 s, home turn at 260–270 s).
+  See "Known remaining delays" in [the agent guide](docs/team1.md).
+- With a 20 m hint error the laps are about 30 s longer (median 348.8 s); the slowest searches
+  (seeds 3, 4, 7, 9) reach the survivor 252–261 s in.
+- Laps are chaotic: one run per seed, and a tiny change anywhere moves later laps by tens of seconds
+  (the same code on this branch's `cavesim/` gave laps up to 46.9 s apart on 6 of 18 runs, all passing).
+- The drift-aware search assumes odometry drifts about 2% of the distance flown, as measured on
+  these seeds; much larger drift would delay the search start.

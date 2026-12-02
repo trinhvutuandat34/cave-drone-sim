@@ -2,6 +2,7 @@
 
 python runs/diagnostics/probe.py <seed> <out.npz> [--target-error 20]
 python runs/diagnostics/probe.py --summary <out.npz>
+python runs/diagnostics/probe.py <seed> <out.npz> --variant path/to/team1_variant.py   # an edited copy of the agent
 
 Every 0.1 s it stores one row (COLUMNS) and prints a progress line every 50 s. The aim-point columns say how far
 ahead the PID aim point sits and what stopped it from going further along the path.
@@ -15,7 +16,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-COLUMNS = ["t", "true_speed", "cmd_speed", "nearest_return", "follow_speed", "brake_in", "brake_out", "mode",
+COLUMNS = ["gx", "gy", "gz", "t", "true_speed", "cmd_speed", "nearest_return", "follow_speed", "brake_in", "brake_out", "mode",
            "sim_clearance", "path_points_left", "roof_gap", "climb_cap", "x", "y", "z", "side_cap",
            "aim_dist", "aim_stop", "hits", "last_hit"]
 MODES = {"explore": 0, "return": 1}
@@ -38,8 +39,11 @@ def aim_stop(a, p, q):
     return 5
 
 
-def run(seed, out, target_error):
-    import agents.team1 as mod
+def run(seed, out, target_error, variant):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("variant", variant)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
     from cavesim.config import SimConfig
     from cavesim.sim import Simulator
 
@@ -77,7 +81,7 @@ def run(seed, out, target_error):
                    mode=MODES.get(a.mode, 2), sim_clearance=getattr(d, "clearance", np.nan),
                    path_points_left=len(a.path) - a.path_i if a.path else 0, roof_gap=a.roof_gap,
                    climb_cap=getattr(a, "climb", np.nan), hits=len(d.hits), last_hit=d.hits[-1] if d.hits else 0.0,
-                   **dict(zip("xyz", d.true_pos())))
+                   **dict(zip("xyz", d.true_pos())), **dict(zip(["gx", "gy", "gz"], a.target if a.target is not None else [np.nan] * 3)))
         rows.append([rec.get(c, np.nan) for c in COLUMNS])
         if sim.tick % 500 == 0:
             print(round(sim.t), a.mode, "true", np.round(d.true_pos(), 1).tolist(), "searching", a.searching,
@@ -114,8 +118,9 @@ if __name__ == "__main__":
     ap.add_argument("out", nargs="?")
     ap.add_argument("--target-error", type=float, default=0.0)
     ap.add_argument("--summary", action="store_true")
+    ap.add_argument("--variant", default=str(ROOT / "agents/team1.py"))
     args = ap.parse_args()
     if args.summary:
         summary(args.seed_or_file)
     else:
-        run(int(args.seed_or_file), args.out, args.target_error)
+        run(int(args.seed_or_file), args.out, args.target_error, args.variant)

@@ -16,7 +16,7 @@ class PID:
         return self.kp * error + self.ki * self.integral - self.kd * velocity
 
 
-def safe_velocity(obs, v, brake=2.0):
+def safe_velocity(obs, v, brake=2.0, blind_descent=0.5):
     """Cap the speed so we can stop (brake m/s^2) short of rock in a 0.3 m tube along v."""
     pts = obs.lidar @ body_rotation(obs.roll, obs.pitch, obs.yaw).T
     d = np.linalg.norm(pts, axis=1)
@@ -30,6 +30,6 @@ def safe_velocity(obs, v, brake=2.0):
             cap = max(0.0, np.sqrt(2 * brake * max(along[tube].min() - 0.6, 0)) - 0.3)
             v = v * min(1.0, cap / speed)
     # Infinity also means the ground is beyond the rangefinder's 12 m reach.
-    # Descend slowly until it returns, with the planned path providing enclosure.
-    v[2] = max(v[2], 0.8 - obs.range_down) if np.isfinite(obs.range_down) else max(v[2], -0.5)
+    # Descend at blind_descent until it returns, with the planned path providing enclosure.
+    v[2] = max(v[2], 0.8 - obs.range_down) if np.isfinite(obs.range_down) else max(v[2], -blind_descent)
     return v

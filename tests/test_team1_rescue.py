@@ -12,7 +12,7 @@ def test_rescue_sensor_and_planning_contract():
     a = Agent(0, 1, {"base": [0, 0, 1.5], "target": [150, -240, 20],
                      "lidar_channels": 16, "lidar_azimuth_steps": 256, "lidar_max_range": 35, "n_artifacts": 1})
     assert a.inside(a.cell([150, -240, 20]))
-    obs = SimpleNamespace(pos=np.zeros(3), roll=0, pitch=0, yaw=0,
+    obs = SimpleNamespace(pos=np.zeros(3), vel=np.zeros(3), roll=0, pitch=0, yaw=0,
                           detections=[Detection("survivor", np.array([5, 0, 0]))])
     a.remember(obs)
     assert not a.all_seen()
@@ -138,10 +138,51 @@ def test_rescue_cruise_uses_open_passages():
                           lidar=np.c_[np.zeros(64), 4 * np.cos(ring), 4 * np.sin(ring)])   # rock 4 m away
     obs.roll = obs.pitch = obs.yaw = 0.0
     assert np.linalg.norm(a.follow(obs, v_cap=3.0)) > 2.8
-    obs.lidar[:, 1:] /= 4                                                                  # rock 1 m away
-    assert np.linalg.norm(a.follow(obs, v_cap=3.0)) <= 1.2 + 1.5 * 0.5 + 1e-9
+    obs.lidar[:, 1:] /= 5                                                                  # rock 0.8 m away
+    assert np.linalg.norm(a.follow(obs, v_cap=3.0)) <= 1.2 + 3.0 * 0.3 + 1e-9
     obs.lidar = np.array([[0.0, 0.0, -0.8], [0.5, 0.0, -0.8]])                            # only floor below
     assert np.linalg.norm(a.follow(obs, v_cap=3.0)) > 2.8
+
+
+def test_target_is_the_open_middle_of_its_frontier_face():
+    """The best-scoring cell of a tunnel mouth is the rim nearest the survivor; we aim at the open middle."""
+    a = Agent(0, 1, {"base": [0, 0, 1.5], "target": [150, -240, 20],
+                     "lidar_channels": 16, "lidar_azimuth_steps": 256, "lidar_max_range": 35, "n_artifacts": 1})
+    a.origin, a.shape = np.array([0., -3., -1.]), (40, 12, 12)
+    a.L, a.known = np.zeros(a.shape, np.int8), np.zeros(a.shape, bool)
+    a.flown, a.searched, a.assumed = (np.zeros(a.shape, bool) for _ in range(3))
+    a.known[:25, 3:10, 3:9] = True                       # mapped tunnel, open beyond x = 12.5 m
+    a.known[:28, 2:11, [2, 9]] = a.known[:28, [2, 10], 2:10] = True
+    a.L[:28, 2:11, [2, 9]] = a.L[:28, [2, 10], 2:10] = 3   # walls at y -1.75 / 2.25, floor and roof at z 0.25 / 3.75
+    a.lo, a.hi = np.zeros(3, int), np.array(a.shape) - 1
+    a.rescue_target = np.array([20., 6., 3.5])            # ahead, off to one side and up
+    obs = SimpleNamespace(pos=np.array([1.25, 0.25, 2.0]), vel=np.zeros(3), roll=0, pitch=0, yaw=0)
+    path, goal, _ = a.plan(obs)
+    assert path and goal[0] > 10.0
+    assert abs(goal[1] - 0.25) < 0.6 and abs(goal[2] - 2.0) < 0.6
+
+
+def test_closing_brake_limits_speed_toward_rock_only():
+    """Flying along a wall 0.8 m away is free; flying at it at a slant brakes to stop 0.5 m short."""
+    a = Agent(0, 1, {"base": [0, 0, 1.5], "target": [150, -240, 20], "agent_hz": 10,
+                     "lidar_channels": 16, "lidar_azimuth_steps": 256, "lidar_max_range": 35, "n_artifacts": 1})
+    x = np.arange(-5, 5, 0.1)
+    obs = SimpleNamespace(lidar=np.c_[x, np.full(len(x), 0.8), np.zeros(len(x))], roll=0.0, pitch=0.0, yaw=0.0)
+    along = np.array([3.0, 0.0, 0.0])
+    assert np.allclose(a.closing_brake(obs, along), along)
+    slant = 3.0 * np.array([np.cos(0.6), np.sin(0.6), 0.0])
+    assert np.isclose(a.closing_brake(obs, slant)[1], np.sqrt(6 * 0.3))                   # toward the wall
+    obs.lidar = np.array([[0.1, 0.45, 0.0]])                                              # scraping by: creep on
+    assert np.linalg.norm(a.closing_brake(obs, along)) > 1.0
+
+
+def test_steep_climb_is_held_to_climb_speed():
+    """Up a slope the LiDAR cannot see (over 25 deg), no faster than a straight climb; level flight is free."""
+    obs = SimpleNamespace(roll=0.0, pitch=0.0, yaw=0.0)
+    steep = np.array([2.4, 0.0, 1.6])                                  # 34 deg up at 2.9 m/s (seed 1's flip)
+    assert np.isclose(np.linalg.norm(Agent.blind_climb(obs, steep)), 1.5)
+    for v in ([3.0, 0.0, 0.5], [0.0, 0.0, 1.5], [2.0, 0.0, -2.0]):  # gentle climb, straight climb, descent
+        assert np.allclose(Agent.blind_climb(obs, np.array(v)), v)
 
 
 def test_scan_cleaning_drops_dust_and_airframe():
@@ -180,6 +221,20 @@ def test_blind_column_overhead_is_open_until_seen():
     above = a.cell(obs.pos) + [0, 0, 6]
     assert a.known[tuple(above)] and a.L[tuple(above)] < 0 and a.assumed[tuple(above)]
     assert not a.known[tuple(a.cell(obs.pos) + [0, 0, 9])]          # 4 m at most
+    r8 = np.where(dirs[:, 2] < 0.55, 0.8, np.inf)                  # a crack: walls 0.8 m around
+    crack = replace(obs, lidar=dirs[np.isfinite(r8)] * r8[np.isfinite(r8), None], lidar_ranges=r8)
+    a.integrate(crack)                                              # what we assumed over us is unknown again
+    assert not a.known[tuple(above)] and not a.assumed.any()
+    e = Agent(0, 1, a.info)
+    e.integrate(crack)
+    assert not e.assumed.any()
+    # A shaft 4 m across with us 0.8 m from its east wall: the column goes over its middle, not over us.
+    box = np.minimum(np.where(dirs[:, 0] > 0, 0.8, 3.2) / np.maximum(np.abs(dirs[:, 0]), 1e-9),
+                     2.0 / np.maximum(np.abs(dirs[:, 1]), 1e-9))
+    rb = np.where(dirs[:, 2] < 0.55, box, np.inf)
+    f = Agent(0, 1, a.info)
+    f.integrate(replace(obs, lidar=dirs[np.isfinite(rb)] * rb[np.isfinite(rb), None], lidar_ranges=rb))
+    assert f.assumed[tuple(f.cell(obs.pos + [-1.2, 0, 3]))] and not f.assumed[tuple(f.cell(obs.pos + [0.4, 0, 3]))]
     b = Agent(0, 1, a.info)
     b.roof_gap = 2.4                                                # a roof 2.4 m up: its suction zone is near
     b.integrate(obs)

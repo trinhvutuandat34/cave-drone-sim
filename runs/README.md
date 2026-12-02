@@ -1,29 +1,45 @@
 # Run archive
 
-Portable evidence from the 2026-11-05 development session, plus the 2026-12-01 PID runs and ten-seed tests. See the [autonomous test report](../AUTONOMOUS_TEST_RESULTS.md) for the verified final results and interpretation.
+Portable evidence from the 2026-11-05 development session, plus the 2026-12-01 PID runs and ten-seed tests, and the 2026-12-02/03 final twenty-run validation. See the [autonomous test report](../AUTONOMOUS_TEST_RESULTS.md) for the verified final results and interpretation.
 
-This archive contains **115 data files (18.75 MiB)**, plus this index. Mission times are simulated seconds.
+This archive contains **159 data files (22.33 MiB)**, plus this index. Mission times are simulated seconds.
 
 ## Start with the final autonomous tests
 
-Ten completed tests of the current agent (hash `1f35cf49…`) on the unmodified simulator, one per seed:
+Twenty completed tests of the final agent (hash `0adabf69…`) on the unmodified simulator, one per seed and hint.
 
-- Seed 0: [result](team1_rescue_easy_seed0_20261201_041518.json) and [progress](team1_rescue_easy_seed0_20261201_041518_progress.jsonl).
-- Seed 1: [result](team1_rescue_easy_seed1_20261201_041518.json) and [progress](team1_rescue_easy_seed1_20261201_041518_progress.jsonl).
-- Seed 2: [result](team1_rescue_easy_seed2_20261201_044350.json) and [progress](team1_rescue_easy_seed2_20261201_044350_progress.jsonl).
-- Seed 3: [result](team1_rescue_easy_seed3_20261201_053740.json) and [progress](team1_rescue_easy_seed3_20261201_053740_progress.jsonl).
-- Seed 4: [result](team1_rescue_easy_seed4_20261201_053805.json) and [progress](team1_rescue_easy_seed4_20261201_053805_progress.jsonl).
-- Seed 5: [result](team1_rescue_easy_seed5_20261201_054535.json) and [progress](team1_rescue_easy_seed5_20261201_054535_progress.jsonl).
-- Seed 6: [result](team1_rescue_easy_seed6_20261201_065029.json) and [progress](team1_rescue_easy_seed6_20261201_065029_progress.jsonl).
-- Seed 7: [result](team1_rescue_easy_seed7_20261201_063038.json) and [progress](team1_rescue_easy_seed7_20261201_063038_progress.jsonl).
-- Seed 8: [result](team1_rescue_easy_seed8_20261201_064218.json) and [progress](team1_rescue_easy_seed8_20261201_064218_progress.jsonl).
-- Seed 9: [result](team1_rescue_easy_seed9_20261201_072935.json) and [progress](team1_rescue_easy_seed9_20261201_072935_progress.jsonl).
+Standard hint:
 
-Only those ten belong to the final tested source version. Earlier results, the previous agent's comparison runs, PID experiments and manual flights are kept as separate evidence.
+- Seed 0: [result](team1_rescue_easy_seed0_20261203_035630.json) and [progress](team1_rescue_easy_seed0_20261203_035630_progress.jsonl).
+- Seed 1: [result](team1_rescue_easy_seed1_20261203_043615.json) and [progress](team1_rescue_easy_seed1_20261203_043615_progress.jsonl).
+- Seed 2: [result](team1_rescue_easy_seed2_20261203_045653.json) and [progress](team1_rescue_easy_seed2_20261203_045653_progress.jsonl).
+- Seed 3: [result](team1_rescue_easy_seed3_20261203_041632.json) and [progress](team1_rescue_easy_seed3_20261203_041632_progress.jsonl).
+- Seed 4: [result](team1_rescue_easy_seed4_20261203_053404.json) and [progress](team1_rescue_easy_seed4_20261203_053404_progress.jsonl).
+- Seed 5: [result](team1_rescue_easy_seed5_20261203_055422.json) and [progress](team1_rescue_easy_seed5_20261203_055422_progress.jsonl).
+- Seed 6: [result](team1_rescue_easy_seed6_20261203_061758.json) and [progress](team1_rescue_easy_seed6_20261203_061758_progress.jsonl).
+- Seed 7: [result](team1_rescue_easy_seed7_20261203_064741.json) and [progress](team1_rescue_easy_seed7_20261203_064741_progress.jsonl).
+- Seed 8: [result](team1_rescue_easy_seed8_20261203_033521.json) and [progress](team1_rescue_easy_seed8_20261203_033521_progress.jsonl).
+- Seed 9: [result](team1_rescue_easy_seed9_20261203_071733.json) and [progress](team1_rescue_easy_seed9_20261203_071733_progress.jsonl).
+
+20 m hint error (`--target-error 20`):
+
+- Seed 0: [result](team1_rescue_easy_err20_seed0_20261203_064418.json) and [progress](team1_rescue_easy_err20_seed0_20261203_064418_progress.jsonl).
+- Seed 1: [result](team1_rescue_easy_err20_seed1_20261203_070809.json) and [progress](team1_rescue_easy_err20_seed1_20261203_070809_progress.jsonl).
+- Seed 2: [result](team1_rescue_easy_err20_seed2_20261203_075425.json) and [progress](team1_rescue_easy_err20_seed2_20261203_075425_progress.jsonl).
+- Seed 3: [result](team1_rescue_easy_err20_seed3_20261203_075425.json) and [progress](team1_rescue_easy_err20_seed3_20261203_075425_progress.jsonl).
+- Seed 4: [result](team1_rescue_easy_err20_seed4_20261203_033521.json) and [progress](team1_rescue_easy_err20_seed4_20261203_033521_progress.jsonl).
+- Seed 5: [result](team1_rescue_easy_err20_seed5_20261203_041006.json) and [progress](team1_rescue_easy_err20_seed5_20261203_041006_progress.jsonl).
+- Seed 6: [result](team1_rescue_easy_err20_seed6_20261203_043945.json) and [progress](team1_rescue_easy_err20_seed6_20261203_043945_progress.jsonl).
+- Seed 7: [result](team1_rescue_easy_err20_seed7_20261203_051117.json) and [progress](team1_rescue_easy_err20_seed7_20261203_051117_progress.jsonl).
+- Seed 8: [result](team1_rescue_easy_err20_seed8_20261203_054352.json) and [progress](team1_rescue_easy_err20_seed8_20261203_054352_progress.jsonl).
+- Seed 9: [result](team1_rescue_easy_err20_seed9_20261203_060808.json) and [progress](team1_rescue_easy_err20_seed9_20261203_060808_progress.jsonl).
+
+Only those twenty belong to the final tested source version. The previous validated version's ten (hash `1f35cf49…`, commit `f91c059`, the fallback) are labelled "Fallback pass" in the index below. Earlier results, the previous agent's comparison runs, PID experiments and manual flights are kept as separate evidence.
 
 ## Result-file index
 
-- **Final autonomous pass:** finished successfully with the current recorded agent/controller hashes.
+- **Final autonomous pass:** finished successfully with the final recorded agent/controller hashes.
+- **Fallback pass:** the previous validated version (commit `f91c059`).
 - **Previous-agent pass:** the 2026-11-05 agent, flown on 2026-12-01 on the unmodified simulator for comparison.
 - **Earlier-version pass / completed failure:** a completed test of an earlier version.
 - **Interrupted:** `finished: false`; neither a completed pass nor a completed failure.
@@ -39,6 +55,16 @@ Only those ten belong to the final tested source version. Earlier results, the p
 | [team1_pid_rescue_easy_seed0_20261201_094155.json](team1_pid_rescue_easy_seed0_20261201_094155.json) | 0 | Completed failure: battery exhausted (route from `manual_20261105_221651`) | 255.5 | 1168.6 | — | [log](team1_pid_rescue_easy_seed0_20261201_094155_progress.jsonl) |
 | [team1_pid_seed0.json](team1_pid_seed0.json) | 0 | Legacy: completion not recorded | — | 674.6 | — | — |
 | [team1_pid_seed0_retry.json](team1_pid_seed0_retry.json) | 0 | Legacy: completion not recorded | — | 904.1 | — | — |
+| [team1_rescue_easy_err20_seed0_20261203_064418.json](team1_rescue_easy_err20_seed0_20261203_064418.json) | 0 | **Final autonomous pass**, 20 m hint error | 187.0 | 349.4 | 349.4 | [log](team1_rescue_easy_err20_seed0_20261203_064418_progress.jsonl) |
+| [team1_rescue_easy_err20_seed1_20261203_070809.json](team1_rescue_easy_err20_seed1_20261203_070809.json) | 1 | **Final autonomous pass**, 20 m hint error | 196.5 | 329.6 | 329.6 | [log](team1_rescue_easy_err20_seed1_20261203_070809_progress.jsonl) |
+| [team1_rescue_easy_err20_seed2_20261203_075425.json](team1_rescue_easy_err20_seed2_20261203_075425.json) | 2 | **Final autonomous pass**, 20 m hint error | 189.1 | 325.3 | 325.3 | [log](team1_rescue_easy_err20_seed2_20261203_075425_progress.jsonl) |
+| [team1_rescue_easy_err20_seed3_20261203_075425.json](team1_rescue_easy_err20_seed3_20261203_075425.json) | 3 | **Final autonomous pass**, 20 m hint error | 257.1 | 398.0 | 398.0 | [log](team1_rescue_easy_err20_seed3_20261203_075425_progress.jsonl) |
+| [team1_rescue_easy_err20_seed4_20261203_033521.json](team1_rescue_easy_err20_seed4_20261203_033521.json) | 4 | **Final autonomous pass**, 20 m hint error | 261.4 | 393.4 | 393.4 | [log](team1_rescue_easy_err20_seed4_20261203_033521_progress.jsonl) |
+| [team1_rescue_easy_err20_seed5_20261203_041006.json](team1_rescue_easy_err20_seed5_20261203_041006.json) | 5 | **Final autonomous pass**, 20 m hint error | 213.8 | 345.2 | 345.2 | [log](team1_rescue_easy_err20_seed5_20261203_041006_progress.jsonl) |
+| [team1_rescue_easy_err20_seed6_20261203_043945.json](team1_rescue_easy_err20_seed6_20261203_043945.json) | 6 | **Final autonomous pass**, 20 m hint error | 215.5 | 348.2 | 348.2 | [log](team1_rescue_easy_err20_seed6_20261203_043945_progress.jsonl) |
+| [team1_rescue_easy_err20_seed7_20261203_051117.json](team1_rescue_easy_err20_seed7_20261203_051117.json) | 7 | **Final autonomous pass**, 20 m hint error | 252.4 | 385.1 | 385.1 | [log](team1_rescue_easy_err20_seed7_20261203_051117_progress.jsonl) |
+| [team1_rescue_easy_err20_seed8_20261203_054352.json](team1_rescue_easy_err20_seed8_20261203_054352.json) | 8 | **Final autonomous pass**, 20 m hint error | 197.9 | 332.9 | 332.9 | [log](team1_rescue_easy_err20_seed8_20261203_054352_progress.jsonl) |
+| [team1_rescue_easy_err20_seed9_20261203_060808.json](team1_rescue_easy_err20_seed9_20261203_060808.json) | 9 | **Final autonomous pass**, 20 m hint error | 253.4 | 388.2 | 388.2 | [log](team1_rescue_easy_err20_seed9_20261203_060808_progress.jsonl) |
 | [team1_rescue_easy_seed0.json](team1_rescue_easy_seed0.json) | 0 | Legacy: crash | — | 197.7 | — | [log](team1_rescue_easy_seed0_progress.jsonl) |
 | [team1_rescue_easy_seed0_20261105_191518.json](team1_rescue_easy_seed0_20261105_191518.json) | 0 | Legacy: course departure | — | 490.0 | — | [log](team1_rescue_easy_seed0_20261105_191518_progress.jsonl) |
 | [team1_rescue_easy_seed0_20261105_192300.json](team1_rescue_easy_seed0_20261105_192300.json) | 0 | Legacy: completion not recorded | — | 352.8 | — | [log](team1_rescue_easy_seed0_20261105_192300_progress.jsonl) |
@@ -57,7 +83,9 @@ Only those ten belong to the final tested source version. Earlier results, the p
 | [team1_rescue_easy_seed0_20261105_211109.json](team1_rescue_easy_seed0_20261105_211109.json) | 0 | Earlier-version pass | 363.5 | 639.6 | 639.6 | [log](team1_rescue_easy_seed0_20261105_211109_progress.jsonl) |
 | [team1_rescue_easy_seed0_20261105_223227.json](team1_rescue_easy_seed0_20261105_223227.json) | 0 | Earlier-version pass (Mac-adjusted simulator) | 363.3 | 640.6 | 640.6 | [log](team1_rescue_easy_seed0_20261105_223227_progress.jsonl) |
 | [team1_rescue_easy_seed0_20261201_005754.json](team1_rescue_easy_seed0_20261201_005754.json) | 0 | Previous-agent pass | 471.6 | 770.8 | 770.8 | [log](team1_rescue_easy_seed0_20261201_005754_progress.jsonl) |
-| [team1_rescue_easy_seed0_20261201_041518.json](team1_rescue_easy_seed0_20261201_041518.json) | 0 | Final autonomous pass | 423.8 | 645.1 | 645.1 | [log](team1_rescue_easy_seed0_20261201_041518_progress.jsonl) |
+| [team1_rescue_easy_seed0_20261201_041518.json](team1_rescue_easy_seed0_20261201_041518.json) | 0 | Fallback pass (`1f35cf49…`, commit `f91c059`) | 423.8 | 645.1 | 645.1 | [log](team1_rescue_easy_seed0_20261201_041518_progress.jsonl) |
+| [team1_rescue_easy_seed0_20261202_192924.json](team1_rescue_easy_seed0_20261202_192924.json) | 0 | Earlier-version pass (first frozen third-pass version `480ceb4d…`) | 212.7 | 381.7 | 381.7 | [log](team1_rescue_easy_seed0_20261202_192924_progress.jsonl) |
+| [team1_rescue_easy_seed0_20261203_035630.json](team1_rescue_easy_seed0_20261203_035630.json) | 0 | **Final autonomous pass** | 177.9 | 315.9 | 315.9 | [log](team1_rescue_easy_seed0_20261203_035630_progress.jsonl) |
 | [team1_rescue_easy_seed1.json](team1_rescue_easy_seed1.json) | 1 | Legacy: crash | — | 56.2 | — | [log](team1_rescue_easy_seed1_progress.jsonl) |
 | [team1_rescue_easy_seed1_20261105_192710.json](team1_rescue_easy_seed1_20261105_192710.json) | 1 | Legacy: completion not recorded | — | 790.2 | — | [log](team1_rescue_easy_seed1_20261105_192710_progress.jsonl) |
 | [team1_rescue_easy_seed1_20261105_194506.json](team1_rescue_easy_seed1_20261105_194506.json) | 1 | Interrupted; not a completed test | — | 246.8 | — | [log](team1_rescue_easy_seed1_20261105_194506_progress.jsonl) |
@@ -68,23 +96,33 @@ Only those ten belong to the final tested source version. Earlier results, the p
 | [team1_rescue_easy_seed1_20261105_215030.json](team1_rescue_easy_seed1_20261105_215030.json) | 1 | Interrupted; not a completed test | 482.6 | 564.4 | — | [log](team1_rescue_easy_seed1_20261105_215030_progress.jsonl) |
 | [team1_rescue_easy_seed1_20261105_220956.json](team1_rescue_easy_seed1_20261105_220956.json) | 1 | Earlier-version pass (Mac-adjusted simulator) | 451.2 | 720.6 | 720.6 | [log](team1_rescue_easy_seed1_20261105_220956_progress.jsonl) |
 | [team1_rescue_easy_seed1_20261201_010055.json](team1_rescue_easy_seed1_20261201_010055.json) | 1 | Previous-agent pass | 456.3 | 780.0 | 780.0 | [log](team1_rescue_easy_seed1_20261201_010055_progress.jsonl) |
-| [team1_rescue_easy_seed1_20261201_041518.json](team1_rescue_easy_seed1_20261201_041518.json) | 1 | Final autonomous pass | 424.7 | 637.9 | 637.9 | [log](team1_rescue_easy_seed1_20261201_041518_progress.jsonl) |
+| [team1_rescue_easy_seed1_20261201_041518.json](team1_rescue_easy_seed1_20261201_041518.json) | 1 | Fallback pass (`1f35cf49…`, commit `f91c059`) | 424.7 | 637.9 | 637.9 | [log](team1_rescue_easy_seed1_20261201_041518_progress.jsonl) |
+| [team1_rescue_easy_seed1_20261202_195650.json](team1_rescue_easy_seed1_20261202_195650.json) | 1 | Completed failure: crashed at 156.2 s, steep climb into the LiDAR's blind cone (`480ceb4d…`; fixed) | — | 156.2 | — | [log](team1_rescue_easy_seed1_20261202_195650_progress.jsonl) |
+| [team1_rescue_easy_seed1_20261203_043615.json](team1_rescue_easy_seed1_20261203_043615.json) | 1 | **Final autonomous pass** | 183.3 | 320.8 | 320.8 | [log](team1_rescue_easy_seed1_20261203_043615_progress.jsonl) |
 | [team1_rescue_easy_seed2_20261105_193347.json](team1_rescue_easy_seed2_20261105_193347.json) | 2 | Legacy: completion not recorded | — | 435.4 | — | [log](team1_rescue_easy_seed2_20261105_193347_progress.jsonl) |
 | [team1_rescue_easy_seed2_20261105_210054.json](team1_rescue_easy_seed2_20261105_210054.json) | 2 | Interrupted; not a completed test | — | 458.0 | — | [log](team1_rescue_easy_seed2_20261105_210054_progress.jsonl) |
 | [team1_rescue_easy_seed2_20261105_211109.json](team1_rescue_easy_seed2_20261105_211109.json) | 2 | Interrupted; not a completed test | — | 419.1 | — | [log](team1_rescue_easy_seed2_20261105_211109_progress.jsonl) |
 | [team1_rescue_easy_seed2_20261105_212448.json](team1_rescue_easy_seed2_20261105_212448.json) | 2 | Interrupted; not a completed test | — | 283.2 | — | [log](team1_rescue_easy_seed2_20261105_212448_progress.jsonl) |
 | [team1_rescue_easy_seed2_20261201_010055.json](team1_rescue_easy_seed2_20261201_010055.json) | 2 | Previous-agent pass | 416.3 | 765.4 | 765.4 | [log](team1_rescue_easy_seed2_20261201_010055_progress.jsonl) |
-| [team1_rescue_easy_seed2_20261201_044350.json](team1_rescue_easy_seed2_20261201_044350.json) | 2 | Final autonomous pass | 307.1 | 528.0 | 528.0 | [log](team1_rescue_easy_seed2_20261201_044350_progress.jsonl) |
+| [team1_rescue_easy_seed2_20261201_044350.json](team1_rescue_easy_seed2_20261201_044350.json) | 2 | Fallback pass (`1f35cf49…`, commit `f91c059`) | 307.1 | 528.0 | 528.0 | [log](team1_rescue_easy_seed2_20261201_044350_progress.jsonl) |
+| [team1_rescue_easy_seed2_20261203_045653.json](team1_rescue_easy_seed2_20261203_045653.json) | 2 | **Final autonomous pass** | 220.1 | 391.7 | 391.7 | [log](team1_rescue_easy_seed2_20261203_045653_progress.jsonl) |
 | [team1_rescue_easy_seed3_20261201_015918.json](team1_rescue_easy_seed3_20261201_015918.json) | 3 | Previous-agent pass | 445.4 | 729.5 | 729.5 | [log](team1_rescue_easy_seed3_20261201_015918_progress.jsonl) |
-| [team1_rescue_easy_seed3_20261201_053740.json](team1_rescue_easy_seed3_20261201_053740.json) | 3 | Final autonomous pass | 410.3 | 678.2 | 678.2 | [log](team1_rescue_easy_seed3_20261201_053740_progress.jsonl) |
+| [team1_rescue_easy_seed3_20261201_053740.json](team1_rescue_easy_seed3_20261201_053740.json) | 3 | Fallback pass (`1f35cf49…`, commit `f91c059`) | 410.3 | 678.2 | 678.2 | [log](team1_rescue_easy_seed3_20261201_053740_progress.jsonl) |
+| [team1_rescue_easy_seed3_20261203_041632.json](team1_rescue_easy_seed3_20261203_041632.json) | 3 | **Final autonomous pass** | 177.9 | 311.1 | 311.1 | [log](team1_rescue_easy_seed3_20261203_041632_progress.jsonl) |
 | [team1_rescue_easy_seed4_20261201_014346.json](team1_rescue_easy_seed4_20261201_014346.json) | 4 | Previous-agent pass | 374.7 | 649.6 | 649.6 | [log](team1_rescue_easy_seed4_20261201_014346_progress.jsonl) |
-| [team1_rescue_easy_seed4_20261201_053805.json](team1_rescue_easy_seed4_20261201_053805.json) | 4 | Final autonomous pass | 317.2 | 565.2 | 565.2 | [log](team1_rescue_easy_seed4_20261201_053805_progress.jsonl) |
-| [team1_rescue_easy_seed5_20261201_054535.json](team1_rescue_easy_seed5_20261201_054535.json) | 5 | Final autonomous pass | 330.4 | 563.8 | 563.8 | [log](team1_rescue_easy_seed5_20261201_054535_progress.jsonl) |
+| [team1_rescue_easy_seed4_20261201_053805.json](team1_rescue_easy_seed4_20261201_053805.json) | 4 | Fallback pass (`1f35cf49…`, commit `f91c059`) | 317.2 | 565.2 | 565.2 | [log](team1_rescue_easy_seed4_20261201_053805_progress.jsonl) |
+| [team1_rescue_easy_seed4_20261203_053404.json](team1_rescue_easy_seed4_20261203_053404.json) | 4 | **Final autonomous pass** | 178.0 | 312.0 | 312.0 | [log](team1_rescue_easy_seed4_20261203_053404_progress.jsonl) |
+| [team1_rescue_easy_seed5_20261201_054535.json](team1_rescue_easy_seed5_20261201_054535.json) | 5 | Fallback pass (`1f35cf49…`, commit `f91c059`) | 330.4 | 563.8 | 563.8 | [log](team1_rescue_easy_seed5_20261201_054535_progress.jsonl) |
+| [team1_rescue_easy_seed5_20261203_055422.json](team1_rescue_easy_seed5_20261203_055422.json) | 5 | **Final autonomous pass** | 185.5 | 321.9 | 321.9 | [log](team1_rescue_easy_seed5_20261203_055422_progress.jsonl) |
 | [team1_rescue_easy_seed6_20261201_024418.json](team1_rescue_easy_seed6_20261201_024418.json) | 6 | Previous-agent pass | 405.0 | 917.8 | 917.8 | [log](team1_rescue_easy_seed6_20261201_024418_progress.jsonl) |
-| [team1_rescue_easy_seed6_20261201_065029.json](team1_rescue_easy_seed6_20261201_065029.json) | 6 | Final autonomous pass | 371.0 | 615.5 | 615.5 | [log](team1_rescue_easy_seed6_20261201_065029_progress.jsonl) |
-| [team1_rescue_easy_seed7_20261201_063038.json](team1_rescue_easy_seed7_20261201_063038.json) | 7 | Final autonomous pass | 399.1 | 681.7 | 681.7 | [log](team1_rescue_easy_seed7_20261201_063038_progress.jsonl) |
-| [team1_rescue_easy_seed8_20261201_064218.json](team1_rescue_easy_seed8_20261201_064218.json) | 8 | Final autonomous pass | 378.4 | 588.0 | 588.0 | [log](team1_rescue_easy_seed8_20261201_064218_progress.jsonl) |
-| [team1_rescue_easy_seed9_20261201_072935.json](team1_rescue_easy_seed9_20261201_072935.json) | 9 | Final autonomous pass | 362.8 | 578.7 | 578.7 | [log](team1_rescue_easy_seed9_20261201_072935_progress.jsonl) |
+| [team1_rescue_easy_seed6_20261201_065029.json](team1_rescue_easy_seed6_20261201_065029.json) | 6 | Fallback pass (`1f35cf49…`, commit `f91c059`) | 371.0 | 615.5 | 615.5 | [log](team1_rescue_easy_seed6_20261201_065029_progress.jsonl) |
+| [team1_rescue_easy_seed6_20261203_061758.json](team1_rescue_easy_seed6_20261203_061758.json) | 6 | **Final autonomous pass** | 214.8 | 346.5 | 346.5 | [log](team1_rescue_easy_seed6_20261203_061758_progress.jsonl) |
+| [team1_rescue_easy_seed7_20261201_063038.json](team1_rescue_easy_seed7_20261201_063038.json) | 7 | Fallback pass (`1f35cf49…`, commit `f91c059`) | 399.1 | 681.7 | 681.7 | [log](team1_rescue_easy_seed7_20261201_063038_progress.jsonl) |
+| [team1_rescue_easy_seed7_20261203_064741.json](team1_rescue_easy_seed7_20261203_064741.json) | 7 | **Final autonomous pass** | 182.4 | 320.5 | 320.5 | [log](team1_rescue_easy_seed7_20261203_064741_progress.jsonl) |
+| [team1_rescue_easy_seed8_20261201_064218.json](team1_rescue_easy_seed8_20261201_064218.json) | 8 | Fallback pass (`1f35cf49…`, commit `f91c059`) | 378.4 | 588.0 | 588.0 | [log](team1_rescue_easy_seed8_20261201_064218_progress.jsonl) |
+| [team1_rescue_easy_seed8_20261203_033521.json](team1_rescue_easy_seed8_20261203_033521.json) | 8 | **Final autonomous pass** | 188.7 | 325.6 | 325.6 | [log](team1_rescue_easy_seed8_20261203_033521_progress.jsonl) |
+| [team1_rescue_easy_seed9_20261201_072935.json](team1_rescue_easy_seed9_20261201_072935.json) | 9 | Fallback pass (`1f35cf49…`, commit `f91c059`) | 362.8 | 578.7 | 578.7 | [log](team1_rescue_easy_seed9_20261201_072935_progress.jsonl) |
+| [team1_rescue_easy_seed9_20261203_071733.json](team1_rescue_easy_seed9_20261203_071733.json) | 9 | **Final autonomous pass** | 185.1 | 320.4 | 320.4 | [log](team1_rescue_easy_seed9_20261203_071733_progress.jsonl) |
 | [team1_rescue_seed0.json](team1_rescue_seed0.json) | 0 | Legacy: completion not recorded | 323.3 | 493.8 | — | — |
 
 ## Other archived files

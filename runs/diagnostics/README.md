@@ -27,3 +27,29 @@ the end; the seed 6 logs also list the frontier candidates chosen in the shaft (
 | `seed0_turbulence_wall_hit` | + airframe filter limited to the forward cone | lap 332.2 s, hit 1.34 m/s | 139 s, shaft climb: the side cap held 1.2–1.4 m/s at 0.05 m clearance and wall turbulence took the drone to 1.89 m/s, past its command, into the wall |
 | `seed4_roof_suction_hover` | as the row above | lap 448.4 s, hits 1.28 and 1.38 m/s | 43.9 s: hovering at zero command under a roof 0.5 m up, suction pulls the drone into it at 1.28 m/s; 190 s: a side-wall hit at zero clearance |
 | `seed3_leaning_shaft_wall` | + side-cap floor 0.6 m/s, suction descent | lap 340.6 s, hit 1.75 m/s | 149–150 s: climb cap 1.5 m/s with no roof found while the nearest return falls 1.17 → 0.51 m (the wall leaning over the climb); true speed 2.15 m/s against a 0.9 m/s command, hit at 1.75 m/s |
+
+## Third pass (2026-12-02)
+
+Behind section "Third pass" of [`docs/team1.md`](../../docs/team1.md). The probe now also logs the
+current goal (`gx`, `gy`, `gz`) and takes `--variant <file>` to fly an edited copy of the agent.
+`phases.py` splits each lap into the phases tabled there; `landing.py` is the landing harness
+(fly to the first entrance waypoint, turn home, land with the agent's own code).
+
+```bash
+python runs/diagnostics/phases.py runs/diagnostics/seed*_before_third_pass.npz runs/diagnostics/seed*_with_shaft_column.npz
+python runs/diagnostics/landing.py agents/team1.py 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15
+```
+
+| Run | Code | Lap | What it shows |
+| --- | --- | ---: | --- |
+| `seed0_before_third_pass` | intermediate version before the shaft column and landing changes (its seed 0 track already differs from the final one at 14 s) | 324.4 s | outbound 189.7 s / 457 m against 128.0 s / 355 m back; shaft climb 35.2 s along the east wall |
+| `seed3_before_third_pass` | as the final code without the shaft column and landing changes | 327.1 s | identical to the final code up to the shaft; shaft climb 30.0 s |
+| `seed0_no_shaft_column_control` | the final code with the shaft column over the drone instead of the roomiest spot | 375.0 s | identical to `seed0_with_shaft_column` up to the shaft bottom; shaft climb 38.1 s against 20.2 s, rescue 240.0 s against 212.7 s |
+| `seed0_momentum_rejected`, `seed3_momentum_rejected` | + momentum term in the frontier score | 333.1 s, 329.4 s | outbound paths 23–43 m longer; the seed 0 reversal at 28 s still happens |
+| `seed0_with_shaft_column`, `seed3_with_shaft_column` | the first frozen version (`480ceb4d…`, same code; only comments and the module docstring differ), before the steep-climb cap | 381.7 s, 312.6 s | shaft climbs 20.2 s and 17.8 s; seed 0: 45–56 s stalled under a 1.1 m roof below a ledge frontier, return 151 s along its own outbound trail, landing bounced for 12 s and ended 1.6 m from base |
+| `seed1_blind_climb_flip` | the first frozen version (`480ceb4d…`) | crashed at 156.2 s | 136–156 s: the goal switches at the shaft top, the path drops 10 m and climbs again at 34° and 2.9 m/s into the LiDAR's blind cone; rock shows 1.26 m off, hit at 1.54 m/s, flipped. Fixed by holding steep climbs to 1.5 m/s |
+| `seed2_drifted_hint_no_rescue_progress.jsonl` | the second frozen version (`c5cce6de…`), standard seed 2 | no rescue, stopped at 310 s | Progress rows only (the sweep was stopped, so no result file). Odometry drift 9.3 m by the shaft top put the exact hint in rock; nothing reachable came within the 5 m search radius and the drone circled the shaft top from 196 s. Fixed by the drift-aware search trigger (`0adabf69…`) |
+| `branch_sim/` | the final version (`0adabf69…`) on this branch's `cavesim/` (macOS mesh chunking) | 18 of 18 passed (standard seeds 0–9, 20 m error seeds 0, 1, 4–9) | Result files only. Flown before the validation moved to the unmodified simulator; 12 of 18 laps match it to the 0.1 s, the others differ by 1.4–46.9 s |
+| `landing_before.log` | landing spot from GPS, hand-over at 0.3 m | — | seeds 0–7: final 0.40–1.90 m from base |
+| `landing_kept.log` | landing spot from the corrected frame, hand-over in a lull (the final landing code) | — | seeds 0–15: final 0.21–2.24 m, median 0.41 m |
+| `landing_floor_only_rejected.log`, `landing_15cm_rejected.log` | hand-over only on the floor / within 0.15 m | — | slower and further from base on the same seeds |
