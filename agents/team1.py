@@ -37,9 +37,10 @@ CLAIM_COST = 50.0                           # m-equivalent penalty for going the
 TEAM_COST = 30.0                            # m-equivalent penalty for a block a teammate already flew through
 REPLAN_S = 1.5
 V_MAX = 3.0
-V_RESCUE = 2.5                              # m/s cap on rescue maps; the rock-clearance cap still slows narrow passages
-RESCUE_LOOK = 3.0                           # m: PID aim point ahead on rescue maps; cruise settles near 0.96x this
+V_RESCUE = 3.0                              # m/s cap on rescue maps (the airframe's limit); rock ahead and beside slows it
+RESCUE_LOOK = 4.0                           # m: PID aim point ahead on rescue maps; cruise settles near 0.875x this
 BRAKE = 2.0                                 # m/s^2 assumed when limiting speed by free distance ahead
+BRAKE_RESCUE = 3.0                          # m/s^2 on rescue maps: 2/3 of what 25 deg of tilt gives
 V_HOME = 2.5                                # m/s, most we assume when budgeting the trip home
 ANCHOR_S = 5.0                              # s of early scans (odometry still ~exact) kept as the base reference
 ICP_RANGE = 25.0                            # m from home where we start correcting drift against it
@@ -81,6 +82,7 @@ class TeamAgent(Agent):
         super().__init__(drone_id, n_drones, info)
         self.rescue_target = None if info.get("target") is None else np.array(info["target"], dtype=float)
         self.rescued = False
+        self.beam_nb = None                  # each LiDAR beam's two azimuth neighbours (dust check)
         self.searching = False
         self.approach = [np.array(p, dtype=float) for p in info.get("entrance_route") or []]
         self.enter_i = 0
@@ -101,6 +103,8 @@ class TeamAgent(Agent):
         self.known = np.zeros(self.shape, bool)
         self.searched = np.zeros(self.shape, bool)
         self.flown = np.zeros(self.shape, bool)   # cells we flew through: passable whatever the 1 m map says
+        self.assumed = np.zeros(self.shape, bool)  # blind cells over us taken as open (integrate)
+        self.roof_gap = np.inf
         self.lo = np.array(self.shape) - 1
         self.hi = np.zeros(3, int)
         self.mode = "explore"
@@ -186,6 +190,24 @@ class TeamAgent(Agent):
         if self.inside(here):
             self.L[tuple(here)] = L_MIN          # we are flying here, so it is free
             self.known[tuple(here)] = True
+        if self.rescue_target is not None and obs.gps is None:     # not under open sky
+            # Straight up is the LiDAR's blind spot (props). Take the column over us as open up to the roof the
+            # steepest beams report, at most 4 m, so a shaft is climbed where we are, not around through cells
+            # seen from its walls (seed 6: 53 s for 8 m, with 16 m of open air overhead). Only never-seen
+            # cells, and only weakly free: one LiDAR hit makes rock of them again. Not into the roof's 0.8 m
+            # suction, and not above the survivor's level: seed 6 once climbed the shaft past it to the roof,
+            # was drawn up into a crack there and left the course.
+            top = int(min(self.roof_gap - 1.5, 4.0, self.rescue_target[2] + 1.0 - obs.pos[2]) / RES)
+            if top >= 2:
+                g = np.stack(np.meshgrid([-1, 0, 1], [-1, 0, 1], np.arange(1, top + 1), indexing="ij"), -1)
+                col = here + g.reshape(-1, 3)
+                col = col[self.inside(col)]
+                col = col[~self.known[tuple(col.T)]]
+                if len(col):
+                    i = tuple(col.T)
+                    self.known[i], self.L[i], self.assumed[i] = True, -MISS, True
+                    self.lo = np.minimum(self.lo, col.min(0))
+                    self.hi = np.maximum(self.hi, col.max(0))
 
     def mark_searched(self, obs):
         ok = (np.abs(wrap(self.cone_az - obs.yaw)) <= SEARCH_FOV) | self.cone_below
@@ -215,8 +237,11 @@ class TeamAgent(Agent):
                 axes = [(np.arange(a, b) + 0.5) * RES + o for a, b, o in zip(lo, hi, self.origin)]
                 masks = [(v >= low) & (v <= high) for v, low, high in zip(axes, box[0], box[1])]
                 course |= masks[0][:, None, None] & masks[1][None, :, None] & masks[2][None, None, :]
-            course |= self.flown[sl]
-            self.course_lo, self.course_mask = lo, course
+            course |= self.flown[sl] | self.assumed[sl]     # its roof is out of sight, not missing
+            # Paths keep to the course; the straight line from where we are to a point on one may clip a
+            # cell beside it. Without this margin the aim point stopped 0.5 m ahead for 70 s of seed 1's
+            # 230 s outbound (21 s of them climbing the shaft at 0.5 m/s). The sim allows 1 s off course.
+            self.course_lo, self.course_mask = lo, ndimage.binary_dilation(course, np.ones((3, 3, 3), bool))
             free &= course
         rock_clear = ndimage.distance_transform_edt(~(known & (self.L[sl] > 0))) * RES
         # Global occupancy preserves explored routes; recent returns determine local body clearance.
@@ -277,7 +302,10 @@ class TeamAgent(Agent):
         unknown_count = ndimage.convolve(unknown.astype(np.uint8), np.ones((3, 3, 3), dtype=np.uint8), mode="constant")
         frontier = free & nb & (unknown_count >= 9)  # a flat unexplored face contributes exactly nine neighbours
         if self.rescue_target is not None:
-            frontier &= measured_course
+            # The column assumed open over us has no measured roof yet; its top is still worth a look, the one
+            # way to see up a shaft (seed 6 circled one for 50 s through the cells seen from its walls). Only
+            # the top: its sides are nearer, and aiming 1.5 m up made a 0.3 m/s climb.
+            frontier &= measured_course | (self.assumed[sl] & np.roll(unknown, -1, axis=2))
         below = np.roll(known & (self.L[sl] > 0), 1, axis=2)
         floor = free & below & ~self.searched[sl]
         cand = (frontier if self.rescue_target is not None else frontier | floor) & np.isfinite(acc)
@@ -326,14 +354,29 @@ class TeamAgent(Agent):
         score = acc[tuple(idx.T)] * RES
         if self.rescue_target is not None:
             score *= 0.2  # clearance penalties choose the safe path, not how much unexplored progress is worth
+            error = self.info.get("target_error_m", 0.0)
+            trust = max(0.0, 1.0 - error / 20.0)
             delta = pos - self.rescue_target
             delta[:, 2] *= 0.4
-            score += 2.0 * np.linalg.norm(delta, axis=1)
+            pull = np.linalg.norm(delta, axis=1)
+            if self.searching and error > 0:
+                # The survivor is anywhere within the hint's error of it, as likely at the edge of that ball as
+                # near its middle: no pull inside it, so the nearest unsurveyed floor goes first. Outside it
+                # only drift could put the survivor (seed 2 at 20 m: 120 s sweeping floor 32 m from the hint
+                # after passing 8 m from the survivor).
+                pull = np.maximum(np.linalg.norm(pos - self.rescue_target, axis=1) - error, 0.0)
+            score += 2.0 * pull
             # No penalty for leaving our current height: it held the drone on whatever level it had dropped
             # to. Small clusters are mostly LiDAR shadow on chamber floors, not tunnel mouths (seed 0: a
             # 14-19-cell floor pocket beat the 76-89-cell passage up to the survivor for 60 s).
             score += 10.0 * (sizes[lab[tuple(idx.T)] - 1] < 30)
             score += 30.0 * np.maximum(1.0 - rock_clear[tuple(idx.T)], 0.0)
+            # Giving back height already gained toward the survivor's level does cost (seed 6: climbing the
+            # shaft below the survivor, a floor pocket 7 m down ranked third, 4 points behind). Unlike the
+            # old height penalty this never discourages moving toward that level. Trust it less when the
+            # hint itself may be metres off.
+            gap = abs(obs.pos[2] - self.rescue_target[2])
+            score += 1.5 * trust * np.maximum(np.abs(pos[:, 2] - self.rescue_target[2]) - gap, 0.0)
         if self.team_blocks:    # a teammate has been there: leftovers, worth it only when nothing fresh is near
             blocks = np.floor(pos / BLOCK).astype(int)
             score = score + TEAM_COST * np.array([tuple(b) in self.team_blocks for b in blocks])
@@ -400,27 +443,51 @@ class TeamAgent(Agent):
         p = obs.lidar @ body_rotation(obs.roll, obs.pitch, obs.yaw).T
         m = (p[:, 2] > 0.2) & (np.hypot(p[:, 0], p[:, 1]) < 2.0 * p[:, 2])
         if len(p) >= 8 and m.any():
-            # A vertical wall can have returns above us without being a low ceiling.
-            _, nb = cKDTree(p).query(p[m], k=8)
-            q = p[nb]
-            mu = q.mean(1)
-            q = q - mu[:, None]
+            # A vertical wall can have returns above us without being a low ceiling. Fit each patch over
+            # 0.9 m, not the nearest few returns: those all lie on one LiDAR ring, a line whose "normal" is
+            # arbitrary, so a shaft wall read as a roof 1.1 m up (seed 6: 21 m of open shaft above).
+            d, nb = cKDTree(p).query(p[m], k=64, distance_upper_bound=0.9)
+            w = np.isfinite(d)[:, :, None].astype(float)
+            q = p[np.minimum(nb, len(p) - 1)]
+            n = w.sum(1)
+            mu = (w * q).sum(1) / n
+            q = (q - mu[:, None]) * w
             ev, axes = np.linalg.eigh(np.einsum("nki,nkj->nij", q, q))
-            ceiling = (np.abs(axes[:, 2, 0]) > 0.6) & (ev[:, 0] < 0.2 * ev[:, 1])
             normals = axes[:, :, 0]
+            # Flat (thin across the normal) and two-dimensional (spans more than one ring).
+            ceiling = (n[:, 0] >= 6) & (ev[:, 0] < 0.2 * ev[:, 1]) & (ev[:, 1] > 0.1 * ev[:, 2]) & (np.abs(normals[:, 2]) > 0.6)
             projected = np.einsum("ij,ij->i", normals, mu) / np.where(np.abs(normals[:, 2]) > 1e-6, normals[:, 2], np.inf)
             # A patch metres to the side cannot certify the ceiling over our head. Bound
             # extrapolation to the measured patch: sloping side rock otherwise invents a low roof.
             projected = np.maximum(projected, mu[:, 2] - 0.3)
             ceiling &= projected > 0.15
-            indices = np.flatnonzero(m)
-            m[:] = False
-            m[indices[ceiling]] = True
             up = float(projected[ceiling].min()) if ceiling.any() else np.inf
         else:
             up = float(p[m, 2].min()) if m.any() else np.inf
+        # The roof straight over us is out of the beams' sight; the patches above miss it some ticks, and one
+        # such tick let a climb start under a roof 1 m up that suction then pulled us into at 1.75 m/s (seed 0).
+        # The map holds that roof from when it was ahead of us.
+        c = self.cell(obs.pos)
+        if self.inside(c):
+            col = slice(c[2] + 1, c[2] + 9)                       # 4 m up
+            rock = np.flatnonzero(self.known[c[0], c[1], col] & (self.L[c[0], c[1], col] > 0))
+            if len(rock):
+                up = min(up, self.origin[2] + (c[2] + 1 + rock[0]) * RES - obs.pos[2])
         self.roof_gap = up
-        return min(1.5, np.sqrt(3.0 * max(up - 1.2, 0.0)))
+        # Rock above us to the side: a wall leaning in over the climb runs on into the blind cone, where no
+        # beam follows it. Seed 3 climbed the shaft at 1.5 m/s along such a wall (roof "none", nearest return
+        # 1.2 -> 0.5 m in 0.9 s); wall turbulence took it to 2.15 m/s and it hit at 1.75 m/s. Brake to stop
+        # 0.8 m short of any rock we climb toward, at the roof's 1.5 m/s^2; 0.5 m/s still creeps past.
+        d = np.linalg.norm(p, axis=1)
+        rise = p[:, 2] / np.maximum(d, 1e-9)
+        above = np.flatnonzero(rise > 0.2)
+        self.lean, self.lean_away = np.inf, np.zeros(2)
+        if len(above):
+            caps = np.sqrt(3.0 * np.maximum(d[above] - 0.8, 0.0)) / rise[above]
+            i = above[np.argmin(caps)]
+            self.lean = max(0.5, caps.min())
+            self.lean_away = -p[i, :2] / max(np.hypot(*p[i, :2]), 1e-9)      # out from under it
+        return min(1.5, np.sqrt(3.0 * max(up - 1.2, 0.0)), self.lean)
 
     def line_clear(self, a, b):
         n = max(2, int(np.linalg.norm(b - a) / 0.2) + 1)
@@ -476,9 +543,19 @@ class TeamAgent(Agent):
                 and self.line_clear(obs.pos, self.path[k + 1]):
             k += 1
         v = self.flight.update(self.path[k] - obs.pos, obs.vel, 1.0 / self.info["agent_hz"])
-        rock = np.linalg.norm(obs.lidar, axis=1).min() if len(obs.lidar) else np.inf
-        speed = min(v_cap, 0.6 + 1.5 * max(rock - 0.5, 0))
+        speed = min(v_cap, self.side_cap(obs))
         return v * min(1.0, speed / max(np.linalg.norm(v), 1e-9))
+
+    def side_cap(self, obs):
+        """Speed allowed by the nearest rock beside or above us. The floor below is left out: the height
+        guards keep us off it, and wall turbulence there is weak (0.3 m/s^2 at 0.7 m). Rock straight
+        ahead is the tube brake's job (safe_velocity), so this only keeps cornering errors survivable.
+        Closer than 0.5 m it keeps falling, to 0.6 m/s: wall turbulence there (up to 1.75 m/s^2, 0.5 s gusts)
+        pushed a shaft climb 0.5 m/s past its command into the wall (seed 0: 1.34 m/s, seed 4: 1.56 m/s)."""
+        p = obs.lidar @ body_rotation(obs.roll, obs.pitch, obs.yaw).T
+        p = p[p[:, 2] > -0.45]
+        rock = np.linalg.norm(p, axis=1).min() if len(p) else np.inf
+        return max(0.6, 1.2 + 1.5 * (rock - 0.5))
 
     def escape(self, obs):
         az = np.linspace(-np.pi, np.pi, 32, endpoint=False)
@@ -619,6 +696,7 @@ class TeamAgent(Agent):
         self.tick += 1
         if obs.landed:
             return Command()
+        obs = self.dedust(obs)
         if self.enter_i < len(self.approach):
             nav = obs.gps if obs.gps is not None else obs.pos
             goal = self.approach[self.enter_i]
@@ -627,7 +705,7 @@ class TeamAgent(Agent):
             if (last and obs.gps is None and np.linalg.norm(delta[:2]) < 2.0) or (not last and np.linalg.norm(delta[:2]) < 1.0):
                 self.enter_i += 1
             v = 0.8 * delta - 0.2 * np.asarray(obs.vel)
-            v *= min(1.0, 1.8 / max(np.linalg.norm(v), 1e-9))
+            v *= min(1.0, 2.5 / max(np.linalg.norm(v), 1e-9))
             v[2] = 1.5 - obs.range_down if np.isfinite(obs.range_down) else 0.0
             self.integrate(obs)
             self.add_crumb(obs.pos)
@@ -637,7 +715,10 @@ class TeamAgent(Agent):
         obs = self.correct(obs)              # everything below works in the drift-corrected frame
         if self.mode == "explore" and self.rescue_target is not None:
             distance = np.linalg.norm(self.rescue_target - obs.pos)
-            if not self.searching and distance < SEARCH_R:
+            # With an error in the hint, the survivor may be anywhere within that error of it, and the hint
+            # itself is usually inside rock (seeds 0-9 at 20 m: 6-20 m from any flyable space), so we would
+            # never get within SEARCH_R of it.
+            if not self.searching and distance < max(SEARCH_R, self.info.get("target_error_m", 0.0)):
                 self.searching = True
                 self.recover_until = self.next_plan = 0.0
             self.motion.append(obs.pos.copy())
@@ -705,7 +786,7 @@ class TeamAgent(Agent):
             self.next_plan = obs.t + 3.0
             path = [] if self.retrace else self.plan(obs, home=True)[0]
             # No map route home: retrace our own loop-free trail, which we know is flyable.
-            self.path, self.path_i = path or [*self.crumbs[::-1], self.land_spot], 0
+            self.path, self.path_i = path or self.crumb_path(obs.pos), 0
 
         cmd = Command(reports=self.reports(obs), send=self.broadcast(obs))
         self.climb = self.climb_cap(obs)
@@ -754,11 +835,16 @@ class TeamAgent(Agent):
         v = v + push
         if self.mode in ("explore", "return"):
             v = self.avoid_mates(obs, v)
+        held = v[2] - self.climb
         v[2] = min(v[2], self.climb)
         if self.rescue_target is not None and self.mode in ("explore", "return"):
-            v = safe_velocity(obs, v)
+            if held > 0 and self.climb == self.lean < 1.5:
+                # Held under a leaning wall: move out into the open shaft instead of creeping up along the
+                # rock (seed 3: 20 s at 0.5 m/s, 0.14-0.33 m from the wall).
+                v[:2] += min(held, 1.0) * self.lean_away
+            v = safe_velocity(obs, v, BRAKE_RESCUE)
             v[2] = min(v[2], self.climb)
-            if self.roof_gap < 0.8 and obs.vel[2] > 0.2:
+            if self.roof_gap < 0.8:      # in the roof's suction: leave it before it pulls (seed 4: 1.28 m/s from a hover)
                 v[2] = min(v[2], max(-1.2, 0.7 - obs.range_down))
             v[2] = max(v[2], 0.7 - obs.range_down) if np.isfinite(obs.range_down) else max(v[2], -0.5)
             v *= min(1.0, V_RESCUE / max(np.linalg.norm(v), 1e-9))
@@ -772,7 +858,7 @@ class TeamAgent(Agent):
                 self.blacklist.append(self.target)
                 self.path = []
             elif self.mode == "return" and not self.retrace:
-                self.retrace, self.path, self.path_i = True, [*self.crumbs[::-1], self.land_spot], 0
+                self.retrace, self.path, self.path_i = True, self.crumb_path(obs.pos), 0
             self.prog = (np.inf, obs.t)
 
         if np.hypot(v[0], v[1]) > 0.4:
@@ -787,6 +873,28 @@ class TeamAgent(Agent):
             cmd.yaw_rate = 0.6  # survey all camera headings near the hint, including odometry error
         cmd.vel = rot_z(-self.corr[0]) @ v       # back to the odom frame the autopilot flies in
         return cmd
+
+    def dedust(self, obs):
+        """Drop returns that are not rock, so the speed caps, avoid() and the map don't react to them.
+        Below 1 m of floor, rotor dust answers single beams short of the rock (api.py); rock gives a beam's
+        azimuth neighbours about the same range, a dust grain is alone. And within 0.45 m of the sensor the
+        sweep sees our own airframe: its early beams leave from where we were 0.1 s ago, so above ~1 m/s
+        the ones fired along our motion meet the frame (seed 6: half the ticks above 2 m/s had a return at
+        0.3 m with 0.8 m of air around us). Only those: rock that close beside or behind us is real, and
+        dropping it too left the side cap and avoid() blind while we scraped a shaft wall (seed 4: 1.56 m/s)."""
+        r = obs.lidar_ranges
+        if self.beam_nb is None:
+            self.beam_nb = cKDTree(obs.lidar_dirs).query(obs.lidar_dirs, k=3)[1][:, 1:]
+        with np.errstate(invalid="ignore"):        # inf - inf between two missed beams
+            lone = np.all(np.abs(r[self.beam_nb] - r[:, None]) > 0.1 + 0.15 * r[:, None], axis=1)
+        speed = np.linalg.norm(obs.vel)
+        ahead = np.zeros(len(r), bool)
+        if speed > 1.0:
+            ahead = obs.lidar_dirs @ body_rotation(obs.roll, obs.pitch, obs.yaw).T @ (np.asarray(obs.vel) / speed) > 0.5
+        drop = ((r < 0.45) & ahead) | ((r < 2.2) & lone)
+        if not drop.any():
+            return obs
+        return replace(obs, lidar=obs.lidar[~drop[np.isfinite(r)]], lidar_ranges=np.where(drop, np.inf, r))
 
     # ---------------------------------------------------------------- drift
     def correct(self, obs):
@@ -864,8 +972,21 @@ class TeamAgent(Agent):
                 break
         self.crumbs.append(pos.copy())
 
+    def crumb_path(self, pos):
+        """Our trail home, joined at the crumb in clear sight within 6 m with the shortest way home from pos.
+        Its newest end is the way back out, flown a few metres apart from the way in so no loop was cut:
+        started there it led 50 m back into the cave from its mouth (seed 6)."""
+        if not self.crumbs:
+            return [self.land_spot]
+        c = np.array(self.crumbs)
+        d = np.linalg.norm(c - pos, axis=1)
+        trail = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]    # from the first crumb
+        ok = np.array([d[i] < 6.0 and self.line_clear(pos, c[i]) for i in range(len(c))])
+        k = int(np.argmin(np.where(ok, d + trail, np.inf))) if ok.any() else len(c) - 1
+        return [*c[k::-1], self.land_spot]
+
     def crumb_len(self, pos):
-        pts = [pos, *self.crumbs[::-1], self.land_spot]
+        pts = [pos, *self.crumb_path(pos)]
         return float(sum(np.linalg.norm(a - b) for a, b in zip(pts, pts[1:])))
 
     def togo(self, obs):
@@ -879,7 +1000,7 @@ class TeamAgent(Agent):
         self.prog = (np.inf, obs.t)
         path, _, _ = self.plan(obs, home=True)
         # Map path if there is one, else retrace our own breadcrumbs.
-        self.path = path or [*self.crumbs[::-1], self.land_spot]
+        self.path = path or self.crumb_path(obs.pos)
         self.path_i = 0
         self.next_plan = obs.t + 3.0
 

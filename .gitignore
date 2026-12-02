@@ -16,6 +16,7 @@ runs/*
 !runs/*.csv
 !runs/*.npz
 !runs/*.py
+!runs/diagnostics/
 .DS_Store
 .claude/
 *.zip

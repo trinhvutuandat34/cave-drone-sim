@@ -30,10 +30,10 @@ odometry and aerodynamic disturbances. It saves timestamped scores, trails and
 and shared flight controller. A failed mission produces a nonzero exit status;
 an interrupted evaluation is marked `finished: false`.
 
-The optional location-error experiment is:
+The 20 m location-error challenge is:
 
 ```bash
-python -m agents.eval_rescue --seeds 0 1 2 --target-error 20
+python -m agents.eval_rescue --seeds 0 1 2 3 4 5 6 7 8 9 --target-error 20
 ```
 
 ## Approach
@@ -49,7 +49,8 @@ python -m agents.eval_rescue --seeds 0 1 2 --target-error 20
    ceiling/floor limits. A direction outside measured LiDAR coverage is not assumed free.
 5. Use the survivor detector to refine the goal. A sighting alone is insufficient:
    approach within 2 m before returning, leaving margin for the referee's 3 m rule.
-   Near an inaccurate hint, visit nearby ground outside the camera's recorded coverage.
+   Within the stated hint error of the hint, sweep the nearest ground outside the camera's
+   recorded coverage.
 6. Return using the map or the drone's own breadcrumbs. Match scans to earlier
    keyframes on return, then use reacquired GPS for the landing approach.
 
@@ -108,6 +109,97 @@ Side effect: with no height penalty the drone switches levels more often in the 
 below the survivor, and scrapes its walls more. On the six seeds both versions finished, contacts
 before landing rose from 4 to 11 (24 over all ten new runs). They are all slow (worst 1.17 m/s, while
 a crash needs 2.0 m/s) and happen at commanded speeds under 1 m/s, where the speed change does not apply.
+
+## Second pass: speed limits, the shaft, the trail home and the 20 m hint (2026-12-01)
+
+Diagnosis used a per-tick probe (`runs/diagnostics/probe.py`, below) that wraps the agent's
+speed limiters and logs, every 0.1 s, the true speed, each limiter's output, the aim point and
+what stopped it. Truth is read only by the probe, for analysis; the agent still sees only `info`
+and `obs`.
+
+1. **Phantom rock.** The speed caps were reacting to returns that are not rock. Below 1 m of floor,
+   rotor dust answers single beams short of the rock (documented in `cavesim/api.py`), and at speed
+   the skewed sweep returns points 0.3 m from the sensor: its early beams leave from where the drone
+   was 0.1 s before and meet the airframe. On seed 6, half the ticks above 2 m/s had a return at
+   0.3 m with 0.8 m of air around the drone, which pinned the clearance cap near 1.2 m/s.
+   `dedust()` drops returns within 0.45 m and short returns (< 2.2 m) whose two azimuth neighbours
+   disagree in range; rock gives neighbours about the same range, a dust grain is alone.
+   *Failure found:* a first version dropped every return within 0.45 m. That also hid rock the drone
+   was touching from the side cap and the wall push (`avoid()`), and seed 4 scraped up a shaft wall at
+   zero clearance for 6 s, faster than commanded (1.56 m/s hit). The sweep model (`cavesim/sensors.py`)
+   says why the airframe shows up: a column fired 0.1 s earlier starts from where the drone was, so
+   only beams fired along the motion, above ~1 m/s, can meet the frame. Near returns are now dropped
+   only within 60° of the velocity and above 1 m/s.
+2. **Brakes that look in the right place.** The clearance cap now ignores the floor below
+   (`side_cap`: the height guards keep the drone off it) and allows 1.2 m/s at 0.5 m from rock
+   instead of 0.6. *Failure found:* held at 1.2 m/s all the way to the wall, wall turbulence
+   (1.5 m/s² within 1.2 m, 0.5 s gusts) pushed a seed 0 shaft climb 0.5 m/s past its command into
+   the wall at 1.34 m/s. Closer than 0.5 m the cap keeps falling, to 0.6 m/s. Rock straight ahead is left to the LiDAR tube brake, whose deceleration is now a parameter:
+   3 m/s² on rescue maps (`BRAKE_RESCUE`), about 2/3 of what the 25° tilt limit gives. The idea of
+   sizing the brake from the tilt limit comes from vDEMO's `stop_speed()` in `agents/planner.py`
+   (3.5 m/s², 3/4 of g·tan 25°); our tube cap stays `sqrt(2·a·(d − 0.6)) − 0.3` and no code was
+   copied. Cruise: aim point 4 m ahead (`RESCUE_LOOK`), cap 3 m/s, the airframe's limit; the
+   GPS entrance approach is capped at 2.5 m/s instead of 1.8. With item 1, the mean return-leg
+   speed on seed 6 rose from 1.95 to 2.45 m/s.
+3. **Roof detection.** `climb_cap()` fitted planes to the 8 nearest returns. Those all lie on one
+   LiDAR ring, a line whose "normal" is arbitrary, so a shaft wall read as a roof 1.1 m up with
+   21 m of open shaft above (seed 6). Patches now span 0.9 m and must be two-dimensional.
+   *Failure found:* the stricter patches miss a real roof on some ticks. On seed 0 the roof 0.9–1.0 m
+   up flickered to "none", a climb started, and ceiling suction (0.35 g within 0.8 m) took the drone
+   from 0.4 to 2.0 m/s upward in one second against a zero climb command: a 1.75 m/s hit, against
+   the 2.0 m/s that breaks the frame. The climb cap now also takes the first rock cell the map holds
+   straight overhead (within 4 m), seen when that roof was still ahead of the drone. A second case:
+   on seed 4 the drone hovered with zero command under a roof 0.5 m up and was pulled into it at
+   1.28 m/s. Whenever the roof is within 0.8 m the agent now descends out of the suction (at most
+   1.2 m/s, and never below 0.7 m over the floor).
+   *Failure found:* the four hardest shaft hits (seeds 0, 2, 3, 4, up to 1.75 m/s) all sat on the
+   shaft's south wall, which leans about 37° in over the climb (offline check of `flyable_30cm.npz`:
+   the shaft narrows by 1.5 m on that side between z 10 and 12). The roof fit needs a normal within
+   53° of vertical, so it missed the wall, and the beams cannot follow it into the blind cone. On
+   seed 3 the climb cap stayed at 1.5 m/s while the nearest return fell from 1.2 to 0.5 m in 0.9 s.
+   Wall turbulence then took the drone to 2.15 m/s against a 0.9 m/s command, and it hit at 1.75 m/s.
+   The climb now also brakes to stop 0.8 m short of any return more than 12° above level, at the
+   roof's 1.5 m/s² (vertical component), with 0.5 m/s left to creep past. Creeping cost time: seeds
+   3 and 4 spent 20 s and 11 s at 0.3–0.6 m/s scraping along that wall. The climb the brake holds back
+   (up to 1 m/s) is now flown sideways instead, away from the return that set the brake, out into the
+   open shaft.
+4. **The shaft.** Straight up is the LiDAR's blind spot (props, above ~33°). The planner only
+   trusted cells it had seen, so a vertical shaft was climbed around through cells seen from its
+   walls: 53 s for 8 m on seed 6, 117 s in the shaft on seed 7. `integrate()` now takes the
+   never-seen 3×3 column over the drone as weakly free (one LiDAR hit makes it rock again) and its
+   top as a frontier. Giving back height already gained toward the survivor's level now costs
+   1.5 points per metre (while climbing the shaft, a floor pocket 7 m down had ranked third); moving
+   toward that level costs nothing. Seed 7 found the survivor at 253.7 s instead of 323.5 s
+   (lap 476.5 → 415.6 s).
+   *Failure found:* one seed 6 run then climbed the shaft past the survivor's level to the roof, was
+   drawn up into a crack by ceiling suction and left the course at 269 s (`out_of_course: [0]`). The
+   column now stops 1.5 m below any roof the steepest beams report (suction acts within 0.8 m) and
+   1 m above the survivor's level.
+5. **Aim point clipped by the course check.** The aim point may only advance along a line the map
+   shows free *and* inside the measured course (rock above and below within 30 m). Paths keep to the
+   course, but the straight line from the drone to a later path point often clips a cell beside it.
+   On seed 1 this held the aim point 0.5–1 m ahead for 70 s of the 230 s outbound, at 1.15 m/s
+   against 2.63 m/s when free, including 21 s in the shaft at 0.5 m/s. The check now allows one cell
+   of margin (the simulator allows 1 s off course; one cell is 0.5 m).
+6. **Trail home led back into the cave.** When the map has no route home, the agent retraces its
+   breadcrumbs from the newest one. On the way back the drone flies a few metres from its outbound
+   track, so no loop is cut and the newest crumbs are the return leg itself. On seed 6 the map route
+   failed at the cave mouth (404 s, 8 m from base) and the drone flew 50 m back into the cave before
+   coming out again: a 469 s lap instead of about 405 s. `crumb_path()` now joins the trail at the
+   crumb within 6 m, in clear sight on the map, with the shortest way home.
+7. **20 m hint error.** The survivor search started only within 5 m of the hint. With 20 m of error
+   the hint is inside rock: for seeds 0–9 it is 6–20 m from any flyable space (offline check against
+   `flyable_30cm.npz`, not used by the agent), so the search never started. On seed 0 (hint 17 m above
+   the survivor) the drone explored toward the hint, hovered 10 m above the survivor out of the
+   detector's 6 m range, gave up at 590 s and landed at 721 s without a rescue. The search now starts
+   within the stated error of the hint, and while searching with an error it sweeps the nearest
+   unsurveyed floor first (the survivor is as likely at the edge of the error ball as at its middle).
+   Seed 0 then rescued at 242.7 s, lap 397.6 s. Floor beyond the error ball costs 2 points per metre
+   past it: before that, seed 2 passed 8 m from the survivor at 200 s, then spent 120 s sweeping floor
+   32 m from the hint (inside the search radius only through its drift allowance), lap 508.1 s.
+   With zero error these rules reduce to the old ones.
+
+Logs of the failure cases above are in [`runs/diagnostics/`](../runs/diagnostics/).
 
 ## Verification status
 

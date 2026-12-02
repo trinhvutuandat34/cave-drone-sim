@@ -35,7 +35,9 @@ def main():
                [Path(module.__file__), root / "agents/flight_control.py"]}
     failed = False
     for seed in args.seeds:
-        name = f"{args.agent.rsplit('.', 1)[-1]}_{args.map}_seed{seed}_{datetime.now().astimezone():%Y%m%d_%H%M%S}"
+        # The error is in the name: two evaluations started in the same second must not share files.
+        err = f"_err{args.target_error:g}" if args.target_error else ""
+        name = f"{args.agent.rsplit('.', 1)[-1]}_{args.map}{err}_seed{seed}_{datetime.now().astimezone():%Y%m%d_%H%M%S}"
         sim = Simulator(root / "maps" / args.map, 1, agent, lidar="lite", seed=seed,
                         cfg=SimConfig(target_error_m=args.target_error))
         try:

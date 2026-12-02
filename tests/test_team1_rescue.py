@@ -1,9 +1,10 @@
+from dataclasses import replace
 from types import SimpleNamespace
 
 import numpy as np
 
 from agents.team1 import Agent
-from cavesim.api import Detection
+from cavesim.api import Detection, Observation
 from agents.flight_control import safe_velocity
 
 
@@ -30,6 +31,16 @@ def test_rescue_sensor_and_planning_contract():
     x, y = np.meshgrid(np.linspace(4.0, 4.5, 7), np.linspace(-0.3, 0.3, 7))
     obs.lidar = np.c_[x.ravel(), y.ravel(), (0.6 * x + 0.2).ravel()]
     assert a.climb_cap(obs) == 1.5
+    # One LiDAR ring on a shaft wall is a line, not a plane: no roof (seed 6 climbed at 0 m/s under 21 m of air).
+    az = np.radians(np.arange(-30, 30, 1.4))
+    ring = lambda r, z: np.c_[r * np.cos(az), r * np.sin(az), np.full(az.size, z)]
+    floor = np.c_[np.linspace(-1, 1, 20), np.zeros(20), np.full(20, -1.0)]
+    obs.lidar = np.vstack([ring(2.7, 1.42), floor])
+    assert a.climb_cap(obs) == 1.5
+    obs.lidar = np.vstack([ring(2.7, 1.42), ring(2.7, 1.80), floor])     # two rings up the same wall
+    assert a.climb_cap(obs) == 1.5
+    obs.lidar = np.vstack([ring(1.96, 1.0), ring(2.6, 1.0), floor])      # two rings on a ceiling 1 m up
+    assert a.climb_cap(obs) == 0.0
     obs.range_down = np.inf
     obs.lidar = np.array([[1, 0.5, 0], [1, -0.5, 0]])
     v = safe_velocity(obs, np.array([1.0, 0, -0.1]))
@@ -100,7 +111,7 @@ def test_rescue_sensor_and_planning_contract():
     a.crumbs = [np.array([float(x), 0., 1.]) for x in range(11)]
     for name in ("track_drift", "receive", "integrate", "mark_searched", "remember"):
         setattr(a, name, lambda obs: None)
-    a.correct = lambda obs: obs
+    a.correct = a.dedust = lambda obs: obs
     a.reports, a.broadcast = lambda obs: [], lambda obs: []
     a.climb_cap, a.roof_gap = lambda obs: 1.5, np.inf
     a.follow = lambda obs, **kw: np.zeros(3)
@@ -115,7 +126,8 @@ def test_rescue_sensor_and_planning_contract():
 
 
 def test_rescue_cruise_uses_open_passages():
-    """Aimed at a point at most 2 m ahead, the PID settled near 1.5 m/s even in open passages."""
+    """Aimed at a point at most 2 m ahead, the PID settled near 1.5 m/s even in open passages.
+    The floor under us must not slow the cruise; rock beside us does."""
     a = Agent(0, 1, {"base": [0, 0, 1.5], "target": [150, -240, 20], "agent_hz": 10,
                      "lidar_channels": 16, "lidar_azimuth_steps": 256, "lidar_max_range": 35, "n_artifacts": 1})
     a.rescue_target = np.array([50., 0., 1.5])
@@ -124,6 +136,119 @@ def test_rescue_cruise_uses_open_passages():
     ring = np.linspace(0, 2 * np.pi, 64, endpoint=False)
     obs = SimpleNamespace(pos=np.array([10., 0., 1.5]), vel=np.array([2.0, 0, 0]),
                           lidar=np.c_[np.zeros(64), 4 * np.cos(ring), 4 * np.sin(ring)])   # rock 4 m away
-    assert np.linalg.norm(a.follow(obs, v_cap=2.5)) > 2.3
+    obs.roll = obs.pitch = obs.yaw = 0.0
+    assert np.linalg.norm(a.follow(obs, v_cap=3.0)) > 2.8
     obs.lidar[:, 1:] /= 4                                                                  # rock 1 m away
-    assert np.linalg.norm(a.follow(obs, v_cap=2.5)) <= 0.6 + 1.5 * 0.5 + 1e-9
+    assert np.linalg.norm(a.follow(obs, v_cap=3.0)) <= 1.2 + 1.5 * 0.5 + 1e-9
+    obs.lidar = np.array([[0.0, 0.0, -0.8], [0.5, 0.0, -0.8]])                            # only floor below
+    assert np.linalg.norm(a.follow(obs, v_cap=3.0)) > 2.8
+
+
+def test_scan_cleaning_drops_dust_and_airframe():
+    """Rotor dust answers single beams; at speed the skewed sweep meets our own frame ahead of us."""
+    a = Agent(0, 1, {"base": [0, 0, 1.5], "target": [150, -240, 20],
+                     "lidar_channels": 16, "lidar_azimuth_steps": 256, "lidar_max_range": 35, "n_artifacts": 1})
+    E, A = np.meshgrid(np.radians(np.linspace(-45, 45, 16)), np.linspace(-np.pi, np.pi, 256, endpoint=False), indexing="ij")
+    dirs = np.stack([np.cos(E) * np.cos(A), np.cos(E) * np.sin(A), np.sin(E)], -1).reshape(-1, 3)
+    r = np.full(len(dirs), 5.0)
+    r[2000:2010] = 1.0 + 0.01 * np.arange(10)     # rock 1 m away
+    r[1000], r[3000:3004] = 0.9, 0.3               # a dust grain; the airframe, ahead of us
+    r[2872:2875] = 0.3                             # rock right behind us (same ring, opposite azimuth)
+    r[500] = np.inf
+    vel = 3.0 * dirs[3001]                         # flying toward the airframe returns at 3 m/s
+    obs = Observation(0, 0, np.zeros(3), vel, 0, 0, 0, np.zeros((0, 7)), dirs[np.isfinite(r)] * r[np.isfinite(r), None],
+                      dirs, r, 1.0, 0, 1, [], [], [], False, [], False)
+    o = a.dedust(obs)
+    gone = ~np.isfinite(o.lidar_ranges)
+    assert gone[1000] and gone[3000:3004].all() and gone[500] and gone.sum() == 6
+    assert len(o.lidar) == len(dirs) - 6 and (o.lidar_ranges[2872:2875] == 0.3).all()
+    slow = a.dedust(replace(obs, vel=0.5 * dirs[3001]))   # too slow to meet our own frame: rock
+    assert np.isfinite(slow.lidar_ranges[3000:3004]).all()
+
+
+def test_blind_column_overhead_is_open_until_seen():
+    """The props hide straight up; a shaft must be climbable where we are, not only around through its walls."""
+    a = Agent(0, 1, {"base": [0, 0, 1.5], "target": [150, -240, 20],
+                     "lidar_channels": 16, "lidar_azimuth_steps": 256, "lidar_max_range": 35, "n_artifacts": 1})
+    E, A = np.meshgrid(np.radians(np.linspace(-45, 45, 16)), np.linspace(-np.pi, np.pi, 256, endpoint=False), indexing="ij")
+    dirs = np.stack([np.cos(E) * np.cos(A), np.cos(E) * np.sin(A), np.sin(E)], -1).reshape(-1, 3)
+    r = np.where(dirs[:, 2] < 0.55, 3.0, np.inf)        # shaft walls 3 m around; nothing back from above 33 deg
+    obs = Observation(0, 0, np.array([5.0, 0.0, 5.0]), np.zeros(3), 0, 0, 0, np.zeros((0, 7)),
+                      dirs[np.isfinite(r)] * r[np.isfinite(r), None], dirs, r, 2.0, 0, 1, [], [], [], False, [], False,
+                      lidar_mount=(0.0, 0.0, -0.13))
+    a.integrate(obs)
+    above = a.cell(obs.pos) + [0, 0, 6]
+    assert a.known[tuple(above)] and a.L[tuple(above)] < 0 and a.assumed[tuple(above)]
+    assert not a.known[tuple(a.cell(obs.pos) + [0, 0, 9])]          # 4 m at most
+    b = Agent(0, 1, a.info)
+    b.roof_gap = 2.4                                                # a roof 2.4 m up: its suction zone is near
+    b.integrate(obs)
+    assert not b.assumed.any()
+    high = replace(obs, pos=np.array([5.0, 0.0, 20.5]))            # already at the survivor's level
+    d = Agent(0, 1, a.info)
+    d.integrate(high)
+    assert not d.assumed.any()
+    obs.gps = np.zeros(3)                                           # under open sky the column is no evidence of a cave
+    c = Agent(0, 1, a.info)
+    c.integrate(obs)
+    assert not c.assumed.any()
+
+
+def test_trail_home_joins_where_it_first_passed():
+    """The way back out was flown 3.5 m from the way in, so no loop was cut; near the mouth the trail
+    must lead out, not back along the return leg."""
+    a = Agent(0, 1, {"base": [0, 0, 1.5], "target": [150, -240, 20],
+                     "lidar_channels": 16, "lidar_azimuth_steps": 256, "lidar_max_range": 35, "n_artifacts": 1})
+    for x in range(0, 60, 2):
+        a.add_crumb(np.array([x, 0.0, 3.0]))
+    for x in range(58, 6, -2):
+        a.add_crumb(np.array([x, 0.0, 6.5]))
+    assert max(p[0] for p in a.crumb_path(np.array([7.0, 0.0, 6.5]))) > 50   # unmapped: no shortcut taken
+    a.known[:] = True                                                         # all mapped free
+    path = a.crumb_path(np.array([7.0, 0.0, 6.5]))
+    assert max(p[0] for p in path) < 10 and np.allclose(path[-1], a.land_spot)
+
+
+def test_mapped_roof_caps_the_climb_when_the_beams_miss_it():
+    """Straight up is blind: a roof seen earlier, now overhead, must still stop a climb (ceiling suction)."""
+    a = Agent(0, 1, {"base": [0, 0, 1.5], "target": [150, -240, 20],
+                     "lidar_channels": 16, "lidar_azimuth_steps": 256, "lidar_max_range": 35, "n_artifacts": 1})
+    E, A = np.meshgrid(np.radians(np.linspace(-45, 45, 16)), np.linspace(-np.pi, np.pi, 256, endpoint=False), indexing="ij")
+    dirs = np.stack([np.cos(E) * np.cos(A), np.cos(E) * np.sin(A), np.sin(E)], -1).reshape(-1, 3)
+    r = np.where(dirs[:, 2] < 0.55, 3.0, np.inf)        # walls 3 m around; nothing back from above 33 deg
+    obs = Observation(0, 0, np.array([5.0, 0.0, 5.0]), np.zeros(3), 0, 0, 0, np.zeros((0, 7)),
+                      dirs[np.isfinite(r)] * r[np.isfinite(r), None], dirs, r, 2.0, 0, 1, [], [], [], False, [], False,
+                      lidar_mount=(0.0, 0.0, -0.13))
+    assert a.climb_cap(obs) == 1.5
+    roof = a.cell(obs.pos) + [0, 0, 2]                  # rock mapped about 1 m over us
+    a.known[tuple(roof)], a.L[tuple(roof)] = True, 6
+    assert a.climb_cap(obs) == 0.0 and a.roof_gap <= 1.0
+
+
+def test_wall_leaning_over_the_climb_brakes_it():
+    """A wall that leans in over us brakes the climb before it is overhead. Seed 3's shaft wall leans about 37 deg
+    from vertical, too steep for the roof fit (|normal z| > 0.6); this one leans 30 deg."""
+    a = Agent(0, 1, {"base": [0, 0, 1.5], "target": [150, -240, 20],
+                     "lidar_channels": 16, "lidar_azimuth_steps": 256, "lidar_max_range": 35, "n_artifacts": 1})
+    E, A = np.meshgrid(np.radians(np.linspace(-45, 45, 16)), np.linspace(-np.pi, np.pi, 256, endpoint=False), indexing="ij")
+    dirs = np.stack([np.cos(E) * np.cos(A), np.cos(E) * np.sin(A), np.sin(E)], -1).reshape(-1, 3)
+    h, up = np.hypot(dirs[:, 0], dirs[:, 1]), dirs[:, 2]
+    k = np.tan(np.radians(30))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        straight = np.where(-dirs[:, 1] > 0, 0.8 / -dirs[:, 1], np.inf)       # wall at y = -0.8
+        # Upright to 0.25 m above us, then leaning in: y = -(0.8 - k (z - 0.25)).
+        lean = np.where(-dirs[:, 1] + k * up > 0, (0.8 + 0.25 * k) / (-dirs[:, 1] + k * up), np.inf)
+    lean = np.where(straight * up < 0.25, straight, lean)
+
+    def climb(wall):
+        r = np.minimum(np.where(up < 0.55, 3.0 / np.maximum(h, 1e-9), np.inf), wall)
+        r[up >= 0.55] = np.inf                           # nothing back from above 33 deg
+        obs = Observation(0, 0, np.array([5.0, 0.0, 5.0]), np.zeros(3), 0, 0, 0, np.zeros((0, 7)),
+                          dirs[np.isfinite(r)] * r[np.isfinite(r), None], dirs, r, 2.0, 0, 1, [], [], [], False, [],
+                          False, lidar_mount=(0.0, 0.0, -0.13))
+        return a.climb_cap(obs)
+
+    beside = climb(straight)
+    assert 1.0 < beside < 1.5                              # rock 0.8 m beside: wall turbulence, climb a bit slower
+    assert 0.5 <= climb(lean) < 0.7 and a.roof_gap > 1.95      # no roof found: the lean alone brakes it
+    assert a.lean_away[1] > 0.9                          # and the way out is away from the wall (+y)
