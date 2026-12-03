@@ -53,3 +53,49 @@ python runs/diagnostics/landing.py agents/team1.py 0 1 2 3 4 5 6 7 8 9 10 11 12 
 | `landing_before.log` | landing spot from GPS, hand-over at 0.3 m | — | seeds 0–7: final 0.40–1.90 m from base |
 | `landing_kept.log` | landing spot from the corrected frame, hand-over in a lull (the final landing code) | — | seeds 0–15: final 0.21–2.24 m, median 0.41 m |
 | `landing_floor_only_rejected.log`, `landing_15cm_rejected.log` | hand-over only on the floor / within 0.15 m | — | slower and further from base on the same seeds |
+
+## Superseded evaluator runs
+
+[`superseded/`](superseded/) holds the other `eval_rescue` runs of the agent versions between the fallback
+(`f91c059`) and the final code (the first frozen version's two runs are in `runs/` itself), kept so the version history in the
+[test report](../../AUTONOMOUS_TEST_RESULTS.md) can be checked. None of them is the final version; each
+result has its progress log beside it.
+
+| Version | What it was |
+| --- | --- |
+| `35b4b2e1…` | early second pass (2026-12-01): faster cruise, before the roof and leaning-wall brakes |
+| `c2b9190a…` | intermediate second pass (2026-12-01): the "previous build" of commit `ed21400`, before its shaft fixes |
+| `c5cce6de…` | second frozen third-pass version (2026-12-02): steep-climb cap, before the drift-aware search |
+
+| Result | Version | Seed | Hint error | Result | Survivor reached | Lap | Worst contact |
+| --- | --- | ---: | ---: | --- | ---: | ---: | ---: |
+| [team1_rescue_easy_seed0_20261201_144507.json](superseded/team1_rescue_easy_seed0_20261201_144507.json) | `35b4b2e1…` | 0 | 0 m | Pass | 239.9 s | 388.4 s | 1.75 m/s |
+| [team1_rescue_easy_seed1_20261201_150832.json](superseded/team1_rescue_easy_seed1_20261201_150832.json) | `35b4b2e1…` | 1 | 0 m | Pass | 181.2 s | 330.1 s | 1.20 m/s |
+| [team1_rescue_easy_seed2_20261201_152913.json](superseded/team1_rescue_easy_seed2_20261201_152913.json) | `35b4b2e1…` | 2 | 0 m | Pass | 220.3 s | 366.7 s | 1.66 m/s |
+| [team1_rescue_easy_seed3_20261201_155125.json](superseded/team1_rescue_easy_seed3_20261201_155125.json) | `35b4b2e1…` | 3 | 0 m | Pass | 180.0 s | 336.2 s | 0.69 m/s |
+| [team1_rescue_easy_seed4_20261201_161259.json](superseded/team1_rescue_easy_seed4_20261201_161259.json) | `35b4b2e1…` | 4 | 0 m | Pass | 202.3 s | 353.1 s | 1.99 m/s |
+| [team1_rescue_easy_seed5_20261201_163355.json](superseded/team1_rescue_easy_seed5_20261201_163355.json) | `35b4b2e1…` | 5 | 0 m | Pass | 182.0 s | 336.0 s | 1.11 m/s |
+| [team1_rescue_easy_seed1_20261201_150721.json](superseded/team1_rescue_easy_seed1_20261201_150721.json) | `35b4b2e1…` | 1 | 20 m | Pass | 213.8 s | 369.1 s | 0.00 m/s |
+| [team1_rescue_easy_seed2_20261201_153123.json](superseded/team1_rescue_easy_seed2_20261201_153123.json) | `35b4b2e1…` | 2 | 20 m | Pass | 355.5 s | 508.1 s | 1.72 m/s |
+| [team1_rescue_easy_seed0_20261201_173342.json](superseded/team1_rescue_easy_seed0_20261201_173342.json) | `c2b9190a…` | 0 | 0 m | Pass | 193.4 s | 343.9 s | 1.21 m/s |
+| [team1_rescue_easy_seed1_20261201_175312.json](superseded/team1_rescue_easy_seed1_20261201_175312.json) | `c2b9190a…` | 1 | 0 m | Pass | 234.2 s | 386.4 s | 0.68 m/s |
+| [team1_rescue_easy_seed2_20261201_182030.json](superseded/team1_rescue_easy_seed2_20261201_182030.json) | `c2b9190a…` | 2 | 0 m | Pass | 192.4 s | 340.5 s | 1.13 m/s |
+| [team1_rescue_easy_seed3_20261201_184952.json](superseded/team1_rescue_easy_seed3_20261201_184952.json) | `c2b9190a…` | 3 | 0 m | Pass | 187.6 s | 340.6 s | 1.75 m/s |
+| [team1_rescue_easy_seed4_20261201_191739.json](superseded/team1_rescue_easy_seed4_20261201_191739.json) | `c2b9190a…` | 4 | 0 m | Pass | 188.9 s | 344.5 s | 0.62 m/s |
+| [team1_rescue_easy_err20_seed0_20261201_174731.json](superseded/team1_rescue_easy_err20_seed0_20261201_174731.json) | `c2b9190a…` | 0 | 20 m | Pass | 201.5 s | 352.3 s | 1.28 m/s |
+| [team1_rescue_easy_err20_seed1_20261201_181320.json](superseded/team1_rescue_easy_err20_seed1_20261201_181320.json) | `c2b9190a…` | 1 | 20 m | Pass | 199.3 s | 346.0 s | 0.92 m/s |
+| [team1_rescue_easy_err20_seed2_20261201_184321.json](superseded/team1_rescue_easy_err20_seed2_20261201_184321.json) | `c2b9190a…` | 2 | 20 m | Pass | 191.8 s | 353.2 s | 0.87 m/s |
+| [team1_rescue_easy_err20_seed3_20261201_191341.json](superseded/team1_rescue_easy_err20_seed3_20261201_191341.json) | `c2b9190a…` | 3 | 20 m | Pass | 216.2 s | 371.4 s | 1.21 m/s |
+| [team1_rescue_easy_seed0_20261202_205750.json](superseded/team1_rescue_easy_seed0_20261202_205750.json) | `c5cce6de…` | 0 | 0 m | Pass | 177.9 s | 313.0 s | 0.89 m/s |
+| [team1_rescue_easy_seed1_20261202_202607.json](superseded/team1_rescue_easy_seed1_20261202_202607.json) | `c5cce6de…` | 1 | 0 m | Pass | 183.3 s | 320.8 s | 0.76 m/s |
+| [team1_rescue_easy_err20_seed0_20261202_202607.json](superseded/team1_rescue_easy_err20_seed0_20261202_202607.json) | `c5cce6de…` | 0 | 20 m | Pass | 187.0 s | 349.4 s | 0.52 m/s |
+| [team1_rescue_easy_err20_seed1_20261202_205753.json](superseded/team1_rescue_easy_err20_seed1_20261202_205753.json) | `c5cce6de…` | 1 | 20 m | Pass | 196.5 s | 329.6 s | 0.90 m/s |
+| [team1_rescue_easy_err20_seed2_20261202_213337.json](superseded/team1_rescue_easy_err20_seed2_20261202_213337.json) | `c5cce6de…` | 2 | 20 m | Pass | 189.1 s | 324.8 s | 0.60 m/s |
+| [team1_rescue_easy_err20_seed3_20261202_220823.json](superseded/team1_rescue_easy_err20_seed3_20261202_220823.json) | `c5cce6de…` | 3 | 20 m | Pass | 257.1 s | 398.0 s | 1.17 m/s |
+
+Two runs started right after the `c2b9190a…` sweep (19:41 on 2026-12-01) were stopped before
+finishing and left progress logs only, without a source hash:
+`team1_rescue_easy_err20_seed4_20261201_194149_progress.jsonl` (to 130 s) and
+`team1_rescue_easy_seed5_20261201_194158_progress.jsonl` (to 140 s). In the `35b4b2e1…` runs the
+evaluator did not yet add `_err20` to the file name, so the two 20 m error runs (seeds 1 and 2) are
+named like standard runs; the hint error column above comes from the result file.

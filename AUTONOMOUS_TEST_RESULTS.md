@@ -59,7 +59,7 @@ and every run above was flown again on the fixed code. See
 item 9. That sweep's seed 0 pass ([result](runs/team1_rescue_easy_seed0_20261202_192924.json))
 is kept as evidence but not counted.
 
-The second sweep (hash `c5cce6de…`) passed standard seeds 0 and 1 and err20 seeds 0–2, then
+The second sweep (hash `c5cce6de…`) passed standard seeds 0 and 1 and err20 seeds 0–3, then
 **failed to rescue on standard seed 2**: odometry had drifted 9.3 m by the shaft top, the exact
 hint sat in rock in the agent's frame, nothing reachable came within the 5 m search radius, and the
 drone circled the shaft top for over 130 s (stopped at 310 s, partial progress
@@ -153,9 +153,10 @@ ten tests when reporting the final result.
 | [Previous final seed 0](runs/team1_rescue_easy_seed0_20261105_223227.json) | Completed success in 640.6 s (Mac-adjusted simulator). |
 | Previous agent on the unmodified simulator, seeds 0–4 and 6 | Six passes, mean lap 768.9 s; see the comparison table above. |
 | Fallback agent (`1f35cf49…`, commit `f91c059`), seeds 0–9 | Ten passes, mean lap 608.2 s. |
-| Intermediate (`c2b9190a…`), seeds 0–4 and seeds 0–3 at 20 m error | Nine passes, laps 340.5–386.4 s; worst contact 1.75 m/s (seed 3 shaft). Not committed separately. |
+| Early second pass (`35b4b2e1…`), seeds 0–5 and seeds 1–2 at 20 m error | Eight passes, laps 330.1–508.1 s; worst contact 1.99 m/s (seed 4), just under the 2.0 m/s crash threshold. Results in [`runs/diagnostics/superseded/`](runs/diagnostics/README.md#superseded-evaluator-runs). |
+| Intermediate (`c2b9190a…`), seeds 0–4 and seeds 0–3 at 20 m error | Nine passes, laps 340.5–386.4 s; worst contact 1.75 m/s (seed 3 shaft). Results in [`runs/diagnostics/superseded/`](runs/diagnostics/README.md#superseded-evaluator-runs). |
 | First frozen third-pass version (`480ceb4d…`) | Seed 0 pass (381.7 s); **seed 1 crash** at 156.2 s (steep blind climb). Sweep stopped and the code fixed. |
-| Second frozen version (`c5cce6de…`) | Seeds 0 and 1 pass (313.0 s, 320.8 s), seeds 0–2 at 20 m error pass; **seed 2 no rescue** (drift hid the exact hint). Sweep stopped and the code fixed. |
+| Second frozen version (`c5cce6de…`) | Seeds 0 and 1 pass (313.0 s, 320.8 s), seeds 0–3 at 20 m error pass; **seed 2 no rescue** (drift hid the exact hint). Sweep stopped and the code fixed. Results in [`runs/diagnostics/superseded/`](runs/diagnostics/README.md#superseded-evaluator-runs). |
 | Final agent (`0adabf69…`) on this branch's `cavesim/` | 18 of 18 pass; superseded by the unmodified-simulator runs ([`runs/diagnostics/branch_sim/`](runs/diagnostics/branch_sim/)). |
 | Final agent (`0adabf69…`), seeds 0–9 and seeds 0–9 at 20 m error, unmodified simulator | See the final tables above. |
 
