@@ -1,0 +1,9 @@
+pybullet build time: Oct 21 2025 10:47:45
+50 explore true [103.7, -21.1, 4.8] searching False target [150.0, -237.3, 20.0] goal [99.8, -29.2, 6.8]
+100 explore true [119.7, -132.9, 2.8] searching False target [150.0, -237.3, 20.0] goal [124.8, -144.2, 3.2]
+150 explore true [151.7, -179.8, 17.0] searching False target [150.0, -237.3, 20.0] goal [150.8, -180.8, 18.8]
+200 return true [147.8, -187.6, 23.3] searching True target [148.9, -237.5, 19.9] goal None
+250 return true [117.6, -108.4, 2.2] searching True target [148.9, -237.5, 19.9] goal None
+300 return true [72.7, -1.6, 2.9] searching True target [148.9, -237.5, 19.9] goal None
+{'mission': 'rescue', 'difficulty': 'го', 'score': 332.2, 'lap_time_s': 332.2, 'success': True, 'rescued_at_s': {0: 179.9}, 'laps_s': {0: 332.2}, 'artifacts_found': 1, 'artifacts_total': 1, 'returned': [0], 'crashed': [], 'crash_cause': {}, 'collisions': [5], 'worst_hit_ms': [1.34], 'out_of_course': [], 'battery_dead': [], 'coverage': 0.091, 'final_drift_m': [2.72], 'distance_m': [782.1], 'time_s': 332.2}
+argv[0]=
