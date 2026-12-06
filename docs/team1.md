@@ -85,36 +85,62 @@ end of this file).
 
 ## SLAM: how the agent keeps its map and position consistent
 
-The drone only gets odometry (`obs.pos`), which drifts: the simulator adds a heading random
+The drone only gets odometry (`obs.pos`, `obs.yaw`), which drifts: the simulator adds a heading random
 walk plus a heading error proportional to how much the drone has turned, and a smaller
 position error per metre flown (`update_odom` in `cavesim/sim.py`). Heading error dominates,
 because a small yaw error swings every later metre sideways. The agent never sees the true
 position; the evaluator logs it only for scoring.
 
-The agent keeps one correction `corr = (yaw, t)`: its belief of the world is
-`rot_z(yaw) @ odom + t`. Every LiDAR scan is put into the occupancy grid through that
-correction (`correct()`), so the map, breadcrumbs and plans all live in the corrected frame.
-`track_drift()` updates the correction once per second:
+[`agents/team1_slam.py`](../agents/team1_slam.py) is a pose-graph LiDAR SLAM built from `obs`
+alone. Its output is one correction `corr = (yaw, t)`: the agent's belief of the world is
+`rot_z(yaw) @ odom + t`. `correct()` moves every observation into that frame, so the map,
+breadcrumbs and plans all live in it; velocity commands are turned back into the odometry frame
+the autopilot flies in.
 
-| Where | Reference cloud | When |
+**Keyframes.** `Slam.update()` runs every tick. The scans of the first 5 s, while odometry is
+still exact, form the first keyframe (the *anchor*), which the optimiser holds fixed. After that a
+keyframe is added every 2 m flown or every 3 s, whichever comes first, so hovering and spinning
+still get matched. A keyframe keeps the last 10 sweeps in its own frame: every 4th return between
+0.5 m and 30 m, deskewed (each beam moved back along the velocity and turn rate to where it was
+fired, plus `LIDAR_DT` = 5 ms), averaged into 0.2 m voxels with surface normals, and a 0.35 m copy
+for the matching side. Flat patches weigh 1, corners and loose rubble 0.2.
+
+**Edges.** Each new keyframe *j* gets:
+
+| Edge | Against | Kept when |
 | --- | --- | --- |
-| Near home (within 25 m of the landing spot) | scans from the first seconds of the mission (the *anchor*), taken before any drift | return and landing |
-| Elsewhere on the way out | keyframe clouds stored every 8 m, only ones older than 30 s | when exploration loops back past an old keyframe (loop closure) |
-| Elsewhere on the way back | the nearest outbound keyframe | return |
+| Odometry | keyframe *j*−1 | always; its variance grows per metre flown, per second and per radian turned |
+| Sequential scan match | keyframes *j*−1, *j*−2, *j*−4, *j*−8 | fitness ≥ 0.35, RMSE < 0.1 m, and within 0.5 m and 0.05 rad of odometry (a bigger disagreement means the match slid along a featureless wall) |
+| Loop closure | the two nearest keyframes older than 30 s within 8 m (and 3 m in height), or the anchor within 25 m | fitness ≥ 0.5, RMSE < 0.1 m, a correction under 0.2 rad and under 2 m + 5% of the distance flown between the two, and a second closure within the next 3 keyframes that agrees to 0.5 m and 0.03 rad |
 
-`icp()` aligns the last second of scans (decimated) to the reference with a coarse-to-fine
-point-to-point ICP: yaw about z plus a 3D shift, with the matching gate shrinking from 6 m to
-0.5 m so several metres of drift still converge. Caves repeat themselves, so a fit is used
-only if its median residual is below 0.3 m, it explains at least half of the scan and no less
-than the current correction does, the yaw stays under 0.3 rad, and the scan centre moves less
-than 2 m. Accepted fits are blended in at 20% per update, so one bad match cannot jump the map.
-Outdoors, reacquired GPS sets the landing spot directly (filtered offset between GPS and odometry).
+`match()` is point-to-plane ICP over x, y, z and yaw, with Cauchy weights and a matching gate
+shrinking from 1.0 m to 0.3 m. Loop closures first run point-to-point steps with gates from 6 m
+down to 1.5 m, so several metres of drift still converge. The match's covariance comes from the
+planes it used: a direction no wall faces (a smooth straight tunnel) gets almost no information,
+so odometry carries it. Caves repeat themselves, so a single loop closure only waits as
+*pending*; both edges go into the graph when the next one confirms it.
 
-What this can and cannot fix: on the way out the drone mostly flies into new rock, with no
-earlier scan to compare against, so outbound drift is unobservable and left alone; the map
-stays locally consistent because it is built from the same drifting odometry. On the way back
-every scan overlaps an outbound keyframe or the home anchor, which pulls the drone back into
-the frame its map and breadcrumbs were drawn in, and that is what the return needs.
+**Optimisation.** `Graph.optimize()` runs sparse Gauss-Newton (up to 10 iterations) over x, y, z
+and yaw of every keyframe after each new one; roll and pitch come from the attitude estimate,
+which does not drift. Loop-closure edges are robust-weighted, and any the optimised graph cannot
+explain (χ² > 30) is dropped and the graph optimised again. `corr()` compares the newest
+keyframe's optimised pose with its odometry pose.
+
+**The map follows the graph.** On each new keyframe `follow_graph()` in `team1.py` takes the new
+correction. Every scan is stored with its keyframe and its pose relative to it. When the graph
+has moved any keyframe by more than `REDRAW_M` = 1 m (yaw counted at 10 m per radian), in
+explore or return mode and at most once per 10 s, `redraw()` rebuilds the occupancy grid from the
+stored scans where their keyframes are now: the last 20 s in full, older scans thinned to about
+400. Breadcrumbs are also kept relative to keyframes and move with them. If our own position
+jumps by more than 0.5 m, the agent plans again at once.
+
+What this fixes: sequential matching ties heading to the rock, so heading no longer walks with
+odometry's turning noise, on the way out as well as back. What it leaves (position along
+featureless tunnels, slow yaw walk between matches) is pulled back when a loop closes: the way
+back over the way out, and the anchor near home. Outdoors, reacquired GPS is filtered (5% per
+tick) into an offset from the corrected frame; landing stays in the frame unless that offset
+exceeds 3 m, which means scan matching failed. `python -m agents.team1_slam` runs a self-test of
+scan matching and graph optimisation on synthetic data.
 `python -m agents.team1_drift_plot` draws raw-odometry error against corrected-frame error
 from the evaluator's progress logs into [`docs/team1_drift.svg`](team1_drift.svg).
 
@@ -437,8 +463,9 @@ and its seed 9 run was killed by an out-of-memory error at 588 s (rescued at 484
 
 Drift and its correction over the fallback's ten runs ([`docs/team1_drift.svg`](team1_drift.svg)):
 raw odometry is 0.7–9.2 m from the truth at landing, the corrected frame 0.22–0.72 m.
-Corrected error at the rescue stays at the raw level (up to 6.7 m), as expected without
-revisits on the way out (see the SLAM section above).
+Corrected error at the rescue stays at the raw level (up to 6.7 m): that version only matched
+scans against earlier keyframes and the home anchor, so it had nothing to correct against on the
+way out. The pose graph above also matches each keyframe against the ones just before it.
 
 ![Odometry drift vs corrected frame, seeds 0-9](team1_drift.svg)
 

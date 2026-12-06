@@ -10,9 +10,9 @@ It uses only `info` and `obs`. Each tick (`step`) it:
 4. tracks the path with a PID aim point 4 m ahead, capped by the rock around it: side clearance,
    a braking tube ahead, a closing brake, and the roof and walls over a climb (`follow_rescue`,
    `side_cap`, `closing_brake`, `climb_cap`);
-5. once within 2 m of the survivor, flies home over the map (or its own breadcrumbs), realigning its
-   frame to the scans it took on the way out and near home to the takeoff scans (`track_drift`), and
-   lands on base in that frame, handing the touchdown to the autopilot in a lull of the floor gusts.
+5. once within 2 m of the survivor, flies home over the map (or its own breadcrumbs), its frame kept
+   by the pose-graph SLAM in `team1_slam` (loop closures on the way out and the takeoff scans near
+   home; `follow_graph`), and lands on base in that frame, handing the touchdown to the autopilot in a lull of the floor gusts.
 
 The same class still runs the multi-drone exploration missions (shared claims, coverage and
 reports by radio); those parts are idle on the single-drone rescue course.
