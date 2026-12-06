@@ -1,0 +1,2 @@
+rec_seed2.npz: corrections for ticks < 1500 identical with and without ticks 1500-2199: True
+  live error at tick 2199 (t 220 s): 1.41 m (odometry 9.55 m)

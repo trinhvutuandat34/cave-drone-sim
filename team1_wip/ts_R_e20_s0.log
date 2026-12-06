@@ -1,0 +1,6 @@
+set ROOF_MEM 10.0
+set ASSUME_TRIM True
+set ROOF_BLOCK True
+300 flying
+saved ts_R_e20_s0.npz 4781 ticks {'mission': 'rescue', 'difficulty': '하', 'score': None, 'lap_time_s': None, 'success': False, 'rescued_at_s': {}, 'laps_s': {}, 'artifacts_found': 0, 'artifacts_total': 1, 'returned': [], 'crashed': [], 'crash_cause': {}, 'collisions': [8], 'worst_hit_ms': [1.24], 'out_of_course': [0], 'battery_dead': [], 'coverage': 0.0, 'final_drift_m': [1.18], 'distance_m': [650.0], 'time_s': 478.1}
+argv[0]=

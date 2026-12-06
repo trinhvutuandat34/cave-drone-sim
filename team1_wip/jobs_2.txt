@@ -1,0 +1,7 @@
+# landing hand-over A/B (same seeds), then the SLAM agent (validated + slam.py) on drift-heavy seeds and a low-drift control
+land_old landtest.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 0 1 2 3 4 5
+land_gate landtest.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 0 1 2 3 4 5 LAND_GATE=0.2
+tel_slam_e20_s0 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/stock_slam 0 tel_slam_e20_s0.npz 20
+tel_slam_e20_s2 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/stock_slam 2 tel_slam_e20_s2.npz 20
+tel_slam_s4 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/stock_slam 4 tel_slam_s4.npz
+tel_slam_s9 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/stock_slam 9 tel_slam_s9.npz

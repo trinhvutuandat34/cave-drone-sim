@@ -1,0 +1,10 @@
+# SLAM base (q1 = merged agents/team1.py + agents/slam.py, stock cavesim) + roof package R; compare with 7d87055 laps
+ts_R_s7 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 7 ts_R_s7.npz ROOF_MEM=10.0 ASSUME_TRIM=True ROOF_BLOCK=True
+ts_R_s3 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 3 ts_R_s3.npz ROOF_MEM=10.0 ASSUME_TRIM=True ROOF_BLOCK=True
+ts_Rzc2_s5 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 5 ts_Rzc2_s5.npz Z_COST=2.0 ROOF_MEM=10.0 ASSUME_TRIM=True ROOF_BLOCK=True
+ts_Rblind_s3 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 3 ts_Rblind_s3.npz BLIND_MAP=3.4 ROOF_MEM=10.0 ASSUME_TRIM=True ROOF_BLOCK=True
+ts_R_s6 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 6 ts_R_s6.npz ROOF_MEM=10.0 ASSUME_TRIM=True ROOF_BLOCK=True
+ts_R_s2 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 2 ts_R_s2.npz ROOF_MEM=10.0 ASSUME_TRIM=True ROOF_BLOCK=True
+ts_R_e20_s0 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 0 ts_R_e20_s0.npz 20 ROOF_MEM=10.0 ASSUME_TRIM=True ROOF_BLOCK=True
+land_slam_old landtest.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 0 1 2 3 4 5
+land_slam_gate landtest.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 0 1 2 3 4 5 LAND_GATE=0.2

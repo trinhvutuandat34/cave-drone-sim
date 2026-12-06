@@ -1,0 +1,41 @@
+== prof_s2.npz: {'mission': 'rescue', 'difficulty': '馬', 'score': 391.7, 'lap_time_s': 391.7, 'success': True, 'rescued_at_s': {0: 220.1}, 'laps_s': {0: 391.7}, 'artifacts_found': 1, 'artifacts_total': 1, 'returned': [0], 'crashed': [], 'crash_cause': {}, 'collisions': [1], 'worst_hit_ms': [0.56], 'out_of_course': [], 'battery_dead': [], 'coverage': 0.018, 'final_drift_m': [5.94], 'distance_m': [878.9], 'time_s': 391.7}
+   phase time s (distance m): approach 4 (12), outbound 213 (479), search 44 (27), return 127 (360), descend 4 (2)
+   flying 383 s, mean speed 2.26 m/s, lost vs 3 m/s 96 s; below 1 m/s 52 s
+   aim point short       32 s  (outbound 12, search 19, return 1)
+   autopilot lag         24 s  (outbound 18, search 2, return 4)
+   climb cap/avoid       14 s  (outbound 6, search 8)
+   blind climb           12 s  (outbound 9, search 2, return 1)
+   side cap               9 s  (outbound 8, return 1)
+   tube brake             2 s  (outbound 1, return 1)
+   survivor closing       1 s  (search 1)
+   no path                1 s  ()
+== prof_s3.npz: {'mission': 'rescue', 'difficulty': '馬', 'score': 311.1, 'lap_time_s': 311.1, 'success': True, 'rescued_at_s': {0: 177.9}, 'laps_s': {0: 311.1}, 'artifacts_found': 1, 'artifacts_total': 1, 'returned': [0], 'crashed': [], 'crash_cause': {}, 'collisions': [0], 'worst_hit_ms': [0.0], 'out_of_course': [], 'battery_dead': [], 'coverage': 0.055, 'final_drift_m': [1.49], 'distance_m': [792.9], 'time_s': 311.1}
+   phase time s (distance m): approach 5 (12), outbound 172 (418), search 2 (3), return 126 (359), descend 7 (3)
+   flying 300 s, mean speed 2.60 m/s, lost vs 3 m/s 42 s; below 1 m/s 12 s
+   autopilot lag         16 s  (outbound 13, return 4)
+   blind climb            8 s  (outbound 8, return 1)
+   aim point short        5 s  (outbound 5, return 1)
+   side cap               5 s  (outbound 4, return 1)
+   climb cap/avoid        4 s  (outbound 4)
+   tube brake             2 s  (return 2)
+   survivor closing       1 s  (search 1)
+== prof_e20_s3.npz: {'mission': 'rescue', 'difficulty': '馬', 'score': 398.0, 'lap_time_s': 398.0, 'success': True, 'rescued_at_s': {0: 257.1}, 'laps_s': {0: 398.0}, 'artifacts_found': 1, 'artifacts_total': 1, 'returned': [0], 'crashed': [], 'crash_cause': {}, 'collisions': [3], 'worst_hit_ms': [1.17], 'out_of_course': [], 'battery_dead': [], 'coverage': 0.036, 'final_drift_m': [3.73], 'distance_m': [913.3], 'time_s': 398.0}
+   phase time s (distance m): approach 5 (12), outbound 216 (460), search 42 (75), return 127 (365), descend 8 (3)
+   flying 386 s, mean speed 2.33 m/s, lost vs 3 m/s 87 s; below 1 m/s 43 s
+   autopilot lag         27 s  (outbound 18, search 5, return 4)
+   aim point short       20 s  (outbound 12, search 8, return 1)
+   climb cap/avoid       16 s  (outbound 15)
+   blind climb           12 s  (outbound 8, search 4)
+   side cap               9 s  (outbound 8)
+   tube brake             3 s  (outbound 2, return 1)
+== prof_e20_s7.npz: {'mission': 'rescue', 'difficulty': '馬', 'score': 385.1, 'lap_time_s': 385.1, 'success': True, 'rescued_at_s': {0: 252.4}, 'laps_s': {0: 385.1}, 'artifacts_found': 1, 'artifacts_total': 1, 'returned': [0], 'crashed': [], 'crash_cause': {}, 'collisions': [2], 'worst_hit_ms': [0.5], 'out_of_course': [], 'battery_dead': [], 'coverage': 0.055, 'final_drift_m': [2.83], 'distance_m': [936.5], 'time_s': 385.1}
+   phase time s (distance m): approach 4 (12), outbound 246 (552), search 2 (4), return 128 (366), descend 4 (2)
+   flying 377 s, mean speed 2.45 m/s, lost vs 3 m/s 72 s; below 1 m/s 15 s
+   autopilot lag         27 s  (outbound 23, return 4)
+   blind climb           12 s  (outbound 11, return 1)
+   side cap              11 s  (outbound 11)
+   climb cap/avoid        8 s  (outbound 8)
+   aim point short        8 s  (outbound 7, return 1)
+   tube brake             4 s  (outbound 3, return 1)
+   survivor closing       1 s  (search 1)
+== all runs: autopilot lag 95, aim point short 65, blind climb 45, climb cap/avoid 42, side cap 34, tube brake 12, survivor closing 3, no path 1

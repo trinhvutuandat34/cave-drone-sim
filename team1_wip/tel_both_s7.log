@@ -1,0 +1,6 @@
+set LOOK_ADAPT True
+set A_TURN 4.0
+set KP 2.0
+300 flying
+saved D:\4YEAR\26-2 해킹 및 방어 실습\cave-drone-sim\team1_wip\tel_both_s7.npz 3850 ticks {'mission': 'rescue', 'difficulty': '하', 'score': 385.0, 'lap_time_s': 385.0, 'success': True, 'rescued_at_s': {0: 252.0}, 'laps_s': {0: 385.0}, 'artifacts_found': 1, 'artifacts_total': 1, 'returned': [0], 'crashed': [], 'crash_cause': {}, 'collisions': [4], 'worst_hit_ms': [1.44], 'out_of_course': [], 'battery_dead': [], 'coverage': 0.018, 'final_drift_m': [3.87], 'distance_m': [920.8], 'time_s': 385.0}
+argv[0]=

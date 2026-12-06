@@ -1,0 +1,10 @@
+# Validation diagnosis, 2026-12-05 06:20. val_seen (team1 sha256_lf be24f4e1, ROOF_SEEN default True, stock cavesim)
+# failed S1/S2 on early outbound contacts (t 30-60 s, x 50-68, z 6-11) the incumbent never had: std s0 1.36 m/s,
+# e20 s2 1.32, e20 s5 1.23. Tick telemetry to 75 s (failure phase is 30-60 s), ROOF_SEEN on = exact validation code,
+# off = SLAM-only behaviour (q1 + dormant switch), to split roof estimator vs SLAM map / frontier causes.
+tdV_on_s0 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/val_seen 0 tdV_on_s0.npz ROOF_SEEN=True T_END=75
+tdV_off_s0 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/val_seen 0 tdV_off_s0.npz ROOF_SEEN=False T_END=75
+tdV_on_e20_s5 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/val_seen 5 tdV_on_e20_s5.npz 20 ROOF_SEEN=True T_END=75
+tdV_off_e20_s5 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/val_seen 5 tdV_off_e20_s5.npz 20 ROOF_SEEN=False T_END=75
+tdV_on_e20_s2 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/val_seen 2 tdV_on_e20_s2.npz 20 ROOF_SEEN=True T_END=60
+tdV_off_e20_s2 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/val_seen 2 tdV_off_e20_s2.npz 20 ROOF_SEEN=False T_END=60

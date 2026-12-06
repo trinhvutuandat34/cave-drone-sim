@@ -1,0 +1,9 @@
+# SLAM-only screening: q1 = agents/team1.py 6e2e87ae + agents/team1_slam.py e49c6ae5 + flight_control 9aec1e05, stock cavesim.
+# No overrides: every trial switch at its default (off). telem.py records hashes and settings in each npz.
+# Earlier live SLAM laps (slam.py b78061d6, team1_slam_only.py 76eef93d) are a different hash: not reused.
+tsS_s6 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 6 tsS_s6.npz
+tsS_s3 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 3 tsS_s3.npz
+tsS_s5 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 5 tsS_s5.npz
+tsS_e20_s0 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 0 tsS_e20_s0.npz 20
+tsS_s2 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 2 tsS_s2.npz
+tsS_s7 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 7 tsS_s7.npz
