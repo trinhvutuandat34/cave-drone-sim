@@ -1,0 +1,5 @@
+set HOLD_BONUS 10.0
+set HOLD_R 5.0
+300 flying
+saved D:\4YEAR\26-2 해킹 및 방어 실습\cave-drone-sim\team1_wip\tel_hold_s7.npz 3230 ticks {'mission': 'rescue', 'difficulty': '하', 'score': 323.0, 'lap_time_s': 323.0, 'success': True, 'rescued_at_s': {0: 185.3}, 'laps_s': {0: 323.0}, 'artifacts_found': 1, 'artifacts_total': 1, 'returned': [0], 'crashed': [], 'crash_cause': {}, 'collisions': [1], 'worst_hit_ms': [0.36], 'out_of_course': [], 'battery_dead': [], 'coverage': 0.018, 'final_drift_m': [4.05], 'distance_m': [822.6], 'time_s': 323.0}
+argv[0]=

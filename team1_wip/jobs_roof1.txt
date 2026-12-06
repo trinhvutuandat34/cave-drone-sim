@@ -1,0 +1,18 @@
+# Roof track, 2026-12-04 22:24. SLAM-only (q1, team1 sha256 ad981424) failed screening: seed 2 shaft hit 1.32 m/s
+# under a false roof (side-wall patch). Two arms, every other switch at default:
+#  tsR_seen_*: q2 = q1 + ROOF_SEEN trial switch (team1 sha256 86349a64, team1_slam 1a4dd2ad, flight_control 045129cb,
+#              stock cavesim), switch on, full missions on the six SLAM-only screening seeds.
+#  tsR_{mem,trim,block}_*: q1 unchanged, one old roof switch at a time, to 270 s (past shaft ~125-190 s and rescue
+#              ~175-216 s), seeds 6 and 2: attributes the roof package R's shaft failure switch by switch.
+tsR_seen_s2 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q2 2 tsR_seen_s2.npz ROOF_SEEN=True
+tsR_seen_s6 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q2 6 tsR_seen_s6.npz ROOF_SEEN=True
+tsR_mem_s6 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 6 tsR_mem_s6.npz ROOF_MEM=10.0 T_END=270
+tsR_trim_s6 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 6 tsR_trim_s6.npz ASSUME_TRIM=True T_END=270
+tsR_block_s6 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 6 tsR_block_s6.npz ROOF_BLOCK=True T_END=270
+tsR_seen_s3 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q2 3 tsR_seen_s3.npz ROOF_SEEN=True
+tsR_seen_s5 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q2 5 tsR_seen_s5.npz ROOF_SEEN=True
+tsR_seen_s7 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q2 7 tsR_seen_s7.npz ROOF_SEEN=True
+tsR_seen_e20_s0 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q2 0 tsR_seen_e20_s0.npz 20 ROOF_SEEN=True
+tsR_mem_s2 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 2 tsR_mem_s2.npz ROOF_MEM=10.0 T_END=270
+tsR_trim_s2 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 2 tsR_trim_s2.npz ASSUME_TRIM=True T_END=270
+tsR_block_s2 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 2 tsR_block_s2.npz ROOF_BLOCK=True T_END=270

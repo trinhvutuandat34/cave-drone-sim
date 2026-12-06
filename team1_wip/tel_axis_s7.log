@@ -1,0 +1,4 @@
+set AXIS_CAP True
+300 flying
+saved D:\4YEAR\26-2 해킹 및 방어 실습\cave-drone-sim\team1_wip\tel_axis_s7.npz 3135 ticks {'mission': 'rescue', 'difficulty': '하', 'score': 313.5, 'lap_time_s': 313.5, 'success': True, 'rescued_at_s': {0: 181.5}, 'laps_s': {0: 313.5}, 'artifacts_found': 1, 'artifacts_total': 1, 'returned': [0], 'crashed': [], 'crash_cause': {}, 'collisions': [0], 'worst_hit_ms': [0.0], 'out_of_course': [], 'battery_dead': [], 'coverage': 0.036, 'final_drift_m': [0.16], 'distance_m': [808.1], 'time_s': 313.5}
+argv[0]=

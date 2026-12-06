@@ -1,0 +1,11 @@
+# SAFE_CLIMB screening, stage 1 (2026-12-06 23:30): worktree scratchpad/sc = 5394913 + stock cavesim (origin/main),
+# agents/team1.py = team1_trials.py with SAFE_CLIMB (sha256_lf 056414a1, md5 f2abd9a9), flight_control 045129cb, no SLAM.
+# Full missions. Order: the A / D failure seeds, SAFE_CLIMB's own cost on the incumbent route, then A / D gain seeds.
+scA_s5 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sc 5 scA_s5.npz Z_COST=2.0 SAFE_CLIMB=True
+scD_s3 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sc 3 scD_s3.npz BLIND_MAP=3.4 SAFE_CLIMB=True
+sc_s3 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sc 3 sc_s3.npz SAFE_CLIMB=True
+sc_s7 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sc 7 sc_s7.npz SAFE_CLIMB=True
+scA_s3 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sc 3 scA_s3.npz Z_COST=2.0 SAFE_CLIMB=True
+scA_s0 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sc 0 scA_s0.npz Z_COST=2.0 SAFE_CLIMB=True
+scD_s7 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sc 7 scD_s7.npz BLIND_MAP=3.4 SAFE_CLIMB=True
+scA_s7 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sc 7 scA_s7.npz Z_COST=2.0 SAFE_CLIMB=True

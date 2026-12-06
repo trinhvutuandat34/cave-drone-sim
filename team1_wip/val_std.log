@@ -1,0 +1,86 @@
+{"t": 10.0, "status": "flying", "mode": "explore", "pos": [17.07, -3.62, 2.84], "goal": [25.75, -5.25, 2.25], "battery": 0.99}
+{"t": 20.0, "status": "flying", "mode": "explore", "pos": [31.76, -4.32, 6.25], "goal": [30.75, -4.25, 2.25], "battery": 0.981}
+{"t": 30.0, "status": "flying", "mode": "explore", "pos": [51.93, -4.93, 4.0], "goal": [62.25, -3.75, 2.25], "battery": 0.971}
+{"t": 40.0, "status": "flying", "mode": "explore", "pos": [70.5, 5.04, 3.27], "goal": [80.75, -5.75, 3.25], "battery": 0.96}
+{"t": 50.0, "status": "flying", "mode": "explore", "pos": [97.02, -4.32, 3.1], "goal": [101.75, -13.75, 1.75], "battery": 0.95}
+{"t": 60.0, "status": "flying", "mode": "explore", "pos": [105.08, -21.38, 3.45], "goal": [97.25, -32.25, 5.25], "battery": 0.939}
+{"t": 70.0, "status": "flying", "mode": "explore", "pos": [103.98, -45.7, 5.01], "goal": [104.75, -59.75, 4.75], "battery": 0.929}
+{"t": 80.0, "status": "flying", "mode": "explore", "pos": [101.85, -73.44, 5.93], "goal": [102.25, -83.25, 6.75], "battery": 0.918}
+{"t": 90.0, "status": "flying", "mode": "explore", "pos": [111.71, -98.13, 4.65], "goal": [119.25, -106.75, 2.75], "battery": 0.907}
+{"t": 100.0, "status": "flying", "mode": "explore", "pos": [123.93, -118.59, 5.95], "goal": [122.75, -130.75, 3.75], "battery": 0.897}
+{"t": 110.0, "status": "flying", "mode": "explore", "pos": [125.32, -132.58, 5.58], "goal": [130.25, -143.25, 6.75], "battery": 0.887}
+{"t": 120.0, "status": "flying", "mode": "explore", "pos": [133.75, -153.2, 2.96], "goal": [141.75, -153.75, 3.25], "battery": 0.877}
+{"t": 130.0, "status": "flying", "mode": "explore", "pos": [148.88, -160.2, 2.7], "goal": [146.75, -170.75, 4.25], "battery": 0.866}
+{"t": 140.0, "status": "flying", "mode": "explore", "pos": [155.48, -177.42, 6.24], "goal": [152.25, -181.75, 7.75], "battery": 0.856}
+{"t": 150.0, "status": "flying", "mode": "explore", "pos": [153.07, -176.97, 16.35], "goal": [152.25, -176.25, 17.75], "battery": 0.847}
+{"t": 160.0, "status": "flying", "mode": "explore", "pos": [150.63, -169.98, 9.88], "goal": [145.75, -178.25, 22.25], "battery": 0.838}
+{"t": 170.0, "status": "flying", "mode": "explore", "pos": [149.47, -168.48, 19.51], "goal": [156.25, -184.25, 19.25], "battery": 0.829}
+{"t": 180.0, "status": "flying", "mode": "explore", "pos": [157.44, -178.93, 24.26], "goal": [158.25, -183.75, 18.25], "battery": 0.819}
+{"t": 190.0, "status": "flying", "mode": "explore", "pos": [148.98, -196.73, 23.1], "goal": [158.75, -206.75, 22.25], "battery": 0.809}
+{"t": 200.0, "status": "flying", "mode": "explore", "pos": [156.97, -216.21, 24.44], "goal": [154.25, -224.25, 22.25], "battery": 0.798}
+{"t": 210.0, "status": "flying", "mode": "return (all seen)", "pos": [155.25, -233.59, 21.61], "goal": null, "battery": 0.788}
+{"t": 220.0, "status": "flying", "mode": "return (all seen)", "pos": [154.32, -208.24, 24.88], "goal": null, "battery": 0.778}
+{"t": 230.0, "status": "flying", "mode": "return (all seen)", "pos": [152.36, -179.28, 22.73], "goal": null, "battery": 0.767}
+{"t": 240.0, "status": "flying", "mode": "return (all seen)", "pos": [152.54, -165.38, 8.1], "goal": null, "battery": 0.757}
+{"t": 250.0, "status": "flying", "mode": "return (all seen)", "pos": [135.34, -146.05, 4.76], "goal": null, "battery": 0.747}
+{"t": 260.0, "status": "flying", "mode": "return (all seen)", "pos": [124.59, -119.53, 5.87], "goal": null, "battery": 0.736}
+{"t": 270.0, "status": "flying", "mode": "return (all seen)", "pos": [110.86, -95.34, 3.32], "goal": null, "battery": 0.725}
+{"t": 280.0, "status": "flying", "mode": "return (all seen)", "pos": [102.66, -67.73, 4.93], "goal": null, "battery": 0.714}
+{"t": 290.0, "status": "flying", "mode": "return (all seen)", "pos": [101.99, -37.67, 5.19], "goal": null, "battery": 0.704}
+{"t": 300.0, "status": "flying", "mode": "return (all seen)", "pos": [99.02, -8.62, 4.57], "goal": null, "battery": 0.693}
+{"t": 310.0, "status": "flying", "mode": "return (all seen)", "pos": [72.07, 0.2, 4.68], "goal": null, "battery": 0.682}
+{"t": 320.0, "status": "flying", "mode": "return (all seen)", "pos": [42.21, -0.86, 5.09], "goal": null, "battery": 0.671}
+{"t": 330.0, "status": "flying", "mode": "return (all seen)", "pos": [16.3, 0.36, 5.12], "goal": null, "battery": 0.661}
+{"t": 340.0, "status": "landing", "mode": "descend (all seen)", "pos": [0.43, -1.54, 0.16], "goal": null, "battery": 0.651}
+{"t": 340.1, "status": "landed", "mode": "descend (all seen)", "pos": [0.45, -1.56, 0.08], "goal": null, "battery": 0.651}
+{
+ "mission": "rescue",
+ "difficulty": "\ud558",
+ "score": 340.1,
+ "lap_time_s": 340.1,
+ "success": true,
+ "rescued_at_s": {
+  "0": 208.3
+ },
+ "laps_s": {
+  "0": 340.1
+ },
+ "artifacts_found": 1,
+ "artifacts_total": 1,
+ "returned": [
+  0
+ ],
+ "crashed": [],
+ "crash_cause": {},
+ "collisions": [
+  1
+ ],
+ "worst_hit_ms": [
+  0.82
+ ],
+ "out_of_course": [],
+ "battery_dead": [],
+ "coverage": 0.036,
+ "final_drift_m": [
+  2.0
+ ],
+ "distance_m": [
+  866.4
+ ],
+ "time_s": 340.1
+}
+{"t": 10.0, "status": "flying", "mode": "explore", "pos": [21.15, -3.52, 4.55], "goal": [31.25, -5.25, 3.25], "battery": 0.99}
+{"t": 20.0, "status": "flying", "mode": "explore", "pos": [34.39, -3.7, 3.59], "goal": [42.25, -2.75, 8.75], "battery": 0.981}
+{"t": 30.0, "status": "flying", "mode": "explore", "pos": [61.59, -1.88, 3.58], "goal": [69.25, -1.25, 3.75], "battery": 0.97}
+{"t": 40.0, "status": "flying", "mode": "explore", "pos": [57.56, 0.51, 8.79], "goal": [58.25, -0.25, 10.75], "battery": 0.961}
+{"t": 50.0, "status": "flying", "mode": "explore", "pos": [71.04, 1.48, 5.89], "goal": [83.75, -2.75, 5.25], "battery": 0.951}
+{"t": 60.0, "status": "flying", "mode": "explore", "pos": [98.45, -5.97, 4.63], "goal": [99.25, -16.25, 4.25], "battery": 0.94}
+{"t": 70.0, "status": "flying", "mode": "explore", "pos": [97.19, -31.13, 4.12], "goal": [105.75, -41.25, 3.75], "battery": 0.93}
+{"t": 80.0, "status": "flying", "mode": "explore", "pos": [100.68, -58.42, 4.51], "goal": [105.25, -68.75, 4.75], "battery": 0.919}
+{"t": 90.0, "status": "flying", "mode": "explore", "pos": [100.08, -85.71, 3.8], "goal": [103.75, -95.25, 7.75], "battery": 0.908}
+{"t": 100.0, "status": "flying", "mode": "explore", "pos": [114.13, -104.71, 3.46], "goal": [119.75, -101.25, 10.75], "battery": 0.898}
+{"t": 110.0, "status": "flying", "mode": "explore", "pos": [122.26, -103.65, 7.35], "goal": [127.25, -112.75, 3.75], "battery": 0.889}
+{"t": 120.0, "status": "flying", "mode": "explore", "pos": [120.61, -126.24, 7.61], "goal": [118.25, -131.25, 3.25], "battery": 0.879}
+{"t": 130.0, "status": "flying", "mode": "explore", "pos": [122.36, -143.81, 5.22], "goal": [122.25, -154.75, 2.75], "battery": 0.869}
+{"t": 140.0, "status": "flying", "mode": "explore", "pos": [136.32, -150.5, 3.96], "goal": [145.25, -161.25, 4.25], "battery": 0.858}
+{"t": 150.0, "status": "flying", "mode": "explore", "pos": [149.75, -170.48, 4.66], "goal": [149.25, -182.75, 6.25], "battery": 0.848}

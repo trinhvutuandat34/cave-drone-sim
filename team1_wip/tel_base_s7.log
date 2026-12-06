@@ -1,0 +1,3 @@
+300 flying
+saved D:\4YEAR\26-2 해킹 및 방어 실습\cave-drone-sim\team1_wip\tel_base_s7.npz 3205 ticks {'mission': 'rescue', 'difficulty': '하', 'score': 320.5, 'lap_time_s': 320.5, 'success': True, 'rescued_at_s': {0: 182.4}, 'laps_s': {0: 320.5}, 'artifacts_found': 1, 'artifacts_total': 1, 'returned': [0], 'crashed': [], 'crash_cause': {}, 'collisions': [1], 'worst_hit_ms': [0.9], 'out_of_course': [], 'battery_dead': [], 'coverage': 0.036, 'final_drift_m': [5.32], 'distance_m': [816.7], 'time_s': 320.5}
+argv[0]=

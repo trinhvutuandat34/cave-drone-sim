@@ -1,0 +1,21 @@
+set BLIND_MAP 3.4
+set ROOF_MEM 10.0
+set ASSUME_TRIM True
+set ROOF_BLOCK True
+300 flying
+600 flying
+[drone 0] agent error:
+Traceback (most recent call last):
+  File "C:\Users\user\AppData\Local\Temp\claude\d614ff157e93bee0\d5cff3f4-108f-4089-aa6b-3f27048517ac\scratchpad\q1\cavesim\sim.py", line 509, in step
+    cmd = agent.step(obs)
+          ^^^^^^^^^^^^^^^
+  File "D:\4YEAR\26-2 해킹 및 방어 실습\cave-drone-sim\team1_wip\telem.py", line 78, in step
+    cmd = super().step(obs)
+          ^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Temp\claude\d614ff157e93bee0\d5cff3f4-108f-4089-aa6b-3f27048517ac\scratchpad\q1\agents\team1.py", line 941, in step
+    if self.recover_until and (obs.t >= self.recover_until or np.linalg.norm(obs.pos - self.target) < 0.8):
+                                                                             ~~~~~~~~^~~~~~~~~~~~~
+TypeError: unsupported operand type(s) for -: 'float' and 'NoneType'
+
+saved ts_Rblind_s3.npz 7658 ticks {'mission': 'rescue', 'difficulty': '하', 'score': None, 'lap_time_s': None, 'success': False, 'rescued_at_s': {}, 'laps_s': {}, 'artifacts_found': 0, 'artifacts_total': 1, 'returned': [0], 'crashed': [], 'crash_cause': {}, 'collisions': [3], 'worst_hit_ms': [1.28], 'out_of_course': [], 'battery_dead': [], 'coverage': 0.018, 'final_drift_m': [11.84], 'distance_m': [1112.5], 'time_s': 781.5}
+argv[0]=

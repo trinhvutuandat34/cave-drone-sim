@@ -1,0 +1,4 @@
+set Z_COST 2.0
+300 flying
+saved D:\4YEAR\26-2 해킹 및 방어 실습\cave-drone-sim\team1_wip\tel_zc2_s0.npz 3056 ticks {'mission': 'rescue', 'difficulty': '하', 'score': 305.6, 'lap_time_s': 305.6, 'success': True, 'rescued_at_s': {0: 173.7}, 'laps_s': {0: 305.6}, 'artifacts_found': 1, 'artifacts_total': 1, 'returned': [0], 'crashed': [], 'crash_cause': {}, 'collisions': [0], 'worst_hit_ms': [0.0], 'out_of_course': [], 'battery_dead': [], 'coverage': 0.073, 'final_drift_m': [1.13], 'distance_m': [803.2], 'time_s': 305.6}
+argv[0]=
