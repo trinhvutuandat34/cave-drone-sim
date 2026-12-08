@@ -1,0 +1,11 @@
+# 2026-12-08 12:32: LAND_LULL landing test, chained after jobs_wf.txt.done. Worktree scratchpad/ll (5394913 + stock
+# cavesim), agents/team1.py 51cd4354 = sm 3b9d7d28 + LAND_LULL (default 0 = d61e8873 landing); copy ll_51cd4354/.
+# LAND_LULL: last 0.2 m flown by us with ground effect fed forward, hand-over ~0.15 s before touchdown only while slow
+# (< 0.25 m/s) and the IMU gust is under the threshold; on the floor and slow (< 0.35 m/s): hand over; 5 s fallback.
+# Verdict: python llcheck.py . ltB_off.log llB_on.log llF_s4.npz llB_off.log (rule in NOTES 12:32).
+# 1) landing bench 20 seeds, LAND_LULL=1.2 (old rule = ltB_off.log)
+llB_on landtest.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/ll 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 LAND_LULL=1.2
+# 2) full mission std 4 with LAND_LULL=1.2 (val_rb std 4 landed 1.60 m; same flight up to the descend)
+llF_s4 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/ll 4 llF_s4.npz LAND_LULL=1.2
+# 3) control: old rule seeds 0-4 in ll, must match ltB_off.log seeds 0-4
+llB_off landtest.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/ll 0 1 2 3 4

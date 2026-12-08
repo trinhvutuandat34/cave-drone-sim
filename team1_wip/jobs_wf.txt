@@ -1,0 +1,39 @@
+# 2026-12-08 (user: diagnose -> implement -> test -> refine). Repo wf: 5394913 + stock cavesim, agents/team1.py =
+# d61e8873 + three switches, all off by default (= d61e8873): WALL_BRAKE (closing brake m/s^2 near rock, 0 = 3.0),
+# LEAN_FREE (lean push limited by the room that way), SEARCH_FACE (e20 search looks at its goal instead of spinning).
+# Why: d61e8873 std 8 hit a shaft wall at 1.24 m/s (S1), same flight as 7dcfadbe; shaft contacts in SLAM telemetry come
+# from 1.0-1.4 m/s sideways motion within ~0.7 m of rock; e20 searches creep at 0.5-0.7 m/s toward floor 1-2 m away.
+# t8_base = d61e8873 telemetry of std 8 to 200 s (diagnosis). wb_*/lf_* full missions on shaft seeds (std 8, 0, 5,
+# e20 5); bases: d61e8873 evaluator runs (val_rb) and tsA_block_* telemetry (same flights up to the descend).
+# sf_* full e20 missions, paired with d61e8873's e20 evaluator runs (same flight until the search starts).
+# Chained after the d61e8873 validation (runq -After <val_rb>/jobs_val_rest2.txt.done).
+# 2026-12-08 11:25 added (user: smoother flight, fewer direction changes / abrupt commands / replan delays; median < 316 s):
+# repo sm = wf + AIM_INTERP (aim where the path leaves the 4 m look radius, not the last 0.5 m grid vertex inside it)
+# + COMMIT_M (an explore replan may run on from COMMIT_M along the current route: second MCP start), both off by default
+# + TRAVEL_W (outbound frontier score per m of travel, 0.2 = d61e8873; pull 2.0 per m) (team1.py sha256_lf 3b9d7d28, copy
+# team1_wip/sm_3b9d7d28). ai_* AIM_INTERP=True, cm_* COMMIT_M=4.0, tw_* TRAVEL_W=1.0, on std 3, 0, 6 and e20 2 (bases:
+# d61e8873 val_rb evaluator runs + tsA_block_* telemetry). Interleaved with the wf jobs.
+t8_base telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/wf 8 t8_base.npz T_END=200
+wb_s8 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/wf 8 wb_s8.npz WALL_BRAKE=1.5
+ai_s3 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sm 3 ai_s3.npz AIM_INTERP=True
+cm_s3 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sm 3 cm_s3.npz COMMIT_M=4.0
+tw_s3 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sm 3 tw_s3.npz TRAVEL_W=1.0
+lf_s8 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/wf 8 lf_s8.npz LEAN_FREE=True
+sf_e20_s4 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/wf 4 sf_e20_s4.npz 20 SEARCH_FACE=True
+ai_s0 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sm 0 ai_s0.npz AIM_INTERP=True
+cm_s0 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sm 0 cm_s0.npz COMMIT_M=4.0
+tw_s0 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sm 0 tw_s0.npz TRAVEL_W=1.0
+wb_s0 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/wf 0 wb_s0.npz WALL_BRAKE=1.5
+lf_s0 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/wf 0 lf_s0.npz LEAN_FREE=True
+ai_s6 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sm 6 ai_s6.npz AIM_INTERP=True
+cm_s6 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sm 6 cm_s6.npz COMMIT_M=4.0
+tw_s6 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sm 6 tw_s6.npz TRAVEL_W=1.0
+wb_s5 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/wf 5 wb_s5.npz WALL_BRAKE=1.5
+lf_s5 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/wf 5 lf_s5.npz LEAN_FREE=True
+ai_e20_s2 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sm 2 ai_e20_s2.npz 20 AIM_INTERP=True
+cm_e20_s2 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sm 2 cm_e20_s2.npz 20 COMMIT_M=4.0
+tw_e20_s2 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sm 2 tw_e20_s2.npz 20 TRAVEL_W=1.0
+wb_e20_s5 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/wf 5 wb_e20_s5.npz 20 WALL_BRAKE=1.5
+lf_e20_s5 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/wf 5 lf_e20_s5.npz 20 LEAN_FREE=True
+sf_e20_s3 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/wf 3 sf_e20_s3.npz 20 SEARCH_FACE=True
+sf_e20_s6 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/wf 6 sf_e20_s6.npz 20 SEARCH_FACE=True

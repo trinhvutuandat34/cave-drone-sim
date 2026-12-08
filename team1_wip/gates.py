@@ -23,6 +23,7 @@ for kind, err in (("std", 0), ("e20", 20)):
         C = incumbent(cand_dir, seed, err, prefix)
         if C is None:
             print(f"   s{seed}: missing")
+            fails.append(f"{kind} s{seed}: no finished run, counts as no success")
             continue
         B = incumbent(base_dir, seed, err) if seed < 10 else None
         d = C["lap"] - B["lap"] if B else np.nan
@@ -33,7 +34,7 @@ for kind, err in (("std", 0), ("e20", 20)):
             fails.append(f"{kind} s{seed}: no success")
         if C["worst"] >= 1.2:
             fails.append(f"S1 {kind} s{seed}: hit {C['worst']:.2f}")
-        if C["land"] > 1.5:
+        if C["land"] > 3.0:                     # S4: the course radius (1.5 until 2026-12-08, user's decision)
             fails.append(f"S4 {kind} s{seed}: landed {C['land']:.2f} m")
         if C["battery"] < 0.55:
             fails.append(f"S6 {kind} s{seed}: battery {C['battery']:.2f}")

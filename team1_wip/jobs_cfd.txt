@@ -1,0 +1,5 @@
+# 2026-12-09 07:40: diagnosis of validation candidate 68b8ab27 (val_cf, failed S1 on e20 s8 with 1.35 m/s, std 11 +100 s).
+# Same flight through worktree ll (team1.py 51cd4354 = val_cf before its default edit, stock cavesim) with the three
+# switches as overrides; must reproduce val_cf laps e20 s8 369.3 and std s11 412.6.
+cf_e20_s8 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/ll 8 cf_e20_s8.npz 20 WALL_BRAKE=1.5 LEAN_FREE=True SEARCH_FACE=True
+cf_s11 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/ll 11 cf_s11.npz WALL_BRAKE=1.5 LEAN_FREE=True SEARCH_FACE=True

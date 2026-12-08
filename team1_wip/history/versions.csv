@@ -1,0 +1,43 @@
+team1_hash,label,verdict,code_copy,evaluator_runs,evaluator_success,telemetry_runs
+0adabf69,"7d87055 baseline, no SLAM","VALIDATED 20/20, fallback only (SLAM is required)",,26,26,0
+24534741,"lookahead + KP 1.4 candidate, no SLAM (12-04)","REJECTED laps +15..24 s; code overwritten 12-08, not recoverable",,2,2,0
+85970b00,"ctrl: controller-trial dev copy (lookahead, KP, trials A-E), no SLAM","REJECTED, see REPORT Changes tested",ctrl_85970b00/team1.py,0,0,0
+056414a1,"7d87055 + trial switches incl. SAFE_CLIMB, no SLAM","REJECTED 12-07 03:05, mean +28.4 s vs 7d87055",sc_056414a1/team1.py,0,0,8
+ad981424,"SLAM only, trial switches off (q1)",FAILED SCREENING 12-04 22:15 (s2 shaft hit 1.32); base of the roof-switch screenings,q1_ad981424/team1.py,0,0,30
+86349a64,"q2 = q1 + ROOF_SEEN switch, off",BASE of the ROOF_SEEN screening,q2_86349a64/team1.py,0,0,6
+be24f4e1,SLAM + ROOF_SEEN (val_seen),"REJECTED 12-05 06:11: 24/24 but S1 1.36, 13 in-flight contacts, S4 2.28 m",val_seen_be24f4e1/team1.py,24,24,6
+32cd5963,q3 = ROOF_SEEN + LAND_HOLD switch,REJECTED with its ROOF_SEEN base; LAND_HOLD validated on 7d87055 instead,q3_32cd5963/team1.py,0,0,3
+c4abd417,"7d87055 + LAND_HOLD=0.5, no SLAM (val_land)","REJECTED as upgrade 12-07 01:15: hard gates pass, no gain",val_land_c4abd417/team1.py,24,24,0
+d61e8873,SLAM + ROOF_BLOCK + LAND_HOLD,"NOT PROMOTED 12-08 12:25: 24/24 success, fails S1 (std 8 hit 1.24); best SLAM so far",val_rb_d61e8873/team1.py,24,24,9
+de615b40,"d61e8873 + ROOF_TEMP switch, off (rb2)",BASE of the ROOF_TEMP screening; ROOF_TEMP=10 rejected via 7dcfadbe,rb2_de615b40/team1.py,0,0,6
+7dcfadbe,SLAM + ROOF_TEMP=10,"REJECTED 12-08 03:06: no lap gain, fails S1, S3, S4, S6",val_rt_7dcfadbe/team1.py,24,24,0
+d3364ebd,"7dcfadbe + LAND_TOUCH switch, off (lt)",REJECTED 12-07 22:45 in landing screening,lt_d3364ebd/team1.py,0,0,1
+7f5056e8,7dcfadbe with LAND_TOUCH=5 as default (val_lt),"NEVER RUN: prepared for a pass, LAND_TOUCH rejected",val_lt_7f5056e8/team1.py,0,0,0
+a4c3ca22,"7dcfadbe + LAND_PUSH switch, off (lp)",REJECTED 12-08 03:26 in landing screening,lp_a4c3ca22/team1.py,0,0,1
+3652d7e5,"d61e8873 + WALL_BRAKE / LEAN_FREE / SEARCH_FACE switches, off (wf)","BASE; the three passed screening, combined 68b8ab27 rejected",wf_3652d7e5/team1.py,0,0,12
+3b9d7d28,"wf + AIM_INTERP / COMMIT_M / TRAVEL_W switches, off (sm)",BASE; all three switches FAILED screening,sm_3b9d7d28/team1.py,0,0,12
+51cd4354,"sm + LAND_LULL switch, off (ll)",REJECTED 12-08 19:45 in landing screening,ll_51cd4354/team1.py,0,0,1
+68b8ab27,d61e8873 + WALL_BRAKE=1.5 + LEAN_FREE + SEARCH_FACE (val_cf),"REJECTED 12-09 07:40: 24/24, S1 e20 s8 hit 1.35, no lap effect",val_cf_68b8ab27/team1.py,24,24,0
+641295de,not named in NOTES: scratchpad stock_slam copy,UNNAMED early copy,stock_slam_641295de/team1.py,2,2,0
+1f35cf49,not named in NOTES: scratchpad stock-sim copy,"UNNAMED early copy, its failed runs are in evaluator_runs.csv",stock-sim_1f35cf49/team1.py,10,10,0
+f0294a0f,b469a98 first committed team1 agent (2026-11-05),"OLD, superseded",,1,1,0
+fa6a474a,b469a98 first committed team1 agent (2026-11-05),"OLD, superseded",,8,7,0
+232d1b65,2026-11-05 session: uncommitted working copy of team1.py,"OLD, superseded; code not saved",,1,0,0
+2ad76af2,2026-11-05 session: uncommitted working copy of team1.py,"OLD, superseded; code not saved",,1,0,0
+5033c18d,2026-11-05 session: uncommitted working copy of team1.py,"OLD, superseded; code not saved",,1,0,0
+52bf626f,2026-11-05 session: uncommitted working copy of team1.py,"OLD, superseded; code not saved",,1,0,0
+60198803,2026-11-05 session: uncommitted working copy of team1.py,"OLD, superseded; code not saved",,2,0,0
+737dec5d,2026-11-05 session: uncommitted working copy of team1.py,"OLD, superseded; code not saved",,2,0,0
+8903697e,2026-11-05 session: uncommitted working copy of team1.py,"OLD, superseded; code not saved",,1,0,0
+8c2c5c3e,2026-11-05 session: uncommitted working copy of team1.py,"OLD, superseded; code not saved",,1,0,0
+9e6f01a3,2026-11-05 session: uncommitted working copy of team1.py,"OLD, superseded; code not saved",,1,0,0
+a4261184,2026-11-05 session: uncommitted working copy of team1.py,"OLD, superseded; code not saved",,1,0,0
+b0548507,2026-11-05 session: uncommitted working copy of team1.py,"OLD, superseded; code not saved",,1,0,0
+b93831b1,2026-11-05 session: uncommitted working copy of team1.py,"OLD, superseded; code not saved",,4,1,0
+c6e80488,2026-11-05 session: uncommitted working copy of team1.py,"OLD, superseded; code not saved",,1,0,0
+de932e23,2026-11-05 session: uncommitted working copy of team1.py,"OLD, superseded; code not saved",,1,0,0
+e19fda47,2026-11-05 session: uncommitted working copy of team1.py,"OLD, superseded; code not saved",,1,0,0
+35b4b2e1,"2026-12-01/02 tuning: uncommitted working copy of team1.py, before 7d87055","OLD, superseded; code not saved",,8,8,0
+c2b9190a,"2026-12-01/02 tuning: uncommitted working copy of team1.py, before 7d87055","OLD, superseded; code not saved",,9,9,0
+480ceb4d,"2026-12-01/02 tuning: uncommitted working copy of team1.py, before 7d87055","OLD, superseded; code not saved",,2,1,0
+c5cce6de,"2026-12-01/02 tuning: uncommitted working copy of team1.py, before 7d87055","OLD, superseded; code not saved",,6,6,0

@@ -1,0 +1,7 @@
+# LAND_TOUCH screening (2026-12-07 21:53). Worktree scratchpad/lt: 5394913 + stock cavesim; team1 d3364ebd
+# = 7dcfadbe (the validated-and-failed candidate) + LAND_TOUCH switch, default 0 = 7dcfadbe behaviour.
+# 1) landing bench (landtest.py: first entrance waypoint out, home, land; lite LiDAR), 20 seeds, old rule vs LAND_TOUCH=5
+# 2) full mission std 4 with LAND_TOUCH=5: the S4 failure of the 7dcfadbe validation (same flight up to the descend)
+ltB_off landtest.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/lt 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 LAND_TOUCH=0.0
+ltB_on landtest.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/lt 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 LAND_TOUCH=5.0
+ltF_s4 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/lt 4 ltF_s4.npz LAND_TOUCH=5.0

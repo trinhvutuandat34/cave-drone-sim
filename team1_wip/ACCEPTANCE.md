@@ -39,6 +39,12 @@ touchdown.
 - Every unseen seed run (standard 10-13 at least; error 20 10-13 where time allows) succeeds.
 - One failure anywhere (crash, flip, timeout, battery, out of course, no rescue, landing beyond 3 m) rejects
   the candidate.
+- Added 2026-12-08 at the user's request, applies to every candidate including the final SLAM agent: every seed
+  must succeed, where success is the evaluator's own `success: true` = the drone reached the survivor (within
+  3.0 m, clear line of sight), then landed back at base (within 3.0 m, horizontal). It must hold on every seed
+  of every validation sweep (standard 0-9, error 20 0-9, unseen standard 10-13, unseen error 20 where run): no
+  "n out of m", no dropping a seed. A seed with no finished run counts as a failure. Success is the minimum, the
+  safety gates S1-S6 still apply on top of it.
 
 ## 3. Safety (hard; each of these is "materially worse")
 | | limit | baseline |
@@ -46,7 +52,7 @@ touchdown.
 | S1 any single hit, any run, unseen seeds included | < 1.2 m/s (60% of the 2.0 m/s crash speed) | 1.17 |
 | S2 in-flight contacts over the 20 runs | <= 9, in <= 8 runs | 9 in 8 |
 | S3 touchdown contacts over the 20 runs | <= 17 | 17 |
-| S4 landing distance from base, every run | <= 1.5 m | max 1.17 |
+| S4 landing distance from base, every run | <= 3.0 m, the course's own return radius (1.5 m until 2026-12-08, changed at the user's request; S5 medians unchanged) | max 1.17 |
 | S5 landing distance, median per set | <= baseline + 0.25 m (std 0.76, error 20 1.01) | 0.51 / 0.76 |
 | S6 battery left, every run | >= 0.55 | min 0.60 |
 
@@ -85,3 +91,9 @@ seeds.
 
 Report for every validated candidate: per-seed lap, rescue time, in-flight and touchdown contacts, worst
 hit, landing distance, battery left, the paired differences and the test result.
+
+## 7. Addendum 2026-12-08: the final agent must use SLAM
+The course requires SLAM, so 7d87055 (no SLAM) is a comparison baseline only and cannot "stay" as the final agent.
+For the SLAM candidate d61e8873 the user agreed: it passes on sections 1-3 (integrity, success on all 20 runs plus
+unseen std 10-13, S1-S6 with the thresholds above, unchanged). Section 4 (A, B1, B2 against 7d87055) is reported for
+information, not as a gate.

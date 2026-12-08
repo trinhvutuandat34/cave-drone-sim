@@ -55,9 +55,21 @@ Typical lap (seed 3, 311 s): approach 5 s, outbound 172 s / 417 m, search 2 s, r
 | SLAM + ASSUME_TRIM alone / ROOF_BLOCK alone (to 270 s) | 6, 2 | rescue 174-192 s | shaft passed; 1 in-flight 0.55 (ASSUME_TRIM s2) | not run to full missions |
 | SLAM + ROOF_SEEN (roof patch ignored when the map column up to it is seen free; team1 be24f4e1) | screening 6 seeds, then all 24 validation runs | screening mean -13.6; validation std median 324.9, e20 331.4, 20-pair mean -12.4, Wilcoxon p 0.115 | validation: hits 1.36 / 1.32 / 1.23, 13 in-flight contacts, landings 1.69 / 2.28 m | **failed validation** (below) |
 | 7d87055 + LAND_HOLD=0.5 (team1 c4abd417) | all 24 validation runs | std median 323.1, e20 350.4, 20-pair mean +0.3, p 0.43 | hard gates pass; contacts unchanged; landing medians 0.56 / 0.48 m | no performance gate: kept off |
-| SLAM + ROOF_BLOCK alone, full missions (ad981424 + switch) | 0, 2, 3, 5, 6, 7, e20 0, 2, 5 | mean -9.9, median -6.5 (s2 -79.3, s0 +41.7) | 9/9; 1 in-flight 0.57 (7d87055 3); 3 firings on real pocket roofs, 12 on false shaft roofs (s0 shaft 76 s) | passed screening; validation with LAND_HOLD (team1 d61e8873) stopped by the user after 3 of 24 runs (std s0 +43.6, s1 -4.4, s2 -80.4): no verdict (NOTES 2026-12-07 07:36) |
+| SLAM + ROOF_BLOCK alone, full missions (ad981424 + switch) | 0, 2, 3, 5, 6, 7, e20 0, 2, 5 | mean -9.9, median -6.5 (s2 -79.3, s0 +41.7) | 9/9; 1 in-flight 0.57 (7d87055 3); 3 firings on real pocket roofs, 12 on false shaft roofs (s0 shaft 76 s) | passed screening; validation with LAND_HOLD (team1 d61e8873, 24 runs, finished 2026-12-08 12:25): std median 324.8, e20 349.2, 20-pair mean -6.3 s, p 0.24; fails S1 only (std 8 hit 1.24) (NOTES 2026-12-07 07:36, 2026-12-08 12:25) |
 | SLAM + ASSUME_TRIM alone, full missions | same 9 | 8 others mean -12.4 | e20 s5 crashed (1.38 m/s, shaft wall) | rejected |
 | SAFE_CLIMB: lag-aware roof braking + close roof held through dropouts (team1 056414a1), alone and with A / D | alone 3, 7; A 0, 3, 5, 7; D 3, 7 | vs 7d87055 mean +28.4 (alone +58.0, +10.9; D s7 +140.1); slower than A / D without it on all 6 seeds they survived | no hit >= 1.2; 2 in-flight contacts (1); holds all on false roofs; A s5 / D s3 never reached the old capture spots | rejected (NOTES 2026-12-07 03:05) |
+| Z_COST=2 on SLAM + ROOF_BLOCK + LAND_HOLD (team1 d61e8873) | 0, 2, 3, 5, 6, 7, e20 0, 2, 5 | vs 7d87055 mean +4.2, median +15.2 (s2 -76.3, s6 -29.0, s7 -16.7; e20 s2 +52.3, s3 +40.5); vs ROOF_BLOCK alone mean +14.2 | 9/9; in-flight 4 in 2 runs (e20 s0 suction into a real roof 1.02, s0 shaft wall 1.10; 7d87055 3); s5 landed 2.21 m | rejected (NOTES 2026-12-07 18:10) |
+| ROOF_TEMP=10 on SLAM + ROOF_BLOCK + LAND_HOLD (team1 de615b40) | 0, 2, 3, 5, 6, 7 | vs 7d87055 mean -15.6, median -5.2 (s2 -80.4, s6 -19.2, s5 +17.0); vs ROOF_BLOCK alone mean -4.8 (s0 -45.5: shaft climb 28 s vs 76 s; s5 +17.2: a lapsed ban sent it back down the shaft) | 6/6; in-flight 1 (s7 0.57, SLAM base; 7d87055 2); touchdown 5; worst 0.76 | passed screening; validation (team1 7dcfadbe, all 24 runs) rejected: std median 321.9, e20 360.1, 20-pair mean -0.2 s, p 0.49 (no gain); fails S1 (std 8 in-flight hit 1.24), S3 (18 touchdown), S4 (std 4 landed 1.60 m) and S6 (e20 7 battery 0.54) (NOTES 2026-12-08 03:06) |
+| LAND_TOUCH=5 on the ROOF_TEMP=10 candidate: hand over to the sim's landing only on the floor, pulled to the spot down to it (team1 d3364ebd) | landing bench (out to the first entrance waypoint, home, land) 20 seeds old vs new rule; full mission std 4 | descend-to-landed median 6.0 s vs 4.5 s; std 4 lap 329.4 (val_rt 331.7) | bench landing median 0.39 vs 0.36 m, max 2.82 vs 1.55 m (seed 3 reached the floor at 0.81 m/s and skidded), touchdown hits 14 vs 11, 7 of 20 still above the floor after 5 s; std 4 landed 0.05 m (val_rt 1.60) | rejected in screening (3 of 6 fixed checks failed; NOTES 2026-12-07 22:08, 22:45) |
+| LAND_PUSH=0.3 on the ROOF_TEMP=10 candidate: ground effect fed forward, sink at 0.3 m/s only when slow sideways, hand over 0.15 s before touchdown timed by odometry height (team1 a4c3ca22) | landing bench 20 seeds vs the old rule; full mission std 4; control 5 seeds | descend-to-landed median 6.3 s vs 4.5 s | bench landing median 0.41 vs 0.36 m, max 2.62 vs 1.55 m (7 of 20 handed over at about 0.6 m/s sideways), touchdown hits 7 vs 11; std 4 landed 0.65 m (val_rt 1.60) | rejected in screening (2 of 7 fixed checks failed; NOTES 2026-12-08 03:26) |
+| WALL_BRAKE=1.5 on d61e8873 (closing brake near rock) | screening 0, 5, 8, e20 5 | vs d61e8873 mean -2.9 s (s0 -56.8, s8 +15.4, s5 +55.2, e20 s5 -25.2) | shaft fast approaches 3.0/min (base 6.0); in-flight 1 (1.11) <= base 3 | passed screening; changes routes (std cost, no contact gain on its own) (NOTES 2026-12-08 18:55) |
+| LEAN_FREE on d61e8873 | screening 0, 8, 5, e20 5 | vs d61e8873 mean +0.1 s | shaft fast 4.1/min (base 6.0); in-flight 1 (0.72) <= base 3 | passed screening; rarely acts (NOTES 2026-12-08 18:55) |
+| SEARCH_FACE on d61e8873 (search yaw and goal) | screening e20 3, 4, 6 | vs d61e8873 mean -12.4 s (search -7.3 s) | 0 in-flight (base 0) | passed screening (NOTES 2026-12-08 19:45) |
+| AIM_INTERP on d61e8873 (interpolated aim) | screening 0, 3, 6, e20 2 | mean -9.8 s on 3 seeds; outbound steps cut 24.8% (rule 25%) | e20 s2 left the course at the shaft base (1.0-1.3 m over the floor, 147.6 s) | FAIL final (NOTES 2026-12-08 17:15) |
+| COMMIT_M=4 on d61e8873 | screening 0, 3, 6, e20 2 | +1.5 s mean (s0 -18.1, s3 +9.5, s6 +13.1) | in-flight 0.97 on s6 (base 0); swings -20% | FAIL final (NOTES 2026-12-08 16:00) |
+| TRAVEL_W=1 on d61e8873 (frontier travel weight) | screening 0, 3, 6 | +36.3 s mean (s0 +0.8, s3 +49.2, s6 +59.0) | in-flight 0.40 on s6 (base 0); outbound descent +30% | FAIL final (NOTES 2026-12-08 16:40) |
+| LAND_LULL=1.2 (hand over only in a lull, gust gate from IMU) | landing bench 20 seeds, std 4 mission, control | bench median 0.46 vs 0.36 m, descend-to-landed 7.1 s vs 4.5 s | max 1.55 m, 6 over 1.0 m (old 4); touchdown hits 9 vs 11 | FAIL final, 5 of 8 checks (NOTES 2026-12-08 19:45) |
+| 68b8ab27 = d61e8873 + WALL_BRAKE 1.5 + LEAN_FREE + SEARCH_FACE (team1 sha256 68b8ab27), full 24-run validation (val_cf, 2026-12-08 19:41 to 12-09 01:03) | std 0-9, e20 0-9, unseen std 10-13 | std median 336.5 (7d87055 320.6), e20 330.1 (348.8); paired vs 7d87055 n 20 mean -9.4, p 0.19; vs d61e8873 about -1 s overall | 24/24 success; S1 FAIL e20 s8 hit 1.35 (4 in-flight contacts in that run); in-flight 9 in 6 runs (limit 9 in 8); S4 max 1.54 m | **REJECTED** (NOTES 2026-12-09 07:40); diagnosis of e20 s8 and std 11 pending |
 
 Two seeds cannot separate an effect from route chaos: every route-changing variant flew a different outbound.
 Lap claims above are per seed; none is significant on its own.
@@ -96,10 +108,11 @@ frontiers under an unseen roof or climbing slowly toward one. That is the blocke
   9 in-flight in 8 runs + 17 touchdown (unchanged), landing medians 0.56 / 0.48 m (were 0.49 / 0.72), worst 0.99 m
   (was 1.21), p 0.70. No measurable effect on 7d87055, whose landings do not slide; kept off. Unseen std seed 13
   showed 4 in-flight contacts up to 1.15 m/s on the incumbent's own flight (NOTES 2026-12-07 01:15).
-- **SLAM + ROOF_BLOCK + LAND_HOLD validation** (team1 d61e8873, 2026-12-07): stopped by the user after 3 of 24 runs.
-  std s0 359.5 s (+43.6, the false-shaft-roof stall), s1 316.4 (-4.4), s2 311.3 (-80.4); no in-flight contacts,
-  landings 0.35-0.60 m. No verdict. Code and finished runs in `team1_wip/val_rb_d61e8873/`; the 21 missing jobs are
-  listed for a resume (NOTES 2026-12-07 07:36).
+- **SLAM + ROOF_BLOCK + LAND_HOLD validation** (team1 d61e8873): stopped by the user after 3 of 24 runs on 2026-12-07
+  (std s0 359.5 s, +43.6 from the false-shaft-roof stall; s1 -4.4; s2 -80.4), resumed 2026-12-08 and finished 24/24.
+  Std median 324.8, e20 349.2, 20-pair mean -6.3 s (p 0.24). Hard gate: S1 fails on std 8 (hit 1.24 m/s, a climb
+  under a sloping roof). S4 passes at the 3.0 m limit. Code in `team1_wip/val_rb_d61e8873/` (first 3 runs only);
+  all 24 runs are in the session scratchpad `val_rb/runs` (NOTES 2026-12-07 07:36, 2026-12-08 07:33, 12:25, 12:40).
 - Official landing limit is 3 m; S4 (1.5 m per run) and S5 (median) are stricter internal gates from ACCEPTANCE.md.
 
 ## Remaining weaknesses of the validated agent
@@ -111,6 +124,8 @@ frontiers under an unseen roof or climbing slowly toward one. That is the blocke
 - The roof-suction trap above, latent behind route choice.
 
 ## Files
+
+`team1_wip/history/`: the test ledger. `versions.csv` lists every team1.py version with its verdict, rejected ones included, and the code of each is in `team1_wip/<name>_<hash>/team1.py`; `evaluator_runs.csv` and `telemetry_runs.csv` carry the same label and verdict on every run (README there).
 
 `team1_wip/`: `gates.py` (ACCEPTANCE §2-§4 from evaluator runs: `python gates.py <runs> <team1 hash prefix>`), `compare.py` (paired telem vs 7d87055), `telem.py` (per-tick telemetry), `ctrlstats.py` (metrics), `valcmp.py` (per-seed comparison with the
 validated laps), `team1_trials.py` (all trial switches, defaults = validated behaviour: LOOK_ADAPT, Z_COST,

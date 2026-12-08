@@ -1,0 +1,18 @@
+# 2026-12-08 14:17: the jobs of jobs_wf.txt left unfinished when the machine rebooted at 14:12 (runner 16532 and the
+# cm_s0 / tw_s0 sims died with it), same lines, same order; see jobs_wf.txt for what each switch is and why.
+cm_s0 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sm 0 cm_s0.npz COMMIT_M=4.0
+tw_s0 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sm 0 tw_s0.npz TRAVEL_W=1.0
+wb_s0 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/wf 0 wb_s0.npz WALL_BRAKE=1.5
+lf_s0 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/wf 0 lf_s0.npz LEAN_FREE=True
+ai_s6 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sm 6 ai_s6.npz AIM_INTERP=True
+cm_s6 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sm 6 cm_s6.npz COMMIT_M=4.0
+tw_s6 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sm 6 tw_s6.npz TRAVEL_W=1.0
+wb_s5 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/wf 5 wb_s5.npz WALL_BRAKE=1.5
+lf_s5 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/wf 5 lf_s5.npz LEAN_FREE=True
+ai_e20_s2 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sm 2 ai_e20_s2.npz 20 AIM_INTERP=True
+cm_e20_s2 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sm 2 cm_e20_s2.npz 20 COMMIT_M=4.0
+tw_e20_s2 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/sm 2 tw_e20_s2.npz 20 TRAVEL_W=1.0
+wb_e20_s5 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/wf 5 wb_e20_s5.npz 20 WALL_BRAKE=1.5
+lf_e20_s5 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/wf 5 lf_e20_s5.npz 20 LEAN_FREE=True
+sf_e20_s3 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/wf 3 sf_e20_s3.npz 20 SEARCH_FACE=True
+sf_e20_s6 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/wf 6 sf_e20_s6.npz 20 SEARCH_FACE=True

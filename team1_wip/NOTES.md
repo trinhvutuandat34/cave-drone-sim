@@ -619,3 +619,533 @@ Resume: val_rb/jobs_val_rest.txt holds the 21 missing jobs (~6 h). Start runq.ps
 `-Jobs <val_rb>\jobs_val_rest.txt`, then `python gates.py <val_rb>/runs d61e8873`. If val_rb is gone: worktree
 5394913 + `git checkout origin/main -- cavesim` + val_rb_d61e8873/team1.py as agents/team1.py.
 7d87055 stays the validated agent.
+
+## 2026-12-07 09:12: lap-time push resumed (user: "push lap time first")
+Context: course requires a lap under 500 s on rescue_easy (7d87055: median 320.6, worst 398); lap time, slides and
+visuals earn bonus; code + slides due 2026-12-18. team1-agent now carries the SLAM dev agent (PR #2, merged by the user).
+ROOF_BLOCK firings in jobs_scr2, 10 ticks before each (`rbfeat.py` in the session scratchpad):
+- The 3 real ones (std 7 20.2 s, e20 2 30.8 s, e20 5 36.9 s) all had rock in the map column over us within 0.33 m of
+  the estimate (up_map 2.59 / 2.84 / 3.67 vs gap 2.26 / 2.84 / 3.63).
+- Of the 12 false ones (all 127-155 s, in the shaft) 10 had no map rock within 4 m (up_map inf); s0 145.2 had a false
+  map cell 0.46 m up, s0 154.6 map 3.49 against a 0.29 patch. goal_assumed was 1 for only 3 of the 12: not a separator.
+- Std 2's single false firing was useful: flights identical to SLAM-only up to 132.3 s, SLAM-only then hit at 134.2 s
+  (1.32 m/s); with the firing the route left. So unconfirmed firings must still drop the goal; only the ban should end.
+ROOF_TEMP switch (worktree scratchpad/rb2, stock cavesim = val_rb's; team1 sha256_lf de615b40 = d61e8873 + switch,
+default 0 = d61e8873 behaviour): when the map has no rock within 1 m over the roof estimate, the roof entry and the
+blacklisted goal of that firing lapse after ROOF_TEMP s; map-confirmed firings stay for good.
+Queues: jobs_zc (Z_COST=2 on d61e8873, the 9 scr2 seeds, started 09:07, ~11:35) then jobs_rt (ROOF_TEMP=10 on std
+0, 2, 7, 5, 3, 6, ~13:15). Compare zcB_* and rt10_* with tsA_block_* (no LAND_HOLD there) and 7d87055 via compare.py.
+
+## 2026-12-07 09:13: both queues stopped by the user before any result ("I will tell you when to start later")
+- Stopped: jobs_zc (zcB_s5 and zcB_s3 6 min in, no result; partial logs removed), the chained jobs_rt (had not
+  started) and the waiter. No jobs_*.done files exist.
+- Saved: team1_wip/rb2_de615b40/team1.py (the ROOF_TEMP copy, sha256_lf de615b40; rb2 lives in Temp). The candidate it
+  extends is in team1_wip/val_rb_d61e8873/.
+- Resume (as written, ~2.5 h then ~1.6 h): start runq.ps1 detached with `-Jobs <team1_wip>\jobs_zc.txt`, and a second
+  one with `-Jobs <team1_wip>\jobs_rt.txt -After <team1_wip>\jobs_zc.txt.done`; then from team1_wip
+  `python compare.py ../runs zcB_*.npz tsA_block_*.npz` and `python compare.py ../runs rt10_*.npz tsA_block_*.npz`.
+  If the Temp worktrees are gone: rebuild val_rb / rb2 as `git worktree add --detach <dir> 5394913`,
+  `git checkout origin/main -- cavesim`, then the saved team1.py and agents/team1_slam.py (1a4dd2ad) into <dir>/agents.
+
+## 2026-12-07 09:22: both queues restarted (user: "Start both")
+As in the 09:13 recipe, worktrees unchanged (val_rb team1 d61e8873, rb2 de615b40, team1_slam 1a4dd2ad in both).
+runq.ps1 pid 15756 runs jobs_zc (zcB_s5 and zcB_s3 first, ~11:50); runq.ps1 pid 13380 waits for jobs_zc.txt.done,
+then runs jobs_rt (~13:30). A waiter runs compare.py on each queue when its .done file appears.
+
+## 2026-12-07 16:40: first 2 of 9 Z_COST=2 runs; landing time
+Clock: Windows' clock was corrected at 16:10 (it ran 6 h 46 min behind; earlier entries today use the old clock).
+The queues really started 16:08; a pair of runs takes ~27 min: jobs_zc ends ~18:25, jobs_rt ~19:45.
+`compare.py ../runs zcB_s3.npz zcB_s5.npz tsA_block_s3.npz tsA_block_s5.npz` (laps vs 7d87055 / ROOF_BLOCK alone):
+- std s3 351.6 (311.1 / 315.5): +40.5 / +36.1. Rescue 218.5 vs 175.9 s: climbed into the early pocket (z 8.3 at
+  20 s, ROOF_BLOCK firing there at 23 s, no contact) and ran ~10 s behind from there; shaft entered at 144 vs 130 s,
+  then ~20 s wandering mid-shaft (z 15 -> 13 -> 25 at 160-190 s). Return 134 vs 140 s. No contacts.
+- std s5 346.0 (321.9 / 321.7): +24.1 / +24.3. Rescue 206.6 vs 189.6 s, shaft entered at 145 vs 133 s. Pocket
+  firings at 34 and 36 s and no in-flight contact (7d87055 + Z_COST=2 had 6 hits to 1.36 here): ROOF_BLOCK keeps
+  Z_COST=2 out of the suction. Landed 2.21 m from base (S4 limit 1.5): after the hand-over at 0.27 m the sim's own
+  landing mode drifted 1.9 m in 4 s (floor gusts).
+- To pass screening (mean <= 0 vs 7d87055 on the 9 seeds) the 7 left must average -9.2 s; ROOF_BLOCK alone averaged
+  -13.4 on them.
+Landing time over 68 telemetry runs (`lapsplit.py`-style scan, session scratchpad): descend start to touchdown median
+5.4 s (3.2-14.2), of which 2.7 s below 0.6 m floor gap (ground effect holds the drone 0.3-0.5 m up) and 0.7 s after
+the hand-over; 13 runs took 9-14 s. At most ~2-3 s a lap at the median: not worth a queue slot now.
+The user chose to let jobs_zc finish rather than cut it at 2 of 9.
+
+## 2026-12-07 18:10: jobs_zc done: Z_COST=2 on SLAM + ROOF_BLOCK + LAND_HOLD rejected
+`compare.py ../runs zcB_*.npz tsA_block_*.npz`, laps vs 7d87055 (vs ROOF_BLOCK alone):
+std s0 +15.2 (-26.5), s2 -76.3 (+3.0), s3 +40.5 (+36.1), s5 +24.1 (+24.3), s6 -29.0 (-5.6), s7 -16.7 (-9.0),
+e20 s0 +6.4 (+33.9), e20 s2 +52.3 (+58.8, searched 33 s, climbed to 31 m), e20 s5 +21.4 (+12.4).
+Mean +4.2 / median +15.2 vs 7d87055 (ROOF_BLOCK alone: -9.9 / -6.5); mean +14.2 vs ROOF_BLOCK alone. 9/9 success.
+In-flight contacts 4 in 2 runs (7d87055 3, ROOF_BLOCK alone 1):
+- e20 s0 145.8 s: 1.02 then 0.61 m/s into a real roof 7.6 m up near the shaft foot (true roof 0.68 -> 0.26 m, climbing
+  at 1.2-1.45 m/s against a -3 m/s command): the suction trap.
+- std s0 159.9 s: 1.10 m/s against the shaft wall 16 m up (true roof open, estimate 0.58 m: a false roof; the gap
+  reflex swung the command -1.6..+1.2 m/s); also 0.41 m/s in the low passage at 116.9 s.
+Touchdown 5 (7 and 7); std s5 landed 2.21 m out (S4).
+Screening fails on mean (> 0) and in-flight contacts (4 > 3): rejected. One gain worth knowing: std s0 climbed the
+shaft in 34 s (ROOF_BLOCK alone 76 s) because the route reached it differently, not because of a fix.
+jobs_rt started 18:09 (rt10_s0, rt10_s2 first), ~19:30.
+
+## 2026-12-07 19:30: jobs_rt done: ROOF_TEMP=10 on SLAM + ROOF_BLOCK + LAND_HOLD passes screening
+`compare.py ../runs rt10_*.npz tsA_block_*.npz`: rb2 (team1 de615b40) with ROOF_TEMP=10, stock cavesim, std 0, 2, 3, 5,
+6, 7. 6/6 success. Laps vs 7d87055 (vs ROOF_BLOCK alone): s0 312.1 -3.8 (-45.5), s2 311.3 -80.4 (-1.1), s3 310.8 -0.3
+(-4.7), s5 338.9 +17.0 (+17.2), s6 327.3 -19.2 (+4.2), s7 313.9 -6.6 (+1.1). Mean -15.6 / median -5.2 vs 7d87055
+(one-sided Wilcoxon p 0.11, n 6); mean -4.8 / median 0.0 vs ROOF_BLOCK alone. Median of the 6 std laps 313.0.
+Where ROOF_TEMP acted (first divergence from tsA_block, `divrt.py` in the session scratchpad): s0 and s5 only. s2, s3,
+s6, s7 fly as ROOF_BLOCK alone until descend (308-321 s): their differences are LAND_HOLD's.
+- s0: diverged at 139.8 s in the shaft once the 127-139 s false firings lapsed; shaft climb 28 s (ROOF_BLOCK alone
+  76 s, 7d87055 16 s): -45.5 s.
+- s5: diverged at 158.0 s, 15 m up in the shaft, when the 147.4 s firing's ban lapsed: it went back down to that goal
+  (z 17.8 -> 14.0 at 163-173 s) and climbed out at ~180 s; rescue 208.0 vs 189.6 s: +17.2 s. No contact there; under
+  the 30 s per-seed rule and not a safety event.
+Contacts: in-flight 1 (s7 0.57 m/s at 15.8 s, the SLAM-base side-wall touch shared with ROOF_BLOCK alone) vs 2 for
+7d87055 on these seeds; touchdown 5 (s2, s5, s7 1 each, s6 2; 7d87055 4, ROOF_BLOCK alone 4); worst 0.76 (s7
+touchdown); landed 0.21-0.89 m.
+ACCEPTANCE 5 passes: no crash, no hit >= 1.2, in-flight 1 <= 2, mean -15.6 <= 0, s6 shaft climbed (rescue 192.0 s),
+s3 no roof contact. Not screened with ROOF_TEMP: e20 seeds (ROOF_BLOCK alone there: e20 0 -27.5, 2 -6.5, 5 +9.0).
+Validation outlook (ACCEPTANCE 4; not a prediction): A no. B1 needs std median <= 315.6 (screened 313.0; s1, 4, 8, 9
+unknown, s1 316.4 with d61e8873), e20 median <= 348.8 and one-sided Wilcoxon p < 0.05 over 20 pairs (the 9 known
+pairs give p 0.10). Tight safety gate: S3 touchdown <= 17 over 20 (5 in 6 screened runs is ~17 at that rate).
+Candidate: rb2_de615b40/team1.py with `ROOF_TEMP = 10.0` as default (line 62), team1_slam 1a4dd2ad, stock cavesim;
+24 runs (std 0-13, e20 0-9), ~5 h at 2 at a time. Not started: needs the user's go.
+
+## 2026-12-07 20:51: validation of SLAM + ROOF_BLOCK + LAND_HOLD + ROOF_TEMP=10 started (user: "continue")
+Worktree scratchpad/val_rt (fresh): detached 5394913, `git checkout origin/main -- cavesim` (identical to rb2 and val_rb),
+agents/team1.py = rb2_de615b40/team1.py with `ROOF_TEMP = 10.0` as default (line 62, one-line diff): sha256_lf 7dcfadbe
+(md5 e6ba6494); team1_slam 1a4dd2ad; flight_control 045129cb. Copy saved as team1_wip/val_rt_7dcfadbe/team1.py.
+24 jobs (val_rt/jobs_val.txt, names r_*): seeds the screening did not fly first (std 1, 4, 8, 9; e20 0-9; std 10-13),
+the 6 screened std seeds last (their flights are known from rt10_*). runq.ps1 pid 13484 started 20:51, 2 at a time,
+~27 min a pair: ends ~02:15.
+Waiter: runs `gates.py <val_rt>/runs 7dcfadbe` after each finished run and reports early on a definitive hard-gate
+failure (no success, S1, S4, S6, S2 or S3 totals over); it does not stop the queue. Otherwise gates.py at the end.
+Resume if stopped: put the unfinished lines in a new jobs file beside jobs_val.txt and start runq.ps1 detached on it;
+gates.py reads every run in val_rt/runs with the hash prefix.
+
+## 2026-12-07 21:45: val_rt fails S4 after 3 of 24 runs (std s4 landed 1.60 m); queue left running
+`gates.py <val_rt>/runs 7dcfadbe` after std s1, e20 s0, std s4: 3/3 success, no in-flight contact, touchdown 2 (worst
+0.54); laps std s1 316.4 (-4.4), std s4 331.7 (+19.7), e20 s0 323.9 (-25.5). Std s4 landed 1.60 m from base > 1.5
+(S4, hard): the candidate cannot pass. 7d87055 stays the validated agent.
+Std s4 landing (evaluator 0.5 s true trail, `landdiag.py` in the session scratchpad): over the spot from 323.5 s and
+held within 0.05-0.33 m of it (LAND_HOLD) while hovering 0.2-0.3 m up in ground effect; hand-over ~329.0 s. In the
+sim's landing mode (v_cmd (0, 0, -0.5), no position hold) it reached 1.06-1.10 m/s across at 329.5-330.5 s, touched
+the floor (touchdown contact 0.45 m/s) too fast to count as landed (|v| < 0.6 needed) and skidded +x to 1.60 m;
+landed 331.7 s.
+Cause: near-rock gusts after the hand-over, which nothing counters (sim.py: gust std 0.25 + 1.5 near^2 m/s^2, tau
+0.5 s; at the floor near ~1, so ~1.75 m/s^2 per axis). Every version has such slides (`landall.py`, last-3-s slide):
+0adabf69 std 9 1.39 m and e20 2 1.61 m, be24f4e1 std 4 2.07 m and std 1 2.00 m; end offsets point every way, so
+gusts, not a floor slope. Whether a slide ends beyond 1.5 m is luck of direction (0adabf69 max 1.21 m in 20 runs,
+c4abd417 max 1.04 in 24).
+Possible fix (a separate landing experiment, not started): keep the agent's own position hold down to floor contact
+and hand over only when touching or nearly so, so the landing mode has no time to drift.
+Queue left running (the user's earlier choice to let queues finish): the other 21 runs show whether the flight passes
+every other gate and what it gains, which decides whether a landing fix plus a new 24-run validation is worth it.
+Ends ~02:15; a waiter runs gates.py and landall.py then.
+
+## 2026-12-07 21:53: LAND_TOUCH landing switch written (user: "Yes, write it"); screening prepared, not started
+Worktree scratchpad/lt (fresh: 5394913 + stock cavesim, same as val_rt): agents/team1.py = 7dcfadbe + LAND_TOUCH,
+sha256_lf d3364ebd (md5 67b64606), default 0 = 7dcfadbe behaviour; team1_slam 1a4dd2ad. val_rt is untouched.
+LAND_TOUCH = seconds under 0.3 m floor gap during which the drone hands over only on the floor (rangefinder blank
+after a close reading). Meanwhile it sinks at the old 0.2 m/s with the LAND_HOLD pull extended from 0.3 m down to the
+floor; after that time, the old rule (hand over at once). Unlike the rejected LAND_GATE (2026-12-04: hand-over when calm
+under 0.2 m, no pull below 1 m; landed farther, median 0.87 m), it never hands over above the floor and holds the spot
+down to it. Why it should help: on the floor the sim's landing check (floor contact, |v| < 0.6) passes at once, so
+the landing mode (no position hold) gets no time to drift; a 0.2 m/s touchdown counts no hit (< 0.3).
+Touch signal checked on 81 telemetry landings (`rdtouch.py`, session scratchpad): all 71 blank-rangefinder ticks after
+a close reading were within 0.005 m of the resting height (the sensor blanks under 0.1 m; at rest the centre is
+0.09 m over the floor).
+Screening, team1_wip/jobs_lt.txt (~1 h at 2 sims): landing bench `landtest.py` seeds 0-19, LAND_TOUCH 0 vs 5, then
+telem std 4 with LAND_TOUCH=5 (against the val_rt evaluator run of std 4: same flight up to the descend).
+Pass, fixed before the runs: no landing > 1.5 m; median landing distance and touchdown hits no worse than the old
+rule; descend-to-landed median at most +3 s; std 4 lands <= 1.5 m. If it passes: validate 7dcfadbe + LAND_TOUCH=5
+as default (24 runs, ~5.4 h; needs the user's go). Such a validation flies val_rt's flights again up to the descend.
+
+## 2026-12-07 22:08: val_rt stopped after 4 runs; LAND_TOUCH screening started (user: "Run the landing test now, then the validation"); it fails its rule at bench seed 3
+val_rt stopped 22:08 (runner 13484 and the std 8 / e20 2 sims killed mid-run). Its 4 finished runs (gates.py 7dcfadbe):
+std 1 316.4 (-4.4), std 4 331.7 (+19.7), e20 0 323.9 (-25.5), e20 1 344.7 (+15.1); paired mean +1.2 s, Wilcoxon p 0.56
+(n 4); 0 in-flight contacts, 3 touchdown; hard-gate failures S4 (std 4 landed 1.60 m) and S5 (std median land 1.10 > 0.76).
+jobs_lt started 22:08:50 (runner 6164, ~40 s per bench seed, then telem std 4).
+Rule already failed: bench seed 3 with LAND_TOUCH=5 was on the floor (z 0.09) at 0.81 m/s when the rangefinder blanked;
+the sim's landed check (|v| < 0.6) failed and it skidded 3.5 s to 2.82 m (old rule, same seed: handed over at 0.33 m,
+0.13 m/s, 0.21 m). The "no hit under 0.3 m/s" expectation was wrong too: the first floor contact now happens in flying
+mode at 0.31-0.83 m/s (gusts, bounce), so most new-rule landings count a touchdown hit. Likely cause: sinking the last
+0.3 m at 0.2 m/s keeps the drone about 1 s longer in the floor gust zone (std 1.75 m/s^2 per axis) than the sim's
+0.5 m/s landing mode, and the capped 0.25 m/s pull cannot hold it there. LAND_TOUCH stays off; val_lt (worktree with
+team1 7f5056e8 = LAND_TOUCH 5 as default, prepared for the pass case) is not run.
+"then the validation": the rest of val_rt (val_rt/jobs_rest.txt, 20 jobs: std 8 and e20 2 again, then the 18 not
+started) is chained after jobs_lt.txt.done (runner 7860), ends ~03:15. Judge: gates.py <val_rt>/runs 7dcfadbe.
+
+## 2026-12-07 22:45: jobs_lt done: LAND_TOUCH=5 rejected (3 of 6 fixed checks failed); rest of val_rt running
+Bench, 20 seeds each (old rule = 7dcfadbe as is; logs ltB_off.log / ltB_on.log, verdict script ltcheck.py in the session
+scratchpad): landing median 0.36 vs 0.39 m (FAIL), max 1.55 vs 2.82 m (FAIL: seed 3), touchdown hits 11 vs 14
+(FAIL; worst 0.73 vs 0.83), descend-to-landed median 4.5 vs 6.0 s (pass), all landed (pass); full mission std 4
+(ltF_s4.npz): landed 0.05 m, lap 329.4 s, 0 contacts (val_rt std 4: 1.60 m, 331.7 s; same flight up to the descend).
+Where the new rule went wrong: only 10 of 20 handed over on the floor and landed at once (all <= 0.55 m). 3 handed over
+on the floor while sliding (0.37, 0.66, 0.81 m/s: 0.37, 0.67, 2.82 m). 7 never blanked the rangefinder within 5 s and
+fell back to the old hand-over 0.18-0.34 m up (one to 1.26 m): the 0.2 m/s sink does not reliably reach the floor
+(ground effect, or a tilted body-down ray reading over 0.1 m on the floor; not checked).
+The old rule itself put 1 of 20 bench landings past 1.5 m (seed 15, 1.55 m) and 4 past 1.0 m. Counting the LAND_HOLD
+versions (val_land 24 runs, val_rt 4, this bench 20), about 2 in 48 landings end past 1.5 m, so a 24-run validation
+fails S4 on landing luck alone roughly half the time (0.96^24 = 0.38 pass). A landing that ends the gust slide would
+help every candidate; LAND_TOUCH as written is not it.
+Rest of val_rt (20 jobs) started 22:44:41 (std 8, e20 2 first), ends ~03:15; waiter prints gates.py + landall.py.
+
+## 2026-12-07 23:17: second landing fix LAND_PUSH written (user: "write a second landing fix now and run its 20-trial landing test right after the validation finishes"); test chained after val_rt
+Why landings slide (telemetry rt10 s0, ltF_s4, tel_zc2 s5; stock cavesim/sim.py and onboard.py):
+- Ground effect (0.15 g at the floor, falling quadratically to 0 at 0.6 m) cancels most of a slow sink. The sim's landing
+  mode is a fixed setpoint (0, 0, -0.5) through the same PI autopilot (3/s; its integral acts only on errors under
+  0.3 m/s), so after the old hand-over (0.15-0.33 m up) the drone floats 1-4 s 0.02-0.17 m up in the strongest gusts
+  (std 1.75 m/s^2 per axis at the floor), drifting at 0.3-0.7 m/s (rt10 s0: 1.2 s at 0.15 m, vz ~0). LAND_TOUCH's
+  0.2 m/s sink stalled the same way (7 of 20 bench landings never touched down in 5 s).
+- Landed needs a contact in landing mode under 0.6 m/s in all. A contact that does not land leaves the disc on the floor,
+  where it cannot tilt and so has no sideways authority: gusts slide it like a puck (tel_zc2 s5: 1.1 m/s for 0.8 s on
+  the floor while commanding -0.45 m/s). The first contact has to land.
+- Odometry height is smooth (0.002-0.004 m tick to tick over the last 4 s); the rangefinder is not (noise 0.03, blank
+  under 0.1 m).
+LAND_PUSH = v (worktree scratchpad/lp, team1 a4c3ca22 = 7dcfadbe + switch, default 0; copy lp_a4c3ca22/team1.py):
+1. floor height in the odometry frame = median of the last 10 readings (z - range cos(roll) cos(pitch)) taken between
+   0.15 and 1.0 m; gap = odometry z - floor - 0.09.
+2. under 1 m the ground effect is fed forward through the autopilot gain: vz -= 0.15 g (1 - gap/0.6)^2 / 3.
+3. under 0.2 m gap: sink at v while sideways speed < 0.25 m/s, else hold height.
+4. under 0.3 m: hand over when gap < 0.15 v (0.15 s before touchdown), or the rangefinder blanks, or after 5 s (old
+   fallback). Sideways control unchanged (brake -0.5 vel; pull only 0.3-1.0 m).
+Model (team1_wip/landmodel.py: the sim's controller, ground effect, gusts and rangefinder, puck on the floor; 300 runs).
+Not calibrated: it overstates slides (old rule 19-26 % past 1.5 m vs 1 of 20 on the bench) and ranked LAND_TOUCH above
+the old rule. Landings at the first contact: old 0.34-0.38, LAND_TOUCH 0.32-0.34, LAND_PUSH 0.3 0.54-0.59; hits per
+landing 0.67-0.74 / 0.48-0.57 / 0.44-0.52; descend time 3.5-4.0 / 4.2-4.3 / 3.1-3.4 s. Stronger sideways damping,
+other speeds and lead times were within the model's noise, so the sideways control stays as it is.
+Test team1_wip/jobs_lp.txt, chained after val_rt/jobs_rest.txt.done (runner 2744, ~03:15 to ~03:40): bench 20 seeds with
+LAND_PUSH=0.3 (old rule = ltB_off.log), full mission std 4, and a control (old rule seeds 0-4 in lp, must match
+ltB_off.log seeds 0-4). Verdict: `python lcheck.py . ltB_off.log lpB_on.log lpF_s4.npz lpB_off.log` (waiter armed).
+Pass, fixed before the runs (the LAND_TOUCH rule plus the control): all 20 landed; no landing > 1.5 m (bench and std 4);
+median landing <= the old rule's 0.36 m; touchdown hits <= 11; descend-to-landed median <= 7.5 s; control identical.
+If it passes: validate 7dcfadbe + LAND_PUSH=0.3 as default (24 runs, ~5.4 h; needs the user's go).
+
+## 2026-12-08 03:06: val_rt done: SLAM + ROOF_BLOCK + LAND_HOLD + ROOF_TEMP=10 (7dcfadbe) rejected
+All 24 runs (gates.py <val_rt>/runs 7dcfadbe): std median 321.9 s (7d87055 320.6), e20 360.1 (348.8); 20 pairs mean
+-0.2 s, median -2.2, one-sided Wilcoxon p 0.49: no lap gain (the screening's -15.6 s on 6 seeds did not hold). Unseen std
+10-13: 328.9, 312.4, 333.1, 355.4. Performance A, B1, B2 all false (24 contacts).
+Hard gates failed: S1 std 8 in-flight hit 1.24 m/s (3 in-flight contacts); S3 18 touchdown contacts (> 17); S4 std 4
+landed 1.60 m; S6 e20 7 battery 0.54. Per-seed: e20 6 +30.3 s, e20 7 +74.9 s (rescued at 325 s: lost in the search).
+Not diagnosed further: the candidate fails on safety and speed without them. In-flight 6 in 3 runs (S2 ok).
+Landings (landall.py): median 0.55 m; std 4 1.60, e20 9 1.23, e20 6 0.97; 8 of 24 past 0.75 m.
+7d87055 stays. A LAND_PUSH pass no longer leads to validating 7dcfadbe + LAND_PUSH (S1, S6 and no lap gain have
+nothing to do with landing); it would be a landing change for the incumbent or the next candidate.
+The LAND_PUSH test started 03:06 as chained (runner 2744).
+
+## 2026-12-08 03:26: jobs_lp done: LAND_PUSH=0.3 rejected (2 of 7 fixed checks failed); no runs queued
+Bench, 20 seeds against the old rule (`python lcheck.py . ltB_off.log lpB_on.log lpF_s4.npz lpB_off.log`): landing median
+0.41 vs 0.36 m (FAIL), max 2.62 vs 1.55 m (FAIL: seed 15 2.62, seed 6 1.68), past 1.0 m 4 vs 4, touchdown hits 7 vs 11
+(pass), descend-to-landed median 6.3 vs 4.5 s (pass), all landed; std 4 mission landed 0.65 m (pass; val_rt 1.60);
+control (old rule, seeds 0-4, in lp) identical to ltB_off, so the comparison holds.
+What went wrong: the height-timed hand-over did not wait for a slow moment. 7 of 20 handed over at 0.57-0.67 m/s
+sideways: the gap trigger ignores sideways speed, and the 0.25 m/s gate only stops the sink, so gusts pushed the held
+drone down into the trigger or onto the floor. Seed 15 was on the floor at 0.65 m/s when the rangefinder blanked and
+skidded to 2.62 m (as LAND_TOUCH seed 3). Seed 6 never got under 0.25 m/s in 5 s; the fallback handed over 0.19 m up and
+it floated to 1.68 m. Where it worked as designed (seeds 10-12, 18: sinking at 0.33-0.47 m/s, 0.18-0.36 m/s sideways,
+1 cm up) it landed 0.13-0.46 m out. The model's 0.54-0.59 first-contact landings did not show; with no walls and a
+guessed floor friction it is not good enough to tune on.
+Three landing rules on the same 20 bench seeds: old (median 0.36 m, 1 past 1.5 m, 11 hits, 4.5 s), LAND_TOUCH (0.39, 1,
+14, 6.0 s), LAND_PUSH (0.41, 2, 7, 6.3 s). The old rule stays. Floor gusts (std 1.75 m/s^2 per axis) against the sim's
+0.6 m/s landing threshold keep some slides with its landing mode, so a 24-run validation keeps a sizeable chance of an
+S4 failure from landing alone. S4 (1.5 m) is our own gate; the course counts a return within home_radius 3.0 m, and no
+landing in these runs went past 2.82 m.
+
+## 2026-12-08 03:40: the final agent must use SLAM (user: "do not keep 7d87055 as the final agent, because professor requirement is SLAM")
+7d87055 has no SLAM, so it is a comparison baseline only. The branch's agents/team1.py (team1-agent HEAD 322c361,
+0b1b1afc) is the SLAM-only agent (ad981424 plus the pose-graph docstring), which failed screening (std 2 shaft hit 1.32 m/s
+under a false roof; landings 1.87 / 1.62 m). SLAM versions with data:
+- d61e8873 = branch agent + ROOF_BLOCK on + LAND_HOLD 0.5 (9 lines): screening passed (ROOF_BLOCK alone 9/9, mean -9.9 s,
+  1 in-flight 0.57); validation stopped after 3 of 24 (std 0 359.5, 1 316.4, 2 311.3; no in-flight contacts, landings
+  0.35-0.60 m). Resume list val_rb/jobs_val_rest2.txt (the 21 missing jobs, 7dcfadbe's failure seeds std 8, e20 7,
+  std 4, e20 6 first), NOT started.
+- 7dcfadbe = d61e8873 + ROOF_TEMP=10: 24/24 success, every lap under 500 s (worst 460.0), std median 321.9, e20 360.1;
+  fails internal gates S1 (1.24), S3 (18), S4 (1.60 m), S6 (0.54).
+- be24f4e1 = SLAM + ROOF_SEEN: 24/24, std 324.9, e20 331.4; S1 1.36 / 1.32 / 1.23, 13 in-flight contacts.
+ACCEPTANCE's performance gates (A, B1, B2) compare with 7d87055; with SLAM required, how the final SLAM agent is judged
+is the user's call (proposed: integrity, 20/20 + unseen, hard gates S1-S6; laps against 7d87055 reported only).
+
+## 2026-12-08 07:33: d61e8873 validation resumed (user: "Yes, resume it")
+val_rb (detached 5394913 + stock cavesim, 0-line diff vs origin/main; team1 d61e8873, team1_slam 1a4dd2ad,
+flight_control 045129cb) runs jobs_val_rest2.txt, the 21 missing jobs, two at a time; runner PID 9880, started 07:33.
+Judged, per the user's OK, on rescue success (20/20 plus unseen std 10-13) and hard gates S1-S6 only; laps against
+7d87055 are reported for information (ACCEPTANCE section 7). Early check after std 8 and e20 7; full result ~13:00.
+
+## 2026-12-08 08:15: early check fails S1 (std 8); diagnosis; three trial switches queued after the validation
+User (08:0x): after each check, diagnose -> implement -> test -> refine; mission success and few contacts first, then
+laps; avoid overfitting and duplicate runs; keep SLAM; promote only after 10 std + 10 e20 on the stock simulator.
+Early check (`gates.py <val_rb>/runs d61e8873`, std 8 and e20 7 done 08:02):
+- std 8 340.4 s (+14.8), 3 in-flight + 2 touchdown, worst 1.24 m/s: S1 fails. Same flight as 7dcfadbe's std 8 (rescue
+  205.2 in both): ROOF_TEMP never acted there; the hit belongs to SLAM + ROOF_BLOCK. Contacts at 140-150 s in the shaft
+  foot (151, -181, z 7-14), sideways 1.0-1.1 m/s while climbing 1.0-1.2 m/s, 2.4 m/s at 139.5 s.
+- e20 7 361.1 s (-24.0), rescue 225.8, 1 in-flight 0.65: 7dcfadbe's 460 s there was ROOF_TEMP's shaft wandering.
+So d61e8873 cannot pass. I tried to stop the queue (19 runs left, most likely repeating val_rt flights wherever ROOF_TEMP
+did not act); the permission classifier refused, so the validation runs to the end (~13:00). Its runs remain the
+paired base for the trials below.
+Mistake: creating the new worktree I reused the name scratchpad/cand, which already held the 2026-12-04 lookahead
+candidate (team1 24534741, rejected). `git worktree add` failed, a pipeline hid it, and the next commands restored
+origin/main's cavesim there and overwrote its agents/team1.py with d61e8873 (team1_slam.py added). Its runs/ are intact;
+24534741's exact bytes are lost (rebuild: team1_lookadapt.py with LOOK_ADAPT on, A_TURN 4.0, KP 1.4). New work: scratchpad/wf.
+Diagnosis (`shaftjit.py` and tick dumps, session scratchpad; SLAM telemetry with shaft hits: tsS_s2 1.32, zcB_s0 1.10,
+tsA_trim_e20_s5 1.38, zcB_e20_s0 1.02):
+- The roof estimate flickers tick to tick in the shaft (0.3-0.9 m, then 3-4 m or none; true roof 4 m or open), so the
+  climb cap and vertical command flip between +1.5 and -2.9 m/s and the sideways command reverses every 0.2-0.4 s.
+- Hits come from sideways motion at 1.0-1.4 m/s within ~0.5-0.8 m of a wall, usually with gusts adding ~0.5 m/s over
+  the command. The closing brake allows sqrt(2 * 3.0 * (d - 0.5)) toward the nearest return: 1.17 m/s at 0.73 m.
+- The lean push (out from under a leaning wall, up to 1 m/s) is active in 2-4% of shaft ticks but precedes 33-67% of
+  fast wall approaches (clearance < 0.6 m closing > 0.8 m/s): ~5x enriched. It is not braked toward the far wall
+  (the closing brake looks only at the nearest return, the wall pushed away from). Enrichment is not proof of cause.
+- e20 search (`e20cost.py`): e20 minus std rescue median +21 s (7d87055, 7dcfadbe), tails +50..+146 s. Telemetry: the
+  search creeps at 0.5-0.7 m/s toward unsearched floor 1-2 m away while the camera spins (0.6 rad/s); median speed
+  1.0-1.5 m/s, 40-57% under 1 m/s, a new goal every ~2 s. The hint is the survivor + exactly 20 m (sim.py:167);
+  searches already stay in the 15-25 m shell, so a shell prior would change little.
+Worktree scratchpad/wf (5394913 + stock cavesim, team1_slam 1a4dd2ad, flight_control 045129cb): agents/team1.py =
+d61e8873 + three switches, all off = d61e8873 (diff reviewed; mock-tested):
+- WALL_BRAKE (m/s^2, 0 = BRAKE_RESCUE 3.0): the closing brake's deceleration. Trial 1.5: 0.83 m/s allowed at 0.73 m.
+- LEAN_FREE: the lean push is capped at 0.5 * (room that way - 0.8 m) by free_ahead.
+- SEARCH_FACE: with a hint error >= SEARCH_R, while searching, yaw toward the goal cell instead of spinning, and replan
+  as soon as the goal cell is marked searched. Std runs are untouched by construction.
+Queue team1_wip/jobs_wf.txt (runner 16532, starts on val_rb/jobs_val_rest2.txt.done, ~3.3 h): t8_base (d61e8873 std 8
+telemetry to 200 s), WALL_BRAKE=1.5 and LEAN_FREE=True full missions on std 8, 0, 5 and e20 5, SEARCH_FACE on e20 3, 4, 6.
+Pass rules, fixed now (bases: d61e8873 evaluator runs on the same seeds; laps against 7d87055 reported only):
+- WALL_BRAKE / LEAN_FREE: all 4 rescued and landed; no hit >= 1.2; in-flight contacts <= d61e8873's on the 4 seeds;
+  mean lap <= d61e8873 + 5 s; fewer shaft fast approaches per minute than d61e8873's telemetry (tsA_block_*, t8_base).
+- SEARCH_FACE: all 3 rescued and landed; no hit >= 1.2; in-flight <= base; mean search time (rescue minus start of
+  the search) and mean lap both below base. If it passes, the other 7 e20 seeds complete its validation (std reused).
+Copy: team1_wip/wf_3652d7e5/team1.py (sha256_lf 3652d7e5).
+A passing switch is then validated (24 runs, stock simulator) alone or with the other passing one, after this screening.
+
+## 2026-12-08 09:14: user: "Keep the d61e8873 validation then start screening"
+As set up: val_rb runner 9880 finishes all 21 jobs (at std 7 / std 9 now, ~12:30), then runner 16532 starts jobs_wf.txt
+on jobs_val_rest2.txt.done. Waiters: b6lyg7dtm (validation gates + landings), b1w4ur1de (t8_base + wb_s8).
+
+## 2026-12-08 11:25: smoothness diagnosis; AIM_INTERP, COMMIT_M and TRAVEL_W queued (user: smoother flight, median < 316 s)
+User (after /compact): minimize lap time and terrain contacts, keep rescue and safe return; smoother flight (fewer
+direction changes, abrupt commands, oscillation, replanning delays); median < 316 s or a verified gain; avoid
+overfitting, keep the best validated fallback (7d87055, no SLAM), validate on 10 std + 10 e20, stock simulator.
+Interim gates at 11:08 (`gates.py <val_rb>/runs d61e8873`, 19 of 20 seen seeds): all rescued; S1 std 8 1.24; S4 std 4
+1.60 m, e20 6 1.69 m; std median 324.8 (7d87055 320.6), e20 347.6 (n 9); S2 5 in 3 runs, S3 16.
+Diagnosis on 9 d61e8873 flights (tsA_block_*; session scripts outbound.py, jerk.py, aimjump.py, swing.py):
+- Return 125-130 s at 2.83-2.89 m/s, speed loss 6-8 s. Outbound 163-222 s at 2.22-2.48 m/s: speed loss 29-59 s, of
+  which tracking (|cmd| over |v|) 12-24 s (return 3-4 s): the drone never settles on a command that keeps turning.
+- Velocity command steps > 0.5 m/s in one tick: 117-146 per minute outbound, 46-52 back. 55-60% coincide with the aim
+  point jumping > 0.5 m; aim jumps without a replan are 125-139/min outbound (79-93 back), mostly the aim index
+  stepping to the next 0.5 m grid vertex (aim distance 3.4 -> 3.9 m, bearing step median 6-7 deg, p90 13-15).
+- Replans 40-46/min outbound; 29-44 per outbound swing the aim > 30 deg: 15-31 toward a goal in a new direction, 13-19
+  re-route the first metres toward a goal in the same direction (speed -0.1..+0.4 m/s for 2.5 s after).
+- Where the outbound loses time against the return over the same stretch (route coordinate = nearest point of the return
+  line; `routecoord.py`, session scratchpad): mean +58 s, of which the shaft stretch (275-330 m) +27 s (s0 +76, e20 s5
+  +39, s6 +30, s5 +29); the rest spread +2..+10 s per 50 m. In the shaft the climb itself is rarely capped (climb cap < 0.3
+  in 2-18% of slow ticks): the plan leads elsewhere. Seed 6 at 141.4 s, z 19.3 at the shaft top: the goal moved from the
+  column top to a frontier 13 m nearer the hint and 4.5 m up whose only known route went 9 m back down the shaft and up a
+  parallel chimney 8 m north (z 19.3 -> 10.5 -> 16.3 by 156 s). Score = 0.2 x travel + 2.0 x distance to the hint: 13 m
+  of pull is worth 130 m of travel.
+Three switches, worktree scratchpad/sm (= wf + these, off = d61e8873; team1.py sha256_lf 3b9d7d28, copy
+team1_wip/sm_3b9d7d28/team1.py; offline check session scratchpad test_commit.py passes):
+- AIM_INTERP: the PID aims where the path leaves the 4 m look radius (interpolated on the next segment, line_clear),
+  not at the last vertex inside it. Both legs.
+- COMMIT_M (m): an explore replan adds a second MCP start COMMIT_M along the current route (finite cost, line_clear from
+  us); a route reached through it keeps the current path up to there. Goals behind still start from here.
+- TRAVEL_W: frontier score per m of travel while not searching (0.2 = d61e8873). Trial 1.0: pull counts double the travel;
+  in the seed 6 case the column top wins (1.5 + 114.5 vs 40 + 88.5; at 0.2: 114.8 vs 96.5).
+Queue: 12 telemetry runs inserted into jobs_wf.txt before its runner read it (24 jobs, ~5 h from ~12:30): ai_* =
+AIM_INTERP=True, cm_* = COMMIT_M=4.0, tw_* = TRAVEL_W=1.0, on std 3, 0, 6 and e20 2. Judge: `python scrsm.py <val_rb>/runs`.
+Pass rules, fixed now, per switch over its 4 runs (bases: d61e8873 evaluator runs; smoothness from tsA_block_*, the
+same flights up to the descend):
+- all rescued and landed; no hit >= 1.2; each landing <= 1.5 m; in-flight contacts <= d61e8873's on the 4 seeds;
+- mean lap diff vs d61e8873 <= 0;
+- AIM_INTERP: outbound command steps per minute >= 25% fewer; return leg mean not longer than +1 s.
+- COMMIT_M: replan swings > 30 deg per outbound minute >= 25% fewer.
+- TRAVEL_W: outbound metres descended (truth) fewer on average.
+Passing switches go to a 24-run validation (with WALL_BRAKE / LEAN_FREE if those pass), stock simulator.
+
+## 2026-12-08 12:25: d61e8873 validation done (24 runs): every mission succeeds, fails S1 and S4; not promoted. Why landings drift
+`gates.py <val_rb>/runs d61e8873` (12:11): success 24/24 (std 0-9, e20 0-9, unseen std 10-13). Std median 324.8 s (7d87055
+320.6), e20 349.2 (348.8); 20 pairs mean -6.3 s, median -2.6, one-sided Wilcoxon p 0.24: no verified gain. Unseen std 10-13:
+328.9, 312.4, 333.1, 355.4 (as val_rt: ROOF_TEMP never acted there). S2 6 in-flight in 4 runs, S3 17 touchdown (= limit),
+S5 landing medians std 0.67 / e20 0.53, S6 battery >= 0.62: pass. Hard failures: S1 std 8 hit 1.24 m/s (shaft); S4 std 4
+1.60 m (the same flight and landing as val_rt std 4) and e20 6 1.69 m; per-seed std 0 +43.6 s (shaft detour, 11:25).
+No SLAM version is validated yet; 7d87055 (no SLAM) stays the validated comparison baseline.
+Landing (session scratchpad endtrail.py, floatland.py, iztrace.py; 83 telemetry landings with hand-over ticks):
+- e20 6: 0.04-0.08 m from base at 366-367 s, 0.2 m above rest; SLAM had it right (odometry was 1.08 m off). After the
+  hand-over it stayed 0.1-0.3 m up for ~7 s, drifted to 1.6 m and landed at 375.1 s. Not a SLAM or approach error.
+- Hand-over to landed: median 0.8 s, 13 of 83 over 3 s; drift follows this time (r 0.75).
+- Why it floats: landing mode asks (0, 0, -0.5); at zero vertical speed that is 3 x 0.5 = 1.5 m/s^2 down against ground
+  effect 0.15 g = 1.47 m/s^2 up at the floor, so near the floor the drone is almost weightless, and floor gusts (std
+  1.6-1.75 m/s^2 per axis, tau 0.5 s) move it up, down and sideways (onboard hold 3/s: ~0.44 m/s sideways std per axis).
+- Why it does not land at once: a contact lands only under 0.6 m/s in all. At 0.6-1.1 m/s sideways it bounces and skates
+  (weightless: no friction), lifts off and floats again (ts_R_s2: 5 s afloat, 0.6 s on the floor at 0.6-1.1 m/s, landed after
+  7.1 s; tel_look4_s3: contacts at 0.87 and 0.93 m/s, landed at the third, 2.2 m drift).
+- Not the onboard z integral: replayed from the logged commands, it has no relation to the float time (r -0.13 / 0.09).
+- Hand-over speed alone does not predict the outcome (tel_look4_s3 handed over at 0.17 m/s, drifted 2.2 m): the drift
+  comes from the time to the first contact under 0.6 m/s. LAND_TOUCH and LAND_PUSH handed over on or just above the
+  floor at 0.6-0.8 m/s sideways. A rule that hands over only when contact is ~0.2 s away and sideways speed and gust are
+  both low might work; not built.
+- S4 (1.5 m, our own gate): the old rule puts ~3-8 % of landings past 1.5 m (bench 1 of 20; validations 2 distinct of
+  71, plus d61e8873 e20 6), so a 24-run validation passes S4 on luck only ~15-45 % of the time. The course counts a
+  return within 3.0 m; no landing in any run went past 2.82 m. Changing S4 is the user's decision (asked 12:30).
+Screening (jobs_wf, 24 jobs) started 12:11 as chained (runner 16532): t8_base + wb_s8 first.
+
+## 2026-12-08: test history ledger
+All evaluator and telemetry runs, successes and failures, are listed in team1_wip/history/ (evaluator_runs.csv, telemetry_runs.csv, raw files in history/runs/). Rebuild with python team1_wip/history/build_history.py after every sweep; no run is left out because it failed.
+
+## 2026-12-08 12:32: third landing fix LAND_LULL written; test chained after the screening (jobs_ll.txt)
+Worktree scratchpad/ll (5394913 + stock cavesim; agents/team1.py 51cd4354 = sm 3b9d7d28 + LAND_LULL, default 0 = the
+d61e8873 landing; copy team1_wip/ll_51cd4354/). Built on the 12:25 finding (landing mode is weightless at the floor; drift
+comes from the time to the first contact under 0.6 m/s) and on the IMU, unused so far: thrust acts along the body z axis,
+so the accelerometer's specific force turned level, less the thrust's share, is the gust (+ drag; error ~0.3 m/s^2 from
+the 0.2 bias and tilt x vertical push; offline check test_gust.py in the session scratchpad).
+LAND_LULL = G (m/s^2), below 0.3 m of rangefinder floor distance:
+- sideways: brake -1.0 x velocity (old -0.5);
+- vertical: sink at 0.4 m/s while calm (sideways speed < 0.25 m/s and IMU gust < G), else go back to 0.15 m over the
+  floor; ground effect fed forward below 0.6 m (LAND_PUSH's floor estimate: odometry z over the floor the rangefinder saw);
+- hand-over: gap < 0.06 m while calm and sinking (> 0.1 m/s), i.e. ~0.15 s before touchdown; or on the floor
+  (rangefinder blank) under 0.35 m/s in all, which lands at once; or after 5 s below 0.3 m (old fallback).
+Differences from the rejected fixes: LAND_TOUCH handed over on the floor while skating and could not sink through ground
+effect; LAND_PUSH handed over by height alone at 0.57-0.67 m/s sideways. Here the hand-over needs a lull.
+Test (team1_wip/jobs_ll.txt, runner chained after jobs_wf.txt.done, ~17:10-17:35): bench landtest.py 20 seeds with
+LAND_LULL=1.2 (old rule = ltB_off.log), full mission std 4 (val_rb std 4 landed 1.60 m), control old rule seeds 0-4.
+Pass, fixed before the runs (`python llcheck.py . ltB_off.log llB_on.log llF_s4.npz llB_off.log`): all 20 landed; none
+past 1.5 m (bench and std 4); at most 1 past 1.0 m (old 4); median landing <= 0.40 m (old 0.36); touchdown hits <= old
+(11); descend-to-landed median <= old + 1 s (5.5) and mean <= old (5.74 s); control identical to ltB_off.
+If it passes it goes into the combined candidate with the screening's passing switches (full 24-run validation).
+
+## 2026-12-08 12:40: S4 changed to 3.0 m (user's decision); d61e8873 re-gated
+- The user's answer to the 12:30 question: S4 = the course's own 3.0 m return radius; the S5 landing-median gates stay
+  (std <= 0.76, e20 <= 1.01). Changed in ACCEPTANCE.md section 3, gates.py and scrsm.py (its landing rule mirrors S4).
+  llcheck.py keeps its 1.5 m bar: that is the landing fix's own pre-registered quality rule, not S4.
+- d61e8873 (val_rb, 24 runs) under the new S4: the only hard failure left is S1 (std 8 shaft hit 1.24 m/s). The
+  per-seed check on std 0 (+43.6 s) is the shaft detour diagnosed at 12:25, a route choice, not a safety event.
+  Still not promotable; WALL_BRAKE (wb_s8, in the screening) targets the std 8 hit.
+
+## 2026-12-08 13:15: screening results so far (one seed per switch; verdicts need all 4)
+- t8_base (d61e8873 std 8 telemetry) reproduces the evaluator run's 1.24 m/s hit at 143.0 s: a climb at ~1.1 m/s up and
+  ~1.1 m/s sideways into a roof sloping down along the path; the sensed roof gap lags the true one by 0.3-0.5 m, then
+  drops out 0.2 s before contact; the agent starts backing off at 142.9 s, too late for the 0.33 s velocity lag.
+- wb_s8 (WALL_BRAKE=1.5): success, lap 355.8 (d61e8873 340.4, +15.4), rescue 225.0 (205.2), in-flight 0 (base 3, worst
+  1.24), touchdown 1 at 0.82, land 0.07; shaft fast approaches 1 in 65 s (base 8 in 57 s). The time goes outside the
+  shaft too: speed at 1.5-3 m of rock 1.8-2.1 m/s (base 2.2). Needs the other 3 seeds to average <= +1.5 s to pass.
+- ai_s3 (AIM_INTERP): lap 327.3 (310.8, +16.5); out 191 s (170), back 124 (130); outbound command steps/min 103 (141,
+  -26%); out path 438 m (420), descended 34 m (24). cm_s3 (COMMIT_M=4): lap 320.3 (+9.5); swings -14% (< 25%).
+- If WALL_BRAKE fails on lap, next: brake harder only near rock (longer standoff at the same 3.0 m/s^2) rather than a
+  softer brake everywhere; |vz| does not isolate the shaft (|vz| > 0.5 in ~78% of shaft ticks, ~25% elsewhere).
+
+## 2026-12-08 14:17: machine rebooted at 14:12; queue restarted
+- Results in before the reboot: sf_e20_s4 (SEARCH_FACE) lap 344.1 (d61e8873 365.3, -21.2), search 17.5 s (30.0), 0
+  in-flight; ai_s0 (AIM_INTERP) lap 327.0 (359.5, -32.5), out 189 s (222), command steps/min 100 (146); so far ai n 2
+  mean -8.0 (pass so far), sf n 1 pass, lf n 1 pass, wb n 1 fail (+15.4), cm n 1 fail, tw n 1 fail (+49.2: out 513 m,
+  descended 46 m vs 24).
+- The reboot killed runners 16532 / 14104 and the cm_s0 / tw_s0 sims. The user asked to keep the queues running, so
+  jobs_wf2.txt = the 16 unfinished jobs_wf.txt lines, same order (runner 3380), and jobs_ll.txt re-chained after
+  jobs_wf2.txt.done (runner 6716). Worktrees wf / sm / ll intact (3652d7e5 / 3b9d7d28 / 51cd4354).
+
+## 2026-12-08 16:00: screening, 6 more runs in (scrwf.py / scrsm.py on val_rb/runs)
+- wb_s0 (WALL_BRAKE=1.5): lap 302.7 (d61e8873 359.5, -56.8), rescue 170.3 (227.5), 0 in-flight, land 0.29; shaft fast
+  approaches 1 in 26 s (base 7 in 81 s). wb n 2: mean -20.7 s, 1.3/min (base 6.5): passing so far.
+- lf_s0 (LEAN_FREE): lap 329.9 (-29.6), 1 in-flight at 0.72 (base 0 there; lf total 1 <= base 3), land 0.85; shaft fast
+  5 in 56 s. lf n 2: mean -15.9 s, 4.5/min: passing so far.
+- Std 0's gains are mostly the seed: d61e8873 spent 81 s in the shaft there (the 11:25 detour), every variant 26-67 s.
+  The screening's lap rule is weak evidence; only the paired 20-seed validation measures a lap effect.
+- ai_s6 (AIM_INTERP): lap 313.9 (327.3, -13.4), out 176 s (186), outbound command steps/min 103 (120). ai n 3: mean
+  -9.8 s, return -0.6 s, outbound steps cut 24.8% (rule >= 25%): failing so far by its mechanism rule only; e20 s2
+  decides (base there: lap 317.4, no contacts, so ai needs 0 in-flight and lap <= +29.4 s there).
+- cm_s0 / cm_s6 (COMMIT_M=4): lap -18.1 / +13.1; cm_s6 1 in-flight at 0.97 (base 0). FAIL, final: d61e8873 has 0
+  in-flight contacts on all 4 of cm's seeds (e20 s2 included), so the in-flight rule cannot be met. Also mean lap +1.5 s,
+  swings -20% (< 25%). cm_e20_s2 stays in the queue (the user prefers queues left to finish).
+- tw_s0 (TRAVEL_W=1): +0.8. tw n 2: mean +25.0 s, outbound descent +30%: failing; passing would need -50 s over s6 + e20 s2.
+- Queue (runner 3380): tw_s6 + wb_s5 since ~15:56 (~26 min a pair), then lf_s5, ai_e20_s2, cm_e20_s2, tw_e20_s2,
+  wb_e20_s5, lf_e20_s5, sf_e20_s3, sf_e20_s6 (~18:10-18:20); then jobs_ll.txt (landing test, runner 6716).
+- cm_s6's in-flight contact (0.97 m/s at 40.4 s, outbound, not the shaft): COMMIT_M's route led into a climb under a
+  sloping roof; the sensed roof tracked it down to 0.28 m (true 0.29), then read none (blind above 33 deg, map column
+  unobserved); with no roof the climb cap went back to 0.5 m/s, the "leave the roof" rule (gap < 0.8) let go, and
+  suction plus a 0.14-0.50 m/s climb command took it in. The std 8 mechanism again, by another route.
+- Idea rejected offline (team1_wip/dropout.py, 84 telemetry runs): hold a close roof (< 0.8 m) through a dropout. Of 156
+  such dropouts only 8 had rock within 1.1 m (the rest were side walls read as roof); climbing and/or two close readings
+  in a row leave 3-4 real in 28-40. A hold would mostly freeze false roofs, ROOF_MEM=10's failure (12-05). Not built.
+
+## 2026-12-08 16:40: TRAVEL_W fails (final); WALL_BRAKE std 5 slow with a 1.11 m/s contact, still inside its rule
+- tw_s6 (TRAVEL_W=1, the seed its idea came from): lap 386.3 (d61e8873 327.3, +59.0), out 243 s (186), 523 m (450),
+  descended 57 m (33), 1 in-flight 0.40. tw n 3: mean +36.3 s, in-flight 1 > base 0 (base 0 on all 4 tw seeds): FAIL,
+  final. The extra travel weight did not stop the shaft detour; it sent the drone further everywhere.
+- wb_s5 (WALL_BRAKE=1.5): lap 377.5 (322.3, +55.2), rescue 246.3 (189.6); shaft 82 s with 8 fast approaches (base 36 s,
+  2): worse per minute too (5.9 vs 3.3). In-flight 1.11 m/s at 166.6 s, shaft base (5.7 m off the axis, z 3.3): climbing
+  at ~1.2 m/s beside a wall leaning over the climb, the lean cap 3.5 -> 0.5 m/s in 0.6 s, too late for the 0.33 s lag.
+  Not the closing brake's own case; the softer brake changed the timing and the route. wb n 3: mean +4.6 s (rule <= +5),
+  shaft fast 3.5/min (base 5.8), in-flight 1 <= base 3: passing so far; e20 s5 must be <= +6.2 s.
+  Its lap record (s8 +15.4, s0 -56.8 seed luck, s5 +55.2) points to a cost, not a gain.
+- Queue: lf_s5 (16:24) and ai_e20_s2 (16:37) running; then cm_e20_s2, tw_e20_s2 (both final FAILs; left in the queue as
+  the user prefers), wb_e20_s5, lf_e20_s5, sf_e20_s3, sf_e20_s6, then jobs_ll.txt.
+
+## 2026-12-08 17:15: AIM_INTERP fails (final): e20 s2 left the course at the shaft base; the hole mapped
+- ai_e20_s2: out of course at 147.6 s (score out_of_course [0], no crash, no contact): flying 1.0-1.3 m over the shaft
+  floor at 2.3 m/s toward a goal 10 m up the shaft. ai n 4: not all rescued and landed, outbound steps cut 24% < 25%:
+  FAIL. COMMIT_M, TRAVEL_W, AIM_INTERP are out; WALL_BRAKE, LEAN_FREE, SEARCH_FACE wait on their last seeds.
+- The hole (team1_wip/holemap.py, the sim's own rays on the stock map): the sim's course test is rock within 30 m
+  above and below (outside the staging box), with 1 s of grace. The shaft's roof is ~33 m up, so the bottom of the
+  shaft, z < ~2.5-3 over x 145.5-152.5, y -180.5..-169.5, is off course. No GNSS there either (the roof is under 200 m),
+  so the agent gets no signal. Its course model counts flown and assumed cells as course ("its roof is out of sight,
+  not missing"), which is false exactly here.
+- All four out-of-course endings in team1_wip telemetry are this spot (146.3-147.0, -175.9..-176.8, z 1.7-2.4):
+  ts_R_e20_s0, ts_R_s6, ts_Rzc2_s5 (old roof switches, 12-05) and ai_e20_s2. 11 of 117 telemetry runs entered it.
+  None of the validation runs did (true trails at 0.5 s: d61e8873, 7dcfadbe, c4abd417, be24f4e1 24 each, 7d87055 20):
+  the normal route does not run along the shaft floor; AIM_INTERP's and the old roof switches' did.
+- So a real hazard, rare for d61e8873's flight. A guard (do not linger low under a column whose roof was never seen,
+  e.g. keep > ~2.5 m over the floor there, or cost such cells) is a candidate for later, to be screened like any
+  switch; not built now, and it would fit this map (overfitting risk to weigh).
+
+## 2026-12-08 18:55: WALL_BRAKE and LEAN_FREE pass (final); SEARCH_FACE 2 of 3 in, passing
+- wb_e20_s5: lap 329.9 (d61e8873 355.1, -25.2), rescue 198.3 (223.9), 0 contacts, land 0.24, shaft fast 1 in 48 s
+  (base 5 in 46 s). wb n 4: mean -2.9 s, shaft fast 3.0/min (base 6.0), in-flight 1 (1.11, wb_s5) <= base 3: PASS.
+- lf_e20_s5: lap 381.9 (+26.8), rescue 248.6 (223.9), 0 in-flight, 2 touchdown (worst 0.74), land 1.38, shaft fast
+  5 in 50 s (base 5 in 46 s). lf n 4: mean +0.1 s, shaft fast 4.1/min (base 6.0), in-flight 1 (0.72) <= 3: PASS.
+- All eight wb / lf laps differ from d61e8873 in the outbound only: lap minus rescue time (return + landing) is
+  130.4-138.1 s for every run, base 131.2-135.2 on the same seeds. Neither switch slows the return.
+- sf_e20_s3: lap 345.7 (347.6, -1.9), search 12.2 s (13.1), 0 in-flight, land 0.30. sf n 2: mean -11.6 s, search
+  -6.7 s, in-flight 0 (base 0): passing; sf_e20_s6 running since 18:52 (runner 3380's last job), then jobs_ll.txt.
+- Next: the candidate = d61e8873 + WALL_BRAKE=1.5 + LEAN_FREE + SEARCH_FACE (if s6 passes) + LAND_LULL=1.2 (if the
+  landing test passes), defaults set in worktree val_cf (5394913 + stock cavesim, team1.py 51cd4354 before the
+  edit), 24-run validation there, judged by gates.py. The switches act in separate places (closing brake constant,
+  the lean push, the search yaw and goal), so they were not screened together; the validation is the combined test.
+
+## 2026-12-08 19:45: SEARCH_FACE passes, LAND_LULL fails; candidate 68b8ab27 in validation
+- sf_e20_s6: lap 361.1 (d61e8873 375.1, -14.0), search 40.8 s (49.4), 0 in-flight, 1 touchdown 0.91, land 0.03.
+  sf n 3: mean lap -12.4 s, search -7.3 s, in-flight 0 (base 0): PASS (final).
+- LAND_LULL=1.2 landing test (llcheck.py, rule NOTES 12:32): bench 20 seeds all landed, but median 0.46 m (old rule
+  0.36), max 1.55, 6 over 1.0 m (old 4), touchdown hits 9 (11) worst 0.91 (0.73), descend->end median 7.1 s (4.5),
+  mean 7.71 (5.74); std 4 full mission landed 0.36 m (val_rb 1.60), lap 326.7; control matches the old rule.
+  5 of 8 checks fail: FAIL (final). The third landing rewrite rejected (LAND_TOUCH, LAND_PUSH before it); the old
+  hand-over with LAND_HOLD=0.5 stays.
+- Candidate = d61e8873 + WALL_BRAKE=1.5 + LEAN_FREE + SEARCH_FACE: worktree val_cf (5394913, cavesim = origin/main
+  checked), agents/team1.py sha256_lf 68b8ab27 (md5 46cd32cb) = 51cd4354 with those three defaults (scratchpad
+  mkcand.py), copy team1_wip/val_cf_68b8ab27/team1.py; team1_slam 1a4dd2ad (copy in val_rb_d61e8873), flight_control
+  045129cb. val_cf/jobs_val.txt: std 0-9, e20 0-9, std 10-13 (c_* logs), runner 7476 since 19:41 (~8 h).
+  Judge: python gates.py <val_cf>/runs 68b8ab27. Fallback if it fails a hard gate: diagnose, then a reduced candidate.
+
+## 2026-12-09 07:40: validation of 68b8ab27 (d61e8873 + WALL_BRAKE + LEAN_FREE + SEARCH_FACE): REJECTED
+- All 24 runs ended by 01:03 (runner 7476 then hung in its final Wait-Process with no sim left; stopped by hand
+  07:25, .done written by hand; the waiter never fired, hence the late verdict).
+- gates.py (base 7d87055): 24/24 success; std median 336.5 (7d87055 320.6), e20 330.1 (348.8); paired n 20 mean -9.4,
+  median -2.3, Wilcoxon p 0.194; performance A/B1/B2 all False. Hard gates: S1 FAIL (e20 s8 hit 1.35 m/s, 4 in-flight
+  contacts in that run); per-seed checks std s8 +30.2, e20 s8 +36.4 (diagnose). S2 9 in 6 runs (limit 9 in 8),
+  S3 14 (17), S4 max 1.54 m, S5 medians 0.34 / 0.50, S6 min 0.59: pass.
+- Against d61e8873 (val_rb, same seeds): std n 14 lap mean +6.0, median +10.6 (outbound +4.2, return +1.8); e20 n 10
+  mean -11.6, median -14.3 (outbound -10.0, return -1.6). Overall about -1 s: no lap effect. e20 search time (compare.py)
+  mean 10.2 s vs 11.1: SEARCH_FACE's screening gain (-7.3 s) did not show; the e20 gains are outbound route chaos.
+  In-flight contacts 9 in 6 runs vs d61e8873 6 in 4 (std s8 fixed: 0, worst 0.82; e20 s8 new: 4, worst 1.35).
+- Same flight as the WALL_BRAKE-only screening runs on std 0 (302.7), std 8 (355.8), e20 5 (329.9): WALL_BRAKE is the
+  switch that changes routes; LEAN_FREE and SEARCH_FACE rarely act. std 11: +100.2 s (return 158.1 s vs 134.7, the only
+  return off the 130-140 s band).
+- Diagnosis: jobs_cfd.txt (runner 8420, 07:26) re-flies e20 s8 and std 11 with telemetry through worktree ll and the
+  three overrides (must reproduce 369.3 / 412.6). Next candidate to weigh: d61e8873 + LEAN_FREE + SEARCH_FACE (drop
+  WALL_BRAKE: route changer with a std cost and no contact gain), after the diagnosis.
+
+## 2026-12-09 08:50: rejected versions added to the history ledger (user: "make sure rejected versions added to history too")
+- Ledger rebuilt (python team1_wip/history/build_history.py): 258 evaluator runs (204 success, 54 failed), 95 telemetry flights.
+  The 24 validation runs of 68b8ab27 (val_cf) were missing before; they are in now.
+- New team1_wip/history/versions.csv: 42 team1.py versions, one row each, rejected ones included (hash, label, verdict with reason,
+  code copy, run counts). `label` and `verdict` are also on every run row. Source is the VERSIONS table in build_history.py; the
+  build prints any hash seen in a run but missing there (none now).
+- Code that lived only in Temp scratchpad worktrees is now copied into the repo next to the earlier copies: sc_056414a1 (SAFE_CLIMB),
+  q1_ad981424 (SLAM only), q2_86349a64, q3_32cd5963, val_seen_be24f4e1 (ROOF_SEEN), val_land_c4abd417 (LAND_HOLD on 7d87055),
+  lt_d3364ebd (LAND_TOUCH), val_lt_7f5056e8 (never run), ctrl_85970b00 (controller trials), stock_slam_641295de, stock-sim_1f35cf49.
+- Not recoverable: lookahead candidate 24534741 (overwritten 12-08), and the 2026-11-05 and 2026-12-01/02 working copies (no commit
+  holds them; only f0294a0f / fa6a474a match git b469a98). Their runs stay in the CSVs, marked "code not saved".
+- Nothing committed. New files are untracked until the user says to commit.

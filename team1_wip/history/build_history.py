@@ -32,10 +32,42 @@ REPO = HERE.parents[1]
 TEMP = Path.home() / "AppData/Local/Temp/claude"
 DRY = "--dry" in sys.argv
 
-# versions named in NOTES.md (hash prefix as printed in the evaluator result)
-LABEL = {"0adabf69": "7d87055 baseline, no SLAM, validated 20/20", "be24f4e1": "SLAM + ROOF_SEEN",
-         "c4abd417": "7d87055 + LAND_HOLD, no SLAM", "d61e8873": "SLAM + ROOF_BLOCK + LAND_HOLD",
-         "7dcfadbe": "SLAM + ROOF_TEMP=10"}
+# Every team1.py version NOTES.md names: hash prefix -> (what it is, verdict). Rejected versions stay in, with the reason.
+# Hash = LF sha256 of agents/team1.py (equals the evaluator's raw hash for the LF worktrees). Switch-level verdicts
+# (ROOF_MEM, Z_COST, WALL_BRAKE ...) are in REPORT.md "Changes tested"; runs of a switch carry it in `overrides`.
+# Add a line here whenever a new version is built; the code copy is team1_wip/<name>_<hash>/team1.py.
+VERSIONS = {
+    "0adabf69": ("7d87055 baseline, no SLAM", "VALIDATED 20/20, fallback only (SLAM is required)"),
+    "24534741": ("lookahead + KP 1.4 candidate, no SLAM (12-04)", "REJECTED laps +15..24 s; code overwritten 12-08, not recoverable"),
+    "85970b00": ("ctrl: controller-trial dev copy (lookahead, KP, trials A-E), no SLAM", "REJECTED, see REPORT Changes tested"),
+    "056414a1": ("7d87055 + trial switches incl. SAFE_CLIMB, no SLAM", "REJECTED 12-07 03:05, mean +28.4 s vs 7d87055"),
+    "ad981424": ("SLAM only, trial switches off (q1)", "FAILED SCREENING 12-04 22:15 (s2 shaft hit 1.32); base of the roof-switch screenings"),
+    "86349a64": ("q2 = q1 + ROOF_SEEN switch, off", "BASE of the ROOF_SEEN screening"),
+    "be24f4e1": ("SLAM + ROOF_SEEN (val_seen)", "REJECTED 12-05 06:11: 24/24 but S1 1.36, 13 in-flight contacts, S4 2.28 m"),
+    "32cd5963": ("q3 = ROOF_SEEN + LAND_HOLD switch", "REJECTED with its ROOF_SEEN base; LAND_HOLD validated on 7d87055 instead"),
+    "c4abd417": ("7d87055 + LAND_HOLD=0.5, no SLAM (val_land)", "REJECTED as upgrade 12-07 01:15: hard gates pass, no gain"),
+    "d61e8873": ("SLAM + ROOF_BLOCK + LAND_HOLD", "NOT PROMOTED 12-08 12:25: 24/24 success, fails S1 (std 8 hit 1.24); best SLAM so far"),
+    "de615b40": ("d61e8873 + ROOF_TEMP switch, off (rb2)", "BASE of the ROOF_TEMP screening; ROOF_TEMP=10 rejected via 7dcfadbe"),
+    "7dcfadbe": ("SLAM + ROOF_TEMP=10", "REJECTED 12-08 03:06: no lap gain, fails S1, S3, S4, S6"),
+    "d3364ebd": ("7dcfadbe + LAND_TOUCH switch, off (lt)", "REJECTED 12-07 22:45 in landing screening"),
+    "7f5056e8": ("7dcfadbe with LAND_TOUCH=5 as default (val_lt)", "NEVER RUN: prepared for a pass, LAND_TOUCH rejected"),
+    "a4c3ca22": ("7dcfadbe + LAND_PUSH switch, off (lp)", "REJECTED 12-08 03:26 in landing screening"),
+    "3652d7e5": ("d61e8873 + WALL_BRAKE / LEAN_FREE / SEARCH_FACE switches, off (wf)", "BASE; the three passed screening, combined 68b8ab27 rejected"),
+    "3b9d7d28": ("wf + AIM_INTERP / COMMIT_M / TRAVEL_W switches, off (sm)", "BASE; all three switches FAILED screening"),
+    "51cd4354": ("sm + LAND_LULL switch, off (ll)", "REJECTED 12-08 19:45 in landing screening"),
+    "68b8ab27": ("d61e8873 + WALL_BRAKE=1.5 + LEAN_FREE + SEARCH_FACE (val_cf)", "REJECTED 12-09 07:40: 24/24, S1 e20 s8 hit 1.35, no lap effect"),
+    "641295de": ("not named in NOTES: scratchpad stock_slam copy", "UNNAMED early copy"),
+    "1f35cf49": ("not named in NOTES: scratchpad stock-sim copy", "UNNAMED early copy, its failed runs are in evaluator_runs.csv"),
+}
+# Older evaluator runs (raw hash, nothing in NOTES.md): matched to git by hashing every committed agents/team1.py, or
+# dated from the run files. No commit holds these working copies, so their code is gone; the runs stay in the CSV.
+VERSIONS.update({h: ("b469a98 first committed team1 agent (2026-11-05)", "OLD, superseded") for h in ("f0294a0f", "fa6a474a")})
+VERSIONS.update({h: ("2026-11-05 session: uncommitted working copy of team1.py", "OLD, superseded; code not saved")
+                 for h in ("232d1b65", "2ad76af2", "5033c18d", "52bf626f", "60198803", "737dec5d", "8903697e", "8c2c5c3e",
+                           "9e6f01a3", "a4261184", "b0548507", "b93831b1", "c6e80488", "de932e23", "e19fda47")})
+VERSIONS.update({h: ("2026-12-01/02 tuning: uncommitted working copy of team1.py, before 7d87055", "OLD, superseded; code not saved")
+                 for h in ("35b4b2e1", "c2b9190a", "480ceb4d", "c5cce6de")})
+NONE = ("", "")
 
 
 def sha(p):
@@ -147,7 +179,7 @@ def describe(row):
     return dict(
         run=name.replace("_progress.jsonl", "").replace(".json", ""), kind=kind, seed=seed.group(1) if seed else "",
         started=stamp.group(1) if stamp else "", team1_hash=team1, flight_control_hash=src.get("flight_control.py", "")[:8],
-        label=LABEL.get(team1, ""),
+        label=VERSIONS.get(team1, NONE)[0], verdict=VERSIONS.get(team1, NONE)[1],
         outcome=outcome(s, finished) if r is not None else
         ("running (progress file written in the last 30 min)" if running(row) else "fail: aborted, no result file"),
         success=s.get("success", False), lap_s=s.get("lap_time_s"), rescued_at_s=json.dumps(s.get("rescued_at_s", {})),
@@ -200,6 +232,8 @@ def telemetry():
             stopped_early=any(o.startswith("T_END") for o in ov),
             team1_sha256_lf=m.get("sha256_lf", {}).get("agents/team1.py", "")[:8],
             slam_sha256_lf=m.get("sha256_lf", {}).get("agents/team1_slam.py", "")[:8], cavesim_stock=m.get("cavesim_stock"),
+            label=VERSIONS.get(m.get("sha256_lf", {}).get("agents/team1.py", "")[:8], NONE)[0],
+            verdict=VERSIONS.get(m.get("sha256_lf", {}).get("agents/team1.py", "")[:8], NONE)[1],
             outcome="stopped early (T_END), not a full lap" if any(o.startswith("T_END") for o in ov) and not s.get("success")
             else outcome(s, True), success=s.get("success"), lap_s=s.get("lap_time_s"),
             rescued_at_s=json.dumps(s.get("rescued_at_s", {})), crashed=s.get("crashed"),
@@ -223,6 +257,20 @@ def pytest_rows():
     return rows
 
 
+def version_rows(ev, tel):
+    """One row per version in VERSIONS, plus any hash seen in a run that VERSIONS does not name (a gap to fill)."""
+    rows = []
+    seen = {d["team1_hash"] for d in ev} | {t["team1_sha256_lf"] for t in tel}
+    for h in list(VERSIONS) + sorted(seen - set(VERSIONS) - {""}):
+        label, verdict = VERSIONS.get(h, ("NOT IN VERSIONS: add it to build_history.py", ""))
+        rows.append(dict(
+            team1_hash=h, label=label, verdict=verdict,
+            code_copy=" ".join(sorted(p.parent.name + "/team1.py" for p in (REPO / "team1_wip").glob(f"*_{h}/team1.py"))),
+            evaluator_runs=sum(d["team1_hash"] == h for d in ev), evaluator_success=sum(d["team1_hash"] == h and bool(d["success"]) for d in ev),
+            telemetry_runs=sum(t["team1_sha256_lf"] == h for t in tel)))
+    return rows
+
+
 def write(name, rows):
     with open(HERE / name, "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
@@ -242,6 +290,9 @@ if __name__ == "__main__":
         write("evaluator_runs.csv", ev)
         write("telemetry_runs.csv", tel)
         write("other_npz.csv", other)
+        vr = version_rows(ev, tel)
+        write("versions.csv", vr)
+        print(f"versions {len(vr)}; hashes in runs but not named: {[v['team1_hash'] for v in vr if v['label'].startswith('NOT IN')]}")
         py = pytest_rows()
         if py:
             write("pytest_results.csv", py)
