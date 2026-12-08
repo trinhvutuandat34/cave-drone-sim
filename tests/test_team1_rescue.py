@@ -4,8 +4,20 @@ from types import SimpleNamespace
 import numpy as np
 
 from agents.team1 import Agent
+from agents.team1_slam import Scan, match, rot_z
 from cavesim.api import Detection, Observation
 from agents.flight_control import safe_velocity
+
+INFO = {"base": [0, 0, 1.5], "target": [150, -240, 20],
+        "lidar_channels": 16, "lidar_azimuth_steps": 256, "lidar_max_range": 35, "n_artifacts": 1}
+
+
+def _walls(*kinds, n=3000, seed=3):
+    """Points on 8 m x 8 m planes: 'floor' z=0, 'x' wall at x=8, 'y' wall at y=8, 'side' wall at y=0."""
+    u, v = np.random.default_rng(seed).uniform(0, 8, (2, n))
+    plane = {"floor": np.c_[u, v, np.zeros(n)], "x": np.c_[np.full(n, 8.0), u, v],
+             "y": np.c_[u, np.full(n, 8.0), v], "side": np.c_[u, np.zeros(n), v]}
+    return np.vstack([plane[k] for k in kinds])
 
 
 def test_rescue_sensor_and_planning_contract():
@@ -95,9 +107,8 @@ def test_rescue_sensor_and_planning_contract():
     path, goal, _ = a.plan(obs)
     assert path and goal[0] > 10.0  # stale surface points must not override current free-space evidence
     assert a.line_clear(obs.pos, np.array([10., 0.25, 1.25]))
-    points = np.random.default_rng(3).uniform(-3, 3, (1500, 3))
-    a.icp(points - [0.2, 0.1, 0], a.cloud(points))
-    assert 0 < np.linalg.norm(a.corr[1]) < 0.1
+    # The pose-graph SLAM (team1_slam, replacing the old ICP drift tracker) is started by a.step; the scan matching
+    # it relies on is checked in test_slam_scan_match_recovers_the_pose.
 
     # A failed branch must cause a retreat along flown positions, not endless goal reselection.
     a.info.update(agent_hz=10, max_speed_xy=3, hover_endurance_s=1200, mission_time_s=1200)
@@ -109,8 +120,9 @@ def test_rescue_sensor_and_planning_contract():
     a.motion.extend([obs.pos.copy() for _ in range(400)])
     a.headway = (0., 0.)
     a.crumbs = [np.array([float(x), 0., 1.]) for x in range(11)]
-    for name in ("track_drift", "receive", "integrate", "mark_searched", "remember"):
-        setattr(a, name, lambda obs: None)
+    for name in ("receive", "integrate", "mark_searched", "remember"):
+        setattr(a, name, lambda *args, **kw: None)     # integrate(obs, key, rel, flown=True), mark_searched(pos, yaw)
+    a.slam.update = lambda obs: False       # the fake obs carries no LiDAR sweep for the SLAM to turn into a keyframe
     a.correct = a.dedust = lambda obs: obs
     a.reports, a.broadcast = lambda obs: [], lambda obs: []
     a.climb_cap, a.roof_gap = lambda obs: 1.5, np.inf
@@ -178,11 +190,28 @@ def test_closing_brake_limits_speed_toward_rock_only():
 
 def test_steep_climb_is_held_to_climb_speed():
     """Up a slope the LiDAR cannot see (over 25 deg), no faster than a straight climb; level flight is free."""
+    a = Agent(0, 1, INFO)
     obs = SimpleNamespace(roll=0.0, pitch=0.0, yaw=0.0)
     steep = np.array([2.4, 0.0, 1.6])                                  # 34 deg up at 2.9 m/s (seed 1's flip)
-    assert np.isclose(np.linalg.norm(Agent.blind_climb(obs, steep)), 1.5)
+    assert np.isclose(np.linalg.norm(a.blind_climb(obs, steep)), 1.5)
     for v in ([3.0, 0.0, 0.5], [0.0, 0.0, 1.5], [2.0, 0.0, -2.0]):  # gentle climb, straight climb, descent
-        assert np.allclose(Agent.blind_climb(obs, np.array(v)), v)
+        assert np.allclose(a.blind_climb(obs, np.array(v)), v)
+
+
+def test_slam_scan_match_recovers_the_pose():
+    """team1_slam.match: a scan taken from a pose 0.2 m / 0.1 m / 5 cm off and turned 2 deg is matched back to it from a
+    zero guess; in a straight tunnel (floor and two side walls) the fit is loose along the tunnel, tight across it."""
+    truth = np.array([0.2, -0.1, 0.05, np.radians(2.0)])
+    for walls, tight in ((("floor", "x", "y"), True), (("floor", "side", "y"), False)):
+        pts = _walls(*walls)
+        m = match((pts - truth[:3]) @ rot_z(truth[3]), Scan(pts), np.zeros(4))   # the scan in its own frame
+        assert m and m.fitness > 0.9 and m.rmse < 0.05
+        sd = np.sqrt(np.diag(m.cov))
+        if tight:                                                          # a corner pins every axis
+            assert np.linalg.norm(m.pose[:3] - truth[:3]) < 0.03 and abs(m.pose[3] - truth[3]) < 0.01
+            assert sd.max() < 0.1
+        else:                                                              # the open axis (x) is left to odometry
+            assert np.allclose(m.pose[1:3], truth[1:3], atol=0.03) and sd[0] > 3 * sd[1]
 
 
 def test_scan_cleaning_drops_dust_and_airframe():

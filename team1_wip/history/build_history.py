@@ -1,0 +1,249 @@
+"""Rebuild the team1 test history: every evaluator run and every telem.py run found on disk, successes and failures.
+
+python team1_wip/history/build_history.py [--dry]
+
+Writes next to this file:
+  evaluator_runs.csv   one row per distinct evaluator result (or progress-only file = aborted run), all repos
+  telemetry_runs.csv   one row per telem.py npz (screening / diagnosis flights) with its own score
+  other_npz.csv        npz files that are recordings, not flights (rec_*, prof_*, ...)
+  pytest_results.csv   one row per test per saved pytest run (pytest_<ts>.xml / .log next to this file; save a new pair with
+                       python -m pytest tests -rA -p no:cacheprovider --junitxml=team1_wip/history/pytest_<ts>.xml)
+  runs/                raw result + progress files that exist nowhere else in the repo (copied from scratchpad repo
+                       copies, which are temp folders); files already in runs/ are not copied again
+Idempotent: run it after every sweep. Nothing is ever deleted, failed runs stay in.
+Hash columns: evaluator results hold raw-byte sha256 of agents/team1.py (CRLF checkout), telemetry holds the LF sha256
+(NOTES.md uses the LF one), so the same agent shows two different prefixes.
+"""
+import ast
+import csv
+import glob
+import hashlib
+import json
+import re
+import shutil
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+TEMP = Path.home() / "AppData/Local/Temp/claude"
+DRY = "--dry" in sys.argv
+
+# versions named in NOTES.md (hash prefix as printed in the evaluator result)
+LABEL = {"0adabf69": "7d87055 baseline, no SLAM, validated 20/20", "be24f4e1": "SLAM + ROOF_SEEN",
+         "c4abd417": "7d87055 + LAND_HOLD, no SLAM", "d61e8873": "SLAM + ROOF_BLOCK + LAND_HOLD",
+         "7dcfadbe": "SLAM + ROOF_TEMP=10"}
+
+
+def sha(p):
+    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+
+def run_dirs():
+    dirs = [REPO / "runs"]
+    dirs += [Path(p) for p in glob.glob(str(TEMP / "*/*/scratchpad/*/runs"))]
+    dirs += [Path(p) for p in glob.glob(str(TEMP / "*/*/scratchpad/runs"))]
+    dirs += [Path(p) for p in glob.glob(str(HERE / "runs"))]
+    # progress files of partial / branched runs kept outside any runs/ folder
+    dirs += [Path(p) for p in glob.glob(str(TEMP / "*/*/scratchpad/partial"))]
+    dirs += [Path(p) for p in glob.glob(str(REPO.parent / "cave-drone-sim-handoff/branch_sim_progress"))]
+    return [d for d in dirs if d.is_dir()]
+
+
+def outcome(s, finished):
+    if s.get("success"):
+        return "success"
+    for k, what in (("crashed", "crashed"), ("out_of_course", "out of course"), ("battery_dead", "battery dead")):
+        if s.get(k):
+            return f"fail: {what} {s.get('crash_cause') or ''}".strip()
+    return "fail: no lap (no rescue or not home)" if finished else "fail: unfinished"
+
+
+def last_progress(pf):
+    last = None
+    if pf and Path(pf).exists():
+        for line in open(pf, encoding="utf-8", errors="replace"):
+            last = line
+    try:
+        return json.loads(last) if last else None
+    except ValueError:
+        return None
+
+
+def evaluator_rows():
+    seen = {}                                       # content sha -> row
+    for d in run_dirs():
+        for f in sorted(d.rglob("*")):
+            if f.suffix not in (".json", ".jsonl") or not f.name.startswith(("team1_", "manual_")):
+                continue
+            if f.suffix == ".jsonl" and not f.name.endswith("_progress.jsonl"):
+                continue
+            h = sha(f)
+            row = seen.setdefault(h, dict(path=f, hash=h, where=[]))
+            row["where"].append(str(f.parent).replace(str(Path.home()), "~"))
+    results, orphans = {}, {}
+    for h, row in seen.items():
+        f = row["path"]
+        if f.name.endswith("_progress.jsonl"):
+            orphans[h] = row
+            continue
+        try:
+            r = json.load(open(f, encoding="utf-8"))
+        except ValueError:
+            continue
+        if not isinstance(r, dict) or not isinstance(r.get("score"), dict) or "true" not in r:
+            continue
+        row["r"] = r
+        results[h] = row
+    # attach progress files (same stem, byte-identical copy anywhere) and find progress with no result
+    prog_by_name = {}
+    for h, row in orphans.items():
+        prog_by_name.setdefault(row["path"].name, []).append(row)
+    used = set()
+    out = []
+    for row in results.values():
+        stem = row["path"].name[:-5]
+        pr = prog_by_name.get(stem + "_progress.jsonl", [])
+        row["progress"] = max(pr, key=lambda x: x["path"].stat().st_size) if pr else None
+        if row["progress"]:
+            used.add(row["progress"]["hash"])
+        out.append(row)
+    for h, row in orphans.items():
+        stem = row["path"].name[:-len("_progress.jsonl")]
+        if h in used or any(x["path"].name == stem + ".json" for x in results.values()):
+            continue
+        row["r"], row["progress"] = None, row
+        out.append(row)
+    return out
+
+
+def running(row):
+    """Progress file with no result that is still growing: a live run, not a record yet."""
+    return row["r"] is None and time.time() - row["path"].stat().st_mtime < 1800
+
+
+def describe(row):
+    r, f = row["r"], row["path"]
+    pg = last_progress(row["progress"]["path"] if row["progress"] else None)
+    name = f.name
+    seed = re.search(r"seed(\d+)", name)
+    stamp = re.search(r"(\d{8}_\d{6})", name)
+    if r is None:                                   # progress only, the run never wrote a result
+        s, src, finished, true = (pg or {}).get("score") or {}, {}, False, None
+        err = "err20" in name
+    else:
+        s, src, finished = r["score"], r.get("sources", {}), r.get("finished", True)
+        true, err = r.get("true"), (r.get("target_error_m") or 0) > 0
+    land = np.nan
+    if true and true[0]:
+        T = np.array(true[0])
+        land = float(np.hypot(*(T[-1, :2] - T[0, :2])))
+    col = lambda k: (s.get(k) or [None])[0] if isinstance(s.get(k), list) else s.get(k)
+    team1 = src.get("team1.py", "")[:8]
+    kind = ("pid " if "pid" in name else "") + ("e20" if err else "std")
+    return dict(
+        run=name.replace("_progress.jsonl", "").replace(".json", ""), kind=kind, seed=seed.group(1) if seed else "",
+        started=stamp.group(1) if stamp else "", team1_hash=team1, flight_control_hash=src.get("flight_control.py", "")[:8],
+        label=LABEL.get(team1, ""),
+        outcome=outcome(s, finished) if r is not None else
+        ("running (progress file written in the last 30 min)" if running(row) else "fail: aborted, no result file"),
+        success=s.get("success", False), lap_s=s.get("lap_time_s"), rescued_at_s=json.dumps(s.get("rescued_at_s", {})),
+        crashed=s.get("crashed"), crash_cause=json.dumps(s.get("crash_cause", {})), collisions=col("collisions"),
+        worst_hit_ms=col("worst_hit_ms"), out_of_course=s.get("out_of_course"), battery_dead=s.get("battery_dead"),
+        final_drift_m=col("final_drift_m"), distance_m=col("distance_m"), time_s=s.get("time_s"),
+        landing_from_start_m=round(land, 2) if land == land else "",
+        battery_last=(pg or {}).get("battery", ""), copies=len(row["where"]), found_in=" | ".join(sorted(set(row["where"]))))
+
+
+def archive(rows):
+    have = {f.name: sha(f) for f in (REPO / "runs").glob("*") if f.is_file()}
+    new = []
+    for row in rows:
+        if running(row):
+            continue                                # archive it once the run has finished
+        for part in (row["path"] if row["r"] is not None else None, row["progress"]["path"] if row["progress"] else None):
+            if part is None or have.get(part.name) == sha(part):
+                continue
+            dst = HERE / "runs" / part.name
+            if dst.exists() and sha(dst) != sha(part):
+                dst = dst.with_name(dst.stem + "_" + sha(part)[:6] + dst.suffix)
+            new.append((part, dst))
+    size = sum(p.stat().st_size for p, d in new if not d.exists())
+    print(f"archive: {len(new)} files not in runs/, {size / 2**20:.1f} MiB to copy")
+    if not DRY:
+        (HERE / "runs").mkdir(exist_ok=True)
+        for p, d in new:
+            if not d.exists():
+                shutil.copy2(p, d)
+
+
+def telemetry():
+    rows, other = [], []
+    for f in sorted((REPO / "team1_wip").glob("*.npz")):
+        try:
+            z = np.load(f, allow_pickle=True)
+            keys = list(z.keys())
+            if "meta" not in z or "score" not in z:
+                other.append(dict(file=f.name, mib=round(f.stat().st_size / 2**20, 2), keys=" ".join(keys)))
+                continue
+            m, s = json.loads(str(z["meta"].item())), z["score"].item()
+            s = ast.literal_eval(s) if isinstance(s, str) else s     # telem.py stores str(score)
+        except Exception as e:                     # a truncated npz is still a record: keep it, flag it
+            other.append(dict(file=f.name, mib=round(f.stat().st_size / 2**20, 2), keys=f"unreadable: {e}"))
+            continue
+        ov = m.get("overrides", [])
+        rows.append(dict(
+            file=f.name, seed=m.get("seed"), target_error=m.get("target_error"), overrides=" ".join(ov),
+            stopped_early=any(o.startswith("T_END") for o in ov),
+            team1_sha256_lf=m.get("sha256_lf", {}).get("agents/team1.py", "")[:8],
+            slam_sha256_lf=m.get("sha256_lf", {}).get("agents/team1_slam.py", "")[:8], cavesim_stock=m.get("cavesim_stock"),
+            outcome="stopped early (T_END), not a full lap" if any(o.startswith("T_END") for o in ov) and not s.get("success")
+            else outcome(s, True), success=s.get("success"), lap_s=s.get("lap_time_s"),
+            rescued_at_s=json.dumps(s.get("rescued_at_s", {})), crashed=s.get("crashed"),
+            collisions=(s.get("collisions") or [None])[0], worst_hit_ms=(s.get("worst_hit_ms") or [None])[0],
+            time_s=s.get("time_s"), modified=np.datetime64(int(f.stat().st_mtime), "s").astype(str)))
+    return rows, other
+
+
+def pytest_rows():
+    """One row per test per saved pytest run (pytest_<ts>.xml, written with --junitxml)."""
+    import xml.etree.ElementTree as ET
+    rows = []
+    for f in sorted(HERE.glob("pytest_*.xml")):
+        suite = ET.parse(f).getroot().find("testsuite")
+        for tc in suite.iter("testcase"):
+            bad = next((c for c in tc if c.tag in ("failure", "error", "skipped")), None)
+            rows.append(dict(
+                run=f.stem, started=suite.get("timestamp", "")[:19], test=f"{tc.get('classname')}::{tc.get('name')}",
+                outcome="passed" if bad is None else {"failure": "FAILED", "error": "ERROR", "skipped": "skipped"}[bad.tag],
+                seconds=tc.get("time"), message=(bad.get("message", "")[:160].replace("\n", " ") if bad is not None else "")))
+    return rows
+
+
+def write(name, rows):
+    with open(HERE / name, "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+
+
+if __name__ == "__main__":
+    rows = evaluator_rows()
+    ev = sorted((describe(r) for r in rows), key=lambda d: (d["started"], d["run"]))
+    tel, other = telemetry()
+    ok = sum(bool(d["success"]) for d in ev)
+    print(f"evaluator runs {len(ev)}: success {ok}, failed {len(ev) - ok}")
+    print(f"telemetry runs {len(tel)}: success {sum(bool(t['success']) for t in tel)}; other npz {len(other)}")
+    archive(rows)
+    if not DRY:
+        write("evaluator_runs.csv", ev)
+        write("telemetry_runs.csv", tel)
+        write("other_npz.csv", other)
+        py = pytest_rows()
+        if py:
+            write("pytest_results.csv", py)
+            print(f"pytest rows {len(py)}: passed {sum(r['outcome'] == 'passed' for r in py)}, "
+                  f"not passed {sum(r['outcome'] != 'passed' for r in py)}")
