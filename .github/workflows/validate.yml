@@ -24,16 +24,16 @@ on:
         description: commit of JoonHaJang/cave-drone-sim whose cavesim/ is used
         default: e57d27b34b2b097b24cddf84b3ce30f10d47ecb3
   push:
-    branches: [ci-test]    # smoke test: d61e8873, std seed 1 only (Windows: lap 316.4 s); remove once merged
+    branches: [ci-test]    # every push to ci-test runs the PUSH_* set below; remove once merged
 
 permissions:
   contents: read
 
 env:
-  AGENT_FILE: ${{ github.event_name == 'push' && 'team1_wip/val_rb_d61e8873/team1.py' || inputs.agent_file }}
-  EXPECT_HASH: ${{ github.event_name == 'push' && 'd61e8873' || inputs.expect_hash }}
-  STD_SEEDS: ${{ github.event_name == 'push' && '1' || inputs.std_seeds }}
-  E20_SEEDS: ${{ github.event_name == 'push' && '' || inputs.e20_seeds }}
+  AGENT_FILE: ${{ github.event_name == 'push' && 'team1_wip/val_lfsf_cfeb459b/team1.py' || inputs.agent_file }}
+  EXPECT_HASH: ${{ github.event_name == 'push' && 'cfeb459b' || inputs.expect_hash }}
+  STD_SEEDS: ${{ github.event_name == 'push' && '0 1 2 3 4 5 6 7 8 9 10 11 12 13' || inputs.std_seeds }}
+  E20_SEEDS: ${{ github.event_name == 'push' && '0 1 2 3 4 5 6 7 8 9' || inputs.e20_seeds }}
   CAVESIM_REF: ${{ inputs.cavesim_ref || 'e57d27b34b2b097b24cddf84b3ce30f10d47ecb3' }}
 
 jobs:
