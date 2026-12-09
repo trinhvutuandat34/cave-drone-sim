@@ -1,0 +1,122 @@
+# Runs the team1 rescue_easy evaluator on GitHub's runners, one job per (seed, hint error), in parallel.
+# Start it from the Actions tab or `gh workflow run validate.yml -f ...` (the file must be on the default branch).
+# Simulator = the instructor's stock cavesim/ at `cavesim_ref`; agents/ comes from this repo, with `agent_file` as team1.py.
+# Results (evaluator JSON + progress + stdout) are uploaded per job and merged in the last job, with a table in the summary.
+# Linux PyBullet is not bit-identical to the Windows one, so laps will not match the Windows runs seed by seed.
+name: validate-team1
+
+on:
+  workflow_dispatch:
+    inputs:
+      agent_file:
+        description: team1.py to evaluate (path in this repo)
+        default: agents/team1.py
+      expect_hash:
+        description: optional LF sha256 prefix of that file; the job fails if it differs
+        default: ""
+      std_seeds:
+        description: standard runs, seeds separated by spaces
+        default: "0 1 2 3 4 5 6 7 8 9 10 11 12 13"
+      e20_seeds:
+        description: runs with --target-error 20, seeds separated by spaces
+        default: "0 1 2 3 4 5 6 7 8 9"
+      cavesim_ref:
+        description: commit of JoonHaJang/cave-drone-sim whose cavesim/ is used
+        default: e57d27b34b2b097b24cddf84b3ce30f10d47ecb3
+  push:
+    branches: [ci-test]    # smoke test: d61e8873, std seed 1 only (Windows: lap 316.4 s); remove once merged
+
+permissions:
+  contents: read
+
+env:
+  AGENT_FILE: ${{ github.event_name == 'push' && 'team1_wip/val_rb_d61e8873/team1.py' || inputs.agent_file }}
+  EXPECT_HASH: ${{ github.event_name == 'push' && 'd61e8873' || inputs.expect_hash }}
+  STD_SEEDS: ${{ github.event_name == 'push' && '1' || inputs.std_seeds }}
+  E20_SEEDS: ${{ github.event_name == 'push' && '' || inputs.e20_seeds }}
+  CAVESIM_REF: ${{ inputs.cavesim_ref || 'e57d27b34b2b097b24cddf84b3ce30f10d47ecb3' }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os
+          rows = [{"seed": int(s), "err": 0} for s in os.environ["STD_SEEDS"].split()]
+          rows += [{"seed": int(s), "err": 20} for s in os.environ["E20_SEEDS"].split()]
+          print("matrix=" + json.dumps({"include": rows}))
+          EOF
+
+  run:
+    needs: plan
+    name: ${{ matrix.err == 0 && 'std' || 'e20' }} seed ${{ matrix.seed }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: JoonHaJang/cave-drone-sim
+          ref: ${{ env.CAVESIM_REF }}
+          path: upstream
+          sparse-checkout: cavesim
+      - name: Stock simulator and the agent under test
+        run: |
+          rm -rf cavesim && cp -r upstream/cavesim cavesim
+          [ "$AGENT_FILE" = agents/team1.py ] || cp "$AGENT_FILE" agents/team1.py
+          lf() { sed 's/\r$//' "$1" | sha256sum | cut -c1-8; }
+          h=$(lf agents/team1.py)
+          echo "team1.py $h (from $AGENT_FILE), team1_slam.py $(lf agents/team1_slam.py), cavesim from ${CAVESIM_REF:0:7}" | tee -a "$GITHUB_STEP_SUMMARY"
+          case "$h" in "$EXPECT_HASH"*) ;; *) echo "team1.py hash $h does not start with $EXPECT_HASH"; exit 1;; esac
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          environment-file: environment.yml
+          activate-environment: cave-drone
+          miniforge-version: latest
+      - name: Evaluate
+        run: |
+          set -o pipefail
+          rm -rf runs && mkdir runs
+          python -m agents.eval_rescue --agent agents.team1 --seeds ${{ matrix.seed }} ${{ matrix.err != 0 && '--target-error 20' || '' }} 2>&1 | tee runs/stdout.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: runs-${{ matrix.err == 0 && 'std' || 'e20' }}-s${{ matrix.seed }}
+          path: runs/
+
+  collect:
+    needs: [plan, run]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: runs-*
+          path: all
+          merge-multiple: true
+      - name: Table
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, math, os
+          print("| run | success | lap s | in-flight+touchdown contacts | worst hit m/s | landing from start m |\n|---|---|---|---|---|---|")
+          for f in sorted(glob.glob("all/team1_*.json")):
+              r = json.load(open(f)); s = r["score"]; T = (r.get("true") or [[]])[0]
+              land = math.hypot(T[-1][0] - T[0][0], T[-1][1] - T[0][1]) if T else float("nan")
+              one = lambda k: (s.get(k) or [None])[0] if isinstance(s.get(k), list) else s.get(k)
+              print(f"| {'e20' if r['target_error_m'] else 'std'} seed {r['seed']} | {s.get('success')} | {s.get('lap_time_s')} "
+                    f"| {one('collisions')} | {one('worst_hit_ms')} | {land:.2f} |")
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: all-runs
+          path: all/
