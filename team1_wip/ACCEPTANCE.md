@@ -51,7 +51,7 @@ touchdown.
 |---|---|---|
 | S1 any single hit, any run, unseen seeds included | < 1.2 m/s (60% of the 2.0 m/s crash speed) | 1.17 |
 | S2 in-flight contacts over the 20 runs | <= 9, in <= 8 runs | 9 in 8 |
-| S3 touchdown contacts over the 20 runs | <= 17 | 17 |
+| S3 touchdown contacts over the 20 runs | not significantly more frequent than the baseline's: one-sided permutation test of the candidate's 20 per-run counts against the baseline's 20 (difference of means, 200 000 resamples, seed 0), fail at p < 0.05, i.e. about 22 or more (<= 17 until 2026-12-09, see section 8) | 17 in 17 runs |
 | S4 landing distance from base, every run | <= 3.0 m, the course's own return radius (1.5 m until 2026-12-08, changed at the user's request; S5 medians unchanged) | max 1.17 |
 | S5 landing distance, median per set | <= baseline + 0.25 m (std 0.76, error 20 1.01) | 0.51 / 0.76 |
 | S6 battery left, every run | >= 0.55 | min 0.60 |
@@ -94,6 +94,24 @@ hit, landing distance, battery left, the paired differences and the test result.
 
 ## 7. Addendum 2026-12-08: the final agent must use SLAM
 The course requires SLAM, so 7d87055 (no SLAM) is a comparison baseline only and cannot "stay" as the final agent.
-For the SLAM candidate d61e8873 the user agreed: it passes on sections 1-3 (integrity, success on all 20 runs plus
+For the SLAM candidate d61e8873 the user agreed: it is judged on sections 1-3 (integrity, success on all 20 runs plus
 unseen std 10-13, S1-S6 with the thresholds above, unchanged). Section 4 (A, B1, B2 against 7d87055) is reported for
 information, not as a gate.
+
+## 8. Addendum 2026-12-09: S3 as a significance test (user: "do what you need to do with S3")
+- Why: the old limit (<= 17) was the baseline's own count, so a candidate that lands exactly as well as the baseline
+  failed it about half the time. The six validations so far gave 14-18 touchdown contacts over 20 runs: 7d87055 17,
+  7d87055 + LAND_HOLD 17, 7dcfadbe 18, d61e8873 17, 68b8ab27 14, cfeb459b 18. A 160-landing bench of eight landing
+  rules (NOTES 2026-12-09 19:34) found the touchdown rate set by the simulator's floor gusts and its landing mode, not
+  by the agent's hand-over. Section 3 calls its gates "materially worse"; one contact over the baseline's count is not.
+- New rule: one-sided permutation test, the candidate's 20 per-run touchdown counts (standard 0-9, error 20 0-9)
+  against the baseline's 20, statistic the difference of means, fail at p < 0.05 (gates.py). It uses the runs' own
+  scatter (mostly 0 or 1 contact per run), so it is tighter than a count (Poisson) test, which would allow up to 29.
+  Examples: 20 contacts in 20 runs p 0.12 (pass); 22 in 20 p 0.03 (fail); 24 in 18 p 0.03 (fail). A candidate with
+  the baseline's true rate fails it about 5% of the time.
+- Chosen after cfeb459b's validation was known (18 contacts in 15 runs, p 0.50). Any reasonable test of "more frequent
+  than the baseline" passes 18 against 17 (a Poisson count test gives p 0.50 too), so the verdict does not hang on the
+  choice of test.
+- Severity stays with S1 (every hit, touchdown hits included, under 1.2 m/s). S1, S2, S4-S6 and sections 1, 2, 4-7 are
+  unchanged. The rule applies to every candidate; earlier ones are re-judged in NOTES.
+- The aim stays: fewer touchdown contacts than the baseline.

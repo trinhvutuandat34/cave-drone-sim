@@ -56,6 +56,12 @@ VERSIONS = {
     "3b9d7d28": ("wf + AIM_INTERP / COMMIT_M / TRAVEL_W switches, off (sm)", "BASE; all three switches FAILED screening"),
     "51cd4354": ("sm + LAND_LULL switch, off (ll)", "REJECTED 12-08 19:45 in landing screening"),
     "68b8ab27": ("d61e8873 + WALL_BRAKE=1.5 + LEAN_FREE + SEARCH_FACE (val_cf)", "REJECTED 12-09 07:40: 24/24, S1 e20 s8 hit 1.35, no lap effect"),
+    "cfeb459b": ("d61e8873 + LEAN_FREE + SEARCH_FACE, WALL_BRAKE off (val_lfsf)", "ACCEPTED 12-09 19:48 as the final SLAM agent: 24/24, all hard gates pass once S3 is a significance test (18 vs 17, p 0.50; was NOT PROMOTED 16:55 on the old <= 17)"),
+    "644d1c11": ("cfeb459b + CLIMB_KEEP=4 (no frontier back down mid-climb; scr_ck)", "REJECTED at screening 12-09 18:05: mean +2.7 s, in-flight 3 vs 2 (goal drops gone)"),
+    "da2bd6ba": ("cfeb459b + LAND_SOFT switch (tapered sink, gap hand-over; with LAND_LULL=99; soft_da2bd6ba)", "REJECTED at landing bench 12-09 18:43: touchdown hits 11 / 10 at LAND_SOFT 0.10 / 0.06 (rule <= 7; old 11)"),
+    "fa0cf9bb": ("da2bd6ba + LAND_TOUCH switch (sink on, hand over when the floor is ~0.1-0.2 s away; with LAND_LULL=99; touch_fa0cf9bb)", "REJECTED at landing bench 12-09 19:08: touchdown hits 9 / 10 at LAND_TOUCH 0.1 / 0.2 (rule <= 7; old 11)"),
+    "840a8145": ("fa0cf9bb + LAND_DAMP switch (x speed damping in the last metre; with LAND_LULL=99 LAND_TOUCH=0.1; damp_840a8145)", "REJECTED at landing bench 12-09 19:22: touchdown hits 12 / 14 at LAND_DAMP 2.0 / 3.0 (rule <= 7); sideways brake unstable"),
+    "a9622814": ("fa0cf9bb + LAND_DAMPZ switch (x vertical damping only in the last metre; with LAND_LULL=99 LAND_TOUCH=0.1; dampz_a9622814)", "REJECTED at landing bench 12-09 19:34: touchdown hits 12 / 8 at LAND_DAMPZ 2.0 / 3.0 (rule <= 7), median 0.49 / 0.42 (rule <= 0.41)"),
     "641295de": ("not named in NOTES: scratchpad stock_slam copy", "UNNAMED early copy"),
     "1f35cf49": ("not named in NOTES: scratchpad stock-sim copy", "UNNAMED early copy, its failed runs are in evaluator_runs.csv"),
 }

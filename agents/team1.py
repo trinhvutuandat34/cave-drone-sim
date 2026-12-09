@@ -10,9 +10,9 @@ It uses only `info` and `obs`. Each tick (`step`) it:
 4. tracks the path with a PID aim point 4 m ahead, capped by the rock around it: side clearance,
    a braking tube ahead, a closing brake, and the roof and walls over a climb (`follow_rescue`,
    `side_cap`, `closing_brake`, `climb_cap`);
-5. once within 2 m of the survivor, flies home over the map (or its own breadcrumbs), its frame kept
-   by the pose-graph SLAM in `team1_slam` (loop closures on the way out and the takeoff scans near
-   home; `follow_graph`), and lands on base in that frame, handing the touchdown to the autopilot in a lull of the floor gusts.
+5. once within 2 m of the survivor, flies home over the map (or its own breadcrumbs), realigning its
+   frame to the scans it took on the way out and near home to the takeoff scans (`track_drift`), and
+   lands on base in that frame, handing the touchdown to the autopilot in a lull of the floor gusts.
 
 The same class still runs the multi-drone exploration missions (shared claims, coverage and
 reports by radio); those parts are idle on the single-drone rescue course.
@@ -57,8 +57,16 @@ BLIND_MAP = 0.0                             # trial: m of mapped free air along 
 ROOF_GUARD = False                          # trial: after the roof's suction catches us, no frontier at or above it nearby
 LAND_GATE = 0.0                             # trial: m of floor gap under which a settled hand-over is allowed (0: old rule)
 ROOF_MEM = 0.0                              # trial: s a roof seen over a spot is remembered there (0: this tick only)
-ROOF_BLOCK = False                          # trial: drop a goal over us the (remembered) roof leaves no room to reach
+ROOF_BLOCK = True                           # trial: drop a goal over us the (remembered) roof leaves no room to reach
 ASSUME_TRIM = False                         # trial: assumed-open column cells above the (remembered) roof's limit are unknown again
+LAND_HOLD = 0.5                             # 1/s pull back to the landing spot between 1.0 and 0.3 m floor gap (0: brake drift only)
+WALL_BRAKE = 0.0                            # trial: m/s^2 the closing brake assumes near rock (0: BRAKE_RESCUE)
+LEAN_FREE = True                            # trial: push out from under a leaning wall only as fast as the room that way allows
+SEARCH_FACE = True                          # trial: with a hint error, point the camera at the floor being surveyed, not a spin
+AIM_INTERP = False                          # trial: aim where the path leaves the look radius, not at the last grid vertex inside it
+COMMIT_M = 0.0                              # trial: m of the current route an explore replan may run on from (0: replan from here)
+LAND_LULL = 0.0                             # trial: m/s^2 of IMU-felt gust under which the last 0.2 m is flown and handed over (0: old rule)
+TRAVEL_W = 0.2                              # frontier score per m of travel on rescue maps (pull to the hint: 2.0 per m)
 BRAKE = 2.0                                 # m/s^2 assumed when limiting speed by free distance ahead
 BRAKE_RESCUE = 3.0                          # m/s^2 on rescue maps: 2/3 of what 25 deg of tilt gives
 V_HOME = 2.5                                # m/s, most we assume when budgeting the trip home
@@ -157,6 +165,7 @@ class TeamAgent(Agent):
         self.land_spot = self.home.copy()
         self.calm_n = 0
         self.low_t = None                    # when the final descent got within 0.3 m of the floor
+        self.floor_z = []                    # odometry height of the floor under the final descent (LAND_LULL)
         r = int(np.ceil(SEARCH_R / RES))
         g = np.stack(np.meshgrid(*[np.arange(-r, r + 1)] * 3, indexing="ij"), -1).reshape(-1, 3)
         self.cone = g[np.linalg.norm(g * RES, axis=1) <= SEARCH_R]
@@ -328,6 +337,13 @@ class TeamAgent(Agent):
         c = c[self.inside(c)]
         self.searched[tuple(c.T)] = True
 
+    def surveyed_goal(self):
+        """SEARCH_FACE: the floor cell we were heading to survey has been seen; no need to fly on to it."""
+        if not (SEARCH_FACE and self.searching and self.info.get("target_error_m", 0.0) >= SEARCH_R and self.target is not None):
+            return False
+        c = self.cell(self.target)
+        return bool(self.inside(c) and self.searched[tuple(c)])
+
     # ---------------------------------------------------------------- planning
     def plan(self, obs, home=False):
         """Cheapest path to a search target (or home). Returns (path, target, home_cost)."""
@@ -398,8 +414,26 @@ class TeamAgent(Agent):
                 return [], None, np.inf
             if not np.isfinite(cost[tuple(start)]):
                 return [], None, np.inf
+        starts, prefix = [tuple(start)], []
+        if COMMIT_M > 0 and not home and self.mode == "explore" and len(self.path) > self.path_i + 1:
+            # A second start COMMIT_M along the route we are on: the new route runs on from there unless starting
+            # here saves more than that. 13-19 replans per outbound re-routed the first metres toward a goal in the
+            # same direction and swung the aim >30 deg; a goal behind us still starts from here.
+            P, j, run = self.path, self.path_i, 0.0
+            while j + 1 < len(P) and run < COMMIT_M:
+                run += float(np.linalg.norm(P[j + 1] - P[j]))
+                j += 1
+            cj = self.cell(P[j]) - lo
+            if np.all((cj >= 0) & (cj < free.shape)) and np.isfinite(cost[tuple(cj)]) and tuple(cj) != tuple(start)                     and self.line_clear(obs.pos, P[j]):
+                starts.append(tuple(cj))
+                prefix = [np.array(q, float) for q in P[self.path_i:j]]
         mcp = MCP_Geometric(cost, fully_connected=True, sampling=(1.0, 1.0, Z_COST))
-        acc, _ = mcp.find_costs([tuple(start)])
+        acc, _ = mcp.find_costs(starts)
+
+        def route(end):
+            cells = mcp.traceback(tuple(end))
+            pts = [self.world(np.array(c) + lo) for c in cells]
+            return prefix + pts if prefix and tuple(cells[0]) == starts[-1] else pts
 
         hc = self.cell(self.land_spot) - lo
         home_path, home_cost = [], np.inf
@@ -438,7 +472,7 @@ class TeamAgent(Agent):
         if self.rescue_target is not None and not self.searching:
             goal = self.cell(self.rescue_target) - lo
             if np.all((goal >= 0) & (goal < free.shape)) and np.isfinite(acc[tuple(goal)]):
-                return self.trace(mcp, goal, lo), self.rescue_target, home_cost
+                return route(goal), self.rescue_target, home_cost
             # The survivor stands on rock: the exact hint voxel need not be flyable.
             # Approach the closest reachable free cell, within the detector's range.
             cells = np.argwhere(np.isfinite(acc))
@@ -446,7 +480,7 @@ class TeamAgent(Agent):
             distance = np.linalg.norm(places - self.rescue_target, axis=1)
             if len(distance) and distance.min() < 3.0:
                 k = int(np.argmin(distance))
-                return self.trace(mcp, cells[k], lo), places[k], home_cost
+                return route(cells[k]), places[k], home_cost
         self.stats = {"frontier": int(frontier.sum()), "floor": int(floor.sum()), "reach": int(cand.sum())}
         lab, n = ndimage.label(cand, structure=np.ones((3, 3, 3)))
         if n == 0:
@@ -474,7 +508,10 @@ class TeamAgent(Agent):
         idx, pos = idx[keep], pos[keep]
         score = acc[tuple(idx.T)] * RES
         if self.rescue_target is not None:
-            score *= 0.2  # clearance penalties choose the safe path, not how much unexplored progress is worth
+            # Clearance penalties choose the safe path, not how much unexplored progress is worth. At 0.2 a frontier
+            # 13 m nearer the hint beat the top of the shaft we were climbing although its route went 9 m back down
+            # and up a parallel chimney (seed 6, t 141-156 s); TRAVEL_W trades travel against pull outbound.
+            score *= 0.2 if self.searching else TRAVEL_W
             error = self.info.get("target_error_m", 0.0)
             trust = max(0.0, 1.0 - error / 20.0)
             delta = pos - self.rescue_target
@@ -516,7 +553,7 @@ class TeamAgent(Agent):
             room = np.minimum(rock_clear[tuple(idx[face].T)], 2.0)
             face = face[room >= room.max() - 0.25]
             k = int(face[np.argmin(score[face])])
-        return self.trace(mcp, idx[k], lo), pos[k], home_cost
+        return route(idx[k]), pos[k], home_cost
 
     def trace(self, mcp, end, lo):
         return [self.world(np.array(c) + lo) for c in mcp.traceback(tuple(end))]
@@ -646,6 +683,16 @@ class TeamAgent(Agent):
     def floor_dist(self, obs):
         return obs.range_down if np.isfinite(obs.range_down) else self.info["rangefinder_max_range"]
 
+    @staticmethod
+    def gust(obs):
+        """Sideways push of the air over the last tick, m/s^2, from the IMU. The thrust is along the body's z axis, so
+        the specific force turned level, less the thrust's share, is gust and drag (error ~0.3: bias, tilt x lift)."""
+        if obs.imu is None or not len(obs.imu):
+            return 0.0
+        f = np.asarray(obs.imu)[:, 1:4].mean(0)
+        R = body_rotation(obs.roll, obs.pitch, 0.0)
+        return float(np.hypot(*((R @ f)[:2] - f[2] * R[:2, 2])))
+
     def follow(self, obs, v_cap=V_MAX):
         if self.rescue_target is not None:
             return self.follow_rescue(obs, v_cap)
@@ -686,6 +733,16 @@ class TeamAgent(Agent):
                 and self.line_clear(obs.pos, self.path[k + 1]):
             k += 1
         e = self.path[k] - obs.pos
+        if AIM_INTERP and k + 1 < len(self.path):
+            # On along the next segment to the look radius: stepping vertex to vertex (0.5 m) moved the aim 6-7 deg
+            # 125-139 times a minute outbound, and command steps over 0.5 m/s a tick came 117-146 a minute.
+            a, ab = self.path[k] - obs.pos, self.path[k + 1] - self.path[k]
+            A, B, C = ab @ ab, a @ ab, a @ a - look * look
+            if A > 1e-9 and C < 0:
+                s = (-B + np.sqrt(B * B - A * C)) / A
+                p = self.path[k] + min(s, 1.0) * ab
+                if s > 0 and self.line_clear(obs.pos, p):
+                    e = p - obs.pos
         if AXIS_CAP:            # fastest along e that keeps across under v_cap and up/down under 1.5 m/s
             u = e / max(np.linalg.norm(e), 1e-9)
             v_cap = min(v_cap / max(np.hypot(u[0], u[1]), 1e-9), 1.5 / max(abs(u[2]), 1e-9))
@@ -741,7 +798,7 @@ class TeamAgent(Agent):
         d = np.linalg.norm(p, axis=1)
         i = int(np.argmin(d))
         closing = p[i] @ v / max(d[i], 1e-9)
-        allowed = max(0.4, np.sqrt(2 * BRAKE_RESCUE * max(d[i] - 0.5, 0.0)))
+        allowed = max(0.4, np.sqrt(2 * (WALL_BRAKE or BRAKE_RESCUE) * max(d[i] - 0.5, 0.0)))
         return v * (allowed / closing) if closing > allowed else v
 
     def blind_climb(self, obs, v, cap=1.5):
@@ -1004,7 +1061,8 @@ class TeamAgent(Agent):
             if self.all_seen() or short:
                 self.go_home(obs, "all seen" if self.all_seen() else "battery/time")
             elif not self.recover_until and (obs.t >= self.next_plan or (self.last_plan >= 0 and obs.t >= self.last_plan + 0.3
-                                             and (not self.path or self.path_i >= len(self.path) - end))):
+                                             and (not self.path or self.path_i >= len(self.path) - end
+                                                  or self.surveyed_goal()))):
                 self.next_plan, self.last_plan = obs.t + REPLAN_S, obs.t
                 path, target, self.home_cost = self.plan(obs)
                 if target is None:
@@ -1034,9 +1092,27 @@ class TeamAgent(Agent):
             # Floor gusts (1.3-1.75 m/s^2 this low) swing our drift between 0.1 and 0.9 m/s every second or so.
             # Hand over in a lull; otherwise sink on at 0.2 m/s, under the 0.3 m/s that counts as a hit, and hand
             # over on the floor.
+            if LAND_LULL:
+                # Floor height in the odometry frame while the rangefinder reads well (0.15-1 m); lower, odometry height
+                # over it is smooth to 3 mm a tick and the rangefinder is not (noise 0.03, blank under 0.1 m).
+                if 0.15 < fd < 1.0:
+                    self.floor_z = (self.floor_z + [obs.pos[2] - fd * np.cos(obs.roll) * np.cos(obs.pitch)])[-10:]
+                gap = obs.pos[2] - np.median(self.floor_z) - 0.09 if self.floor_z else fd - 0.09
+                calm = np.hypot(*obs.vel[:2]) < 0.25 and self.gust(obs) < LAND_LULL
             if fd < 0.3:
                 self.low_t = obs.t if self.low_t is None else self.low_t
-                if LAND_GATE:
+                if LAND_LULL:
+                    # In the sim's landing mode the drone is all but weightless at the floor (its 3/s x 0.5 m/s =
+                    # 1.5 m/s^2 down against 0.15 g of ground effect), so after a hand-over 0.1-0.25 m up it floated
+                    # 0.8 s (median) to 7 s while floor gusts drifted it, and a contact over 0.6 m/s bounced and
+                    # skated (83 telemetry landings: drift follows that time, r 0.75; e20 6 drifted 1.6 m from 0.08).
+                    # So fly the last 0.2 m ourselves, lift fed forward, and hand over ~0.15 s before touchdown, only
+                    # while slow and the IMU feels no strong gust: the first contact comes at once, slow.
+                    if (gap < 0.06 and calm and obs.vel[2] < -0.1) or (fd == 0.0 and np.linalg.norm(obs.vel) < 0.35) \
+                            or obs.t - self.low_t > 5.0:
+                        cmd.land = True
+                        return cmd
+                elif LAND_GATE:
                     # Hand over only settled: low, slow both ways and over the spot for 3 ticks running;
                     # otherwise sink on at 0.2 m/s and hand over on the floor (no timeout).
                     calm = (fd < LAND_GATE and np.hypot(*obs.vel[:2]) < 0.2 and abs(obs.vel[2]) < 0.25
@@ -1049,11 +1125,22 @@ class TeamAgent(Agent):
                     cmd.land = True
                     return cmd
             vz = -min(1.2, max(0.25, 0.8 * (fd - 0.4))) if fd >= 0.3 else -0.2
+            if LAND_LULL and fd < 0.3:
+                vz = -0.4 if calm else 0.15 - gap          # sink only in a lull, else back to 0.15 m over the floor
             if fd < 1.0:                 # gusts are strongest by the floor: brake harder than the autopilot does
                 vz += 1.5 * (vz - obs.vel[2])
+            if LAND_LULL and gap < 0.6:  # ground effect (0.15 g at the floor, none from 0.6 m) through the autopilot's 3/s
+                vz -= 0.15 * 9.81 * (1.0 - max(gap, 0.0) / 0.6) ** 2 / 3.0
             # Steering sideways at 0.5 m/s into the touchdown made seed 4 bounce and slide for 4 s, 2.2 m from base.
             # Within a metre of the floor, only brake the drift the gusts give us.
-            xy = 0.8 * to[:2] if fd > 1.0 else -0.5 * obs.vel[:2]
+            xy = 0.8 * to[:2] if fd > 1.0 else (-1.0 if LAND_LULL and fd < 0.3 else -0.5) * obs.vel[:2]
+            if LAND_HOLD and fd <= 1.0 and fd >= 0.3:
+                # Ground effect (up to 0.15 g) and floor gusts can hold us 0.4-0.5 m up for seconds while braking
+                # alone lets the drift walk us off: in the validation of the SLAM + ROOF_SEEN trial, seeds 1 and 4
+                # were within 0.16 m of the spot 1 m up and landed 1.69 / 2.28 m out. Pull back gently, at most
+                # 0.25 m/s (with it: 0.28 / 0.48 m).
+                pull = LAND_HOLD * to[:2]
+                xy = xy + pull * min(1.0, 0.25 / max(np.linalg.norm(pull), 1e-9))
             v = np.array([*xy * min(1.0, 0.5 / max(np.linalg.norm(xy), 1e-6)), vz])
         else:
             v = self.follow(obs, v_cap=V_RESCUE if self.rescue_target is not None else V_MAX) if self.path else (
@@ -1093,7 +1180,13 @@ class TeamAgent(Agent):
             if held > 0 and self.climb == self.lean < 1.5:
                 # Held under a leaning wall: move out into the open shaft instead of creeping up along the
                 # rock (seed 3: 20 s at 0.5 m/s, 0.14-0.33 m from the wall).
-                v[:2] += min(held, 1.0) * self.lean_away
+                push = min(held, 1.0)
+                if LEAN_FREE:
+                    # The closing brake watches only the nearest rock, the wall we push away from; in a shaft
+                    # 1-2 m across the push ran on into the far wall. Cross the room that way in ~2 s at most.
+                    room = self.free_ahead(obs, np.r_[self.lean_away, 0.0][None])[0]
+                    push = min(push, 0.5 * max(room - 0.8, 0.0))
+                v[:2] += push * self.lean_away
             # No rangefinder reading means the floor is past its 12 m reach, unless the last reading was close
             # (it also reads nothing under 0.1 m). Creeping down a shaft at 0.5 m/s cost 3-8 s a lap.
             blind = 1.5 if self.floor_seen > 2.0 else 0.5
@@ -1135,6 +1228,13 @@ class TeamAgent(Agent):
                 # An exact hint: keep the camera (60 deg either side of our heading) on it. Spinning took 5-6 s
                 # to sweep over a survivor already within 3 m (seeds 0, 2, 3).
                 cmd.yaw_rate = 2.0 * wrap(np.arctan2(to[1], to[0]) - obs.yaw)
+            elif SEARCH_FACE and self.searching and self.info.get("target_error_m", 0.0) >= SEARCH_R \
+                    and self.target is not None and np.hypot(*(self.target - obs.pos)[:2]) > 0.5:
+                # Look at the floor we are going to survey: the camera cone marks it searched from SEARCH_R off,
+                # and the next plan picks the next one. Spinning, we crept at 0.5-0.7 m/s toward floor 1-2 m
+                # away until the turning cone passed over it (e20 search median 1.0-1.5 m/s, 40-57% under 1 m/s).
+                aim = self.target - obs.pos
+                cmd.yaw_rate = 2.0 * wrap(np.arctan2(aim[1], aim[0]) - obs.yaw)
             elif self.searching or np.linalg.norm(to) < 12.0:
                 cmd.yaw_rate = 0.6  # survey all camera headings near the hint, including odometry error
         self.cmd_z = v[2]
