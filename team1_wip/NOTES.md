@@ -1607,3 +1607,271 @@ If it passes it goes into the combined candidate with the screening's passing sw
   ACCEPTANCE section 11; ledger verdicts updated. Gates unchanged; 7d87055 stays the frozen no-SLAM baseline and the
   S3 reference; agents/team1.py stays cfeb459b. The two differ only by FLOWN_UP (one constant, one guarded block).
 - From now on a candidate is reported against both: laps vs 944818d4, contacts and hits vs cfeb459b.
+
+## 2026-12-10 12:10: map-based climb brake MAP_BRAKE on 944818d4; screening rule fixed before any run
+- User: "yes, build and screen the map-based climb brake on 944818d4", target now a median lap below 300 s or a
+  verified gain, no safety loss.
+- Evidence (observe-only probes br_e20_s0 / br_s3 on 944818d4, telem_br.py, flight unchanged; br_e20_s0 reproduced the
+  validation run exactly, 364.4 s, hit 1.33): in a 20 deg cone along the true velocity, the first known-rock map cell
+  lay 2.0 m ahead 1.2 s before the e20 s0 hit (40 deg climb, 1.5 m/s) and closed steadily to 0.5 m; no unknown cell
+  in between. The live brakes missed it: it was in the props' blind cone. Climbing > 25 deg at > 1.2 m/s with mapped
+  rock <= 2 m ahead: 2.8 s (e20 s0) and 5.2 s (std 3) a lap; a 1 m/s^2 stop 0.5 m short costs about 3 s a lap by
+  the probe rows (stop 0.75 m short: 4.5-5.3 s).
+- Change (team1 cd72559c = 944818d4 + MAP_BRAKE switch, default 0 = off = 944818d4; worktree scratchpad mb, stock
+  cavesim; copy team1_wip/mb_cd72559c): after blind_climb, when the command climbs more than 25 deg above the body's
+  horizon, search a 20 deg cone along it (centre + 8 rays, 0.25 m steps out to MAP_BRAKE m) for the first known-rock
+  cell; cap speed at max(0.4, sqrt(2 * 1.0 * (d - 0.5))). Only known rock counts, never unknown or assumed cells.
+- Screening: telem.py MAP_BRAKE=2.0 on e20 0, e20 8, std 3, e20 5, e20 7, std 7 (944818d4's in-flight contact
+  seeds but std 0 and e20 1). 944818d4 there: laps 364.4 / 418.1 / 356.7 / 395.6 / 319.0 / 306.0 (mean 360.0),
+  in-flight 1 / 6 / 1 / 1 / 1 / 1 (11), worst 1.33 / 1.38 / 0.60 / 0.82 / 0.90 / 0.75. Judge: scrmb.py.
+- PASS needs all of: every run rescued, returned and landed within 3.0 m; e20 s0 worst hit < 1.0 m/s; no worst hit
+  >= 1.34 m/s, except e20 s8 (low-pocket search contacts, not this change's target) which must stay <= 1.38;
+  in-flight contacts <= 11 in total; mean lap change vs 944818d4 <= +5 s. Otherwise FAIL, no retuning on these
+  seeds. On PASS, MAP_BRAKE = 2.0 becomes the default and the low-pocket contacts (e20 s8) are the next target before
+  a 24-run validation.
+
+## 2026-12-10 12:22: hint-band height rule HINT_BAND on 944818d4; screening rule fixed before any run
+- Where 944818d4 laps lose time (fu_* + br_e20_s0 telemetry, 7 laps, per 20 m of the return route): the return is
+  within 3-4 s of flying every tick at the 3.0 m/s horizontal / 1.5 m/s vertical caps (125.6-133.3 s); descend 4-15 s.
+  The outbound excess over the return is the shaft (route 280-320 m, x 147-149, z 11-24): +19.2 s a lap, then
+  x 118-122 (route 200-240 m) +11.5, the start passage +5.4, x 67 +4.6, the survivor's tunnel +4.7.
+- e20 laps: the planner's give-back term (1.5 per m of height given back beyond the hint's level) is scaled by
+  trust = 1 - error / 20, so it is off at 20 m. The documented error (student_guide: info["target_error_m"] is the
+  hint's maximum error) bounds the survivor's height to within 20 m of the hint's. Validation trails (harness side):
+  after first reaching that band, e20 s8 spent 54 s more than 3 m below it (the pocket at the shaft foot, z 2-3,
+  six contacts, 1.38 m/s) and e20 s0 9 s (the dip from z 21.5 to 10.6 before its 1.33 hit); the other eight seeds
+  0-0.5 s.
+- Change HINT_BAND (team1 d1d5d204 = 944818d4 + switch, default off = 944818d4; worktree scratchpad hb, stock
+  cavesim; copy team1_wip/hb_d1d5d204): the give-back term counts height from the band |z - hint z| <= error:
+  1.5 * max(band(goal z) - band(our z), 0), band(z) = max(|z - hint z| - error, 0). At error 0 this is exactly the
+  old term (checked numerically), so standard-hint flights are unchanged; only frontier scores change, never paths.
+- Screening: telem.py HINT_BAND=True on e20 0, 2, 3, 7, 8, 9 (the six seeds whose band floor lies above part of the
+  route). 944818d4 there: laps 364.4 / 340.9 / 304.7 / 319.0 / 418.1 / 306.8 (mean 342.3), in-flight 1 / 0 / 0 / 1 /
+  6 / 0 (8), worst 1.33 / 0.33 / 0.36 / 0.90 / 1.38 / 0.00. Queued after the MAP_BRAKE screen (hb/jobs_hb.txt,
+  runner waits for mb/jobs_mb.txt.done). Judge: scrhb.py.
+- PASS needs all of: every run rescued, returned and landed within 3.0 m; no worst hit >= 1.34 m/s; in-flight
+  contacts <= 4 in total; e20 s8 under 10 s more than 3 m below the band after first reaching it; mean lap change
+  vs 944818d4 <= 0 s. Otherwise FAIL, no retuning on these seeds. On PASS (and MAP_BRAKE PASS), 944818d4 +
+  MAP_BRAKE 2.0 + HINT_BAND goes to the 24-run validation; with only one passing, that one alone.
+
+## 2026-12-10 13:20: where the 944818d4 laps go (24 runs); MAP_BRAKE 4 of 6 in; BLIND_OPEN rejected offline
+- Route bins (lapsplit.py, true trails of all 24 validation runs, route = reversed return of the fastest lap, 355 m,
+  120.1 s at the 3.0 / 1.5 m/s caps): the return is within +1.0 s of the caps in every 20 m bin (sum of medians
+  +3.4 s). The outbound loses +44.6 s (sum of bin medians) plus a median 10.8 s more than 8 m off the route. Medians
+  per bin outbound minus return: start passage x 19-37 +5.5 (every run +2..+10), x 57 +3.5, x 112-125 +7.3, x 136
+  +2.2, shaft climb +9.0 (fast runs +4..+9, 9 runs +21..+48), upper passage and survivor tunnel +8.0. Lap < 300 s
+  needs the median outbound (t_res) 184 -> ~167 s, i.e. every run as good as today's best five.
+- Shaft climb (compare.shaft over 24 runs): 15-23 s on 16 runs, 28.5-116.5 on 8. br_s3 (38.4 s): at the top of its
+  climb (z 18.8) the path went 4.8 m back down to reach goals south over unflown, unmeasured shaft air (course rule;
+  FLOWN_UP covers only columns over flown cells), then 10 s at z 13-14 under a ledge with the patch roof flickering
+  0.2-1.2 m / none every tick (true roof: none) and the command swinging +1.5 / -3.0 m/s. mb_e20_s5 (45.5 s): the
+  same 4 m dip at the top (t 163-168) after an east slot (153,-173, z 10-12) with its 1.27 m/s contact. Both causes
+  were looked at before (12-09 23:05, 23:50): no safe map fix; nothing new run.
+- MAP_BRAKE screen, 4 of 6 (scrmb.py): e20 s5 lap 358.0 (944818d4 395.6), 1 in-flight at 1.27 m/s (t 149.1,
+  rising 0.3 -> 1.34 m/s in a 0.2-0.8 m slot against 0-0.5 m/s commands, true roof 0.84 m, estimate 2.5 m; brake
+  not acting: factor 1.0 on the moving ticks); within the rule (< 1.34). So far: mean lap -59.2 s, in-flight 1 vs 9.
+  The selected seeds were the slow ones, so the lap gains include regression to the mean; validation decides.
+  scrmb.py now counts braking only on ticks still commanded to move (a zero command upstream also logged factor 0).
+- BLIND_OPEN (team1 eea1465a = 8dee50c0 + switch, default off; unit-tested only, never flown; copy bo_eea1465a):
+  lift the blind-climb cap to sqrt(3 (d - 1.5)) where a 30 deg cone is observed free (not assumed, no return within
+  0.5 m) for d m. Checked against the truth first (bo_truth.py, flyable_30cm voxels, harness side): of 934 capped
+  climb ticks whose 3 m, 20 deg cone the map held open (the proxy for a lift to >= 2.3 m/s), the true free run along
+  the true velocity was < 1.5 m on 0.9% (8 ticks, min 0.50 m) and < 2.5 m on 3.3%: the shaft's NW top corner
+  (142-146, -170..-174, z 14-21) and the start ridge (28, -5, 5). One of those at 2.3 m/s is a contact over S1, and
+  there are 1-3 a lap. Rejected without a run, as BLIND_MAP 3.4 on 12-04 and the free-column idea on 12-09 23:05:
+  the map does not certify the air in the blind cone.
+- Start passage probe queued first in hb/jobs_hb.txt (probe_start.py, std 3, t 10.5-18.5, 944818d4 behaviour):
+  prints the path over the ridge and, per path point, the column above it (unknown / measured course / flown /
+  off course) and the clearance, to see why the outbound flies 0.5-0.9 m over the ridge while the return flies
+  1.3 m higher at the caps.
+
+## 2026-12-10 13:37: MAP_BRAKE screen verdict: PASS (rule NOTES 12:10)
+- scrmb.py, cd72559c with MAP_BRAKE=2.0, stock cavesim, vs 944818d4 on the same seeds (cfeb459b for information):
+  e20 s0 316.0 (364.4, -48.4), e20 s8 314.7 (418.1, -103.4), std s3 309.3 (356.7, -47.4), e20 s5 358.0 (395.6,
+  -37.6), e20 s7 370.9 (319.0, +51.9), std s7 324.3 (306.0, +18.3); mean -27.8 s. All six rescued, returned and
+  landed (0.30-1.28 m). In-flight contacts 1 (e20 s5, 1.27 m/s) vs 944818d4's 11 on these seeds; worst e20 s0 0.36
+  (rule < 1.0), e20 s8 0.54 (rule <= 1.38), others <= 1.27 (rule < 1.34). Every pass condition holds.
+- Read with care: the four seeds picked for their slow laps or hits gained 37-103 s, the two ordinary ones lost
+  18-52 s. e20 s7 split from 944818d4 at t ~20 s (start ridge, two brake ticks), then turned back 13 m at t 31.8 for
+  the x 52 roof pocket (goal (52.8,-1.2,10.2), 7.4 m up; ~11 s), entered the shaft 31.7 s later and dipped 10 m at
+  its top. Brake time 1.6-7.7 s a run on moving ticks; its lap effect is mostly route divergence, so the 24-run
+  validation measures it. As fixed at 12:10, MAP_BRAKE goes to validation with HINT_BAND if that passes (screen
+  started 13:37 behind the two probes), alone otherwise.
+
+## 2026-12-10 14:00: probes read; ROOM2 (2 m path room outbound) on 944818d4; screening rule fixed before any run
+- probe_score.py (std 3, t 15-35): every goal jump that turned us back had the same arithmetic. With the forward
+  frontier just seen, the ones left ahead were specks (3-19 cells: +10) close to rock (rc 0.6-0.7: +9..+11), so a
+  big roof cluster behind and up won by 3-8 points (t 18.1: (30.2,-3.2,10.2), 4.4 m up; t 33.6: (51.8,-1.8,12.2),
+  8.6 m up, 8 m back). But the pockets are rare: of 24 944818d4 laps 4 climb the x 52 pocket (1.5-8 s high), 1 the
+  start one, 3 the x 120 one; ~1.7 s a lap on average. Not the median's problem; no rule written.
+- The regular loss is the start slot (x 14 -> 36): 11.0-18.0 s outbound in all 24 laps (median 14.0) against
+  8.0-10.0 back. probe_start.py (t 12.7-18.1): the planned path keeps rc 1.4-1.7 m through the slot's narrow lower
+  part (y -4.8, z 4.2-7.2), while the column over it is measured free course to +4 m; truth cross-sections at x 26
+  and 30: a diagonal slot whose upper part (y 0..-3, z 7-10) is about twice as wide. The way back flies that upper
+  part at the caps (z 7.4-7.9). The path cost is flat once rc >= 1.5 m, so nothing draws the outbound up: the same
+  trap 12-04 found with 1.0 m (room 1.0 -> 1.5 then gained 15 s on seeds 0 and 3).
+- Outbound before the shaft loses 18.5 s a run against 3 m/s (13 telemetry runs): re-acceleration after caps or
+  turns 8.1, climb cap 4.4, side cap 2.8 (rock < 1.1 m), goal approach 0.8, MAP_BRAKE 0.3; only 3.3 s of slow flight
+  is within 4 m of the goal. Room is what the side cap and the turns are made of.
+- ROOM2 (team1 957f7282 = 944818d4 + switch, default off; worktree scratchpad/rm, stock cavesim; copy rm_957f7282):
+  explore paths add ROOM2 per m of rock clearance under 2 m, 0.5 m at most, to the cost (the 1.5 m term stays);
+  homeward paths keep their cost. ROOM2=2.0: in the start slot the lower line pays ~1 a cell, the upper ~0.2; a
+  slot with no 1.5 m anywhere pays 1 a cell more, not its whole shortfall (uncapped first build bcebd33f, never
+  run: 1-2 m slots 40-55% dearer against the wide dead end beside them at x 120).
+- Screen: std 3, 2, 8, 9, e20 6, 9 (the six with 944818d4 telemetry, fu_*: laps 356.7 / 308.5 / 311.7 / 323.8 /
+  303.4 / 306.8), ROOM2=2.0, rm/jobs_rm.txt chained after the HINT_BAND screen. Judge scrrm.py. PASS needs all of:
+  all six rescued, returned and landed within 3.0 m; no hit >= 1.34 m/s; in-flight contacts <= 944818d4's on these
+  seeds + 1 (its 1); start slot mean at least 1.5 s under 944818d4's (13.5 s); mean lap diff <= 0. Information:
+  outbound seconds within 0.8 m of rock against fu_* (true clearance). On PASS, ROOM2 = 2.0 joins the final
+  candidate with the MAP_BRAKE / HINT_BAND verdicts, and that combination takes the 24-run validation; the
+  validation of 8dee50c0 waits for this screen (one 24-run validation instead of two).
+
+## 2026-12-10 14:56: HINT_BAND e20 s8 lost 110 s outside the search trigger; SEARCH_NEAR; one-run screen rule fixed before the run
+- HINT_BAND screen, 3 of 6 in: e20 s0 305.8 (944818d4 364.4), s2 309.1 (340.9), s8 528.0 (418.1); in-flight 0
+  (944818d4 7); mean lap +6.5 s. s0 parted from 944818d4 at t 20 (below the band the term already acts) and gained
+  ~20 s before the shaft and ~40 s in it (no dip from z 21.5 to 10.6).
+- e20 s8: rescue 393.7 (944818d4 286.2). In the survivor's chamber from t 190, 5-17 m from the survivor, but never
+  within 20 m of the hint (156.8, -253.8, 29.0, in rock; survivor (150.0, -237.3, 20.0)): 21-34 m for 196 s in
+  outbound mode, frontier goals at the chamber top (z 28-33), the stall rule fired 3 times. Within 20 m at t 389.8
+  it searched and saw the survivor 4 s later. The detector sees 6 m in a 60 deg half cone; the drone was within
+  6 m of the survivor for 10.9 s of those 196 s, not facing it.
+- e20 laps on record (hintgap.py, true positions; 944818d4 10, cfeb459b 10, mb 4, hb 2 more): from within error +
+  detector range of the hint (26 m) to within the error (20 m) 2.0-11.5 s; where 20 m never came, rescue 2.3-26.3 s
+  after 26 m, once 40.1 s (cfeb459b s5). Only hb e20 s8 stayed in that ring over 30 s.
+- SEARCH_NEAR (team1 267973de = d1d5d204 + switch, default off; worktree scratchpad/sn, stock cavesim; copy
+  sn_267973de; 2e8c2665 had an earlier comment, never run): with a hint error, being within error +
+  info["detector_range"] of the hint starts the 30 s clock exact hints already have (near_t); when it runs out the
+  search begins as if inside. Error 0 unchanged. A run is identical to its base until 30 s pass in that ring.
+- Screen: e20 s8, HINT_BAND=True SEARCH_NEAR=True (sn_e20_s8), first job of the ROOM2 queue (beside rm_s3). Judge
+  scrsn.py. PASS needs all of: rescued, returned and landed within 3.0 m; no hit >= 1.34 m/s; in-flight <= 1;
+  identical to hb_e20_s8 (true position and time <= 0.01) until the search starts; search starts by t 230; lap under
+  944818d4's 418.1 on the seed. On PASS SEARCH_NEAR joins the final candidate whatever HINT_BAND's verdict: it guards
+  any version against a hint deep in rock.
+
+## 2026-12-10 15:19: HINT_BAND screen verdict: FAIL (rule NOTES 12:22)
+- e20 s0 305.8 (944818d4 364.4, -58.6), s2 309.1 (340.9, -31.8), s3 322.6 (304.7, +17.9), s8 528.0 (418.1, +109.9),
+  s9 349.6 (306.8, +42.8): mean lap +16.0 s over five. s7 stopped at 15:18 with the verdict settled: a mean <= 0 needed
+  s7 <= 238.8 s, and no lap gets under ~281 (rescue >= ~150, home ~127, landing >= 4).
+- Safety side clean: all five rescued, returned, landed 0.55-0.76 m from the start; in-flight contacts 0 (944818d4 7
+  on these seeds), worst hit 0.55 m/s (a touchdown); s8 1.6 s more than 3 m under the band (rule < 10; 944818d4 54.0).
+- Every run parted from 944818d4 at t 19-22, in the start slot: below the band the term acts from take-off, so most
+  of the lap changes are other routes, gains and losses alike. s8's loss is the search-trigger gap (NOTES 14:56,
+  SEARCH_NEAR); s9 and s3 reached the hint 34 s and 18 s later than 944818d4 and searched normally (10.4 / 15.4 s).
+- HINT_BAND stays off and out of the final candidate. The final candidate: 944818d4 + MAP_BRAKE (screen PASS),
+  + SEARCH_NEAR and ROOM2 by their verdicts (both screens running since 15:18, two at a time).
+
+## 2026-12-10 15:49: SEARCH_NEAR screen verdict: PASS (rule NOTES 14:56)
+- e20 s8, HINT_BAND=True SEARCH_NEAR=True (sn_e20_s8): lap 356.0 (hb_e20_s8 528.0, 944818d4 418.1); search from
+  t 223.3 (hb 389.8), rescue 225.2 (hb 393.7, 944818d4 286.2). Identical to hb_e20_s8 until the search began (max
+  difference 0.0000); the 30 s in the 26 m ring ran out while the drone circled the chamber, and the survivor was
+  seen 1.9 s later.
+- Safety: rescued, returned, landed 0.31 m from the start; in-flight contacts 0, one touchdown at 0.95 m/s.
+- SEARCH_NEAR joins the final candidate. Its footprint is the 30 s clock only: none of the 26 other e20 laps on
+  record stayed 30 s in that ring, so on routes like them it changes nothing.
+
+## 2026-12-10 16:00: where the outbound still loses time (telemetry, 6 runs of 944818d4 + 6 MAP_BRAKE + rm_s3); no new rule
+- Against the 3.0 xy / 1.5 z caps along the true motion (ana/lagcause.py, not searching): the outbound loses 27 s a
+  run (944818d4 mean), the return 5. Outbound: command at the cap but the drone slower (re-acceleration) 8.7 (3.2 on
+  straight lines, 5.5 in turns: command 15-180 deg off the velocity), a cap under the PID's output 12.7 (7.3 with the
+  PID pointing > 25 deg up: the blind-climb cap; 4.1 level near rock: tube and closing brakes; 1.1 down), side cap 3.0,
+  roof climb cap 1.0, PID under the cap 1.2. Return: 1.4 / 0.9 / 0.3 / 0 / 0.7.
+- Extra distance: outbound 370-522 m against 359-367 back; vertical travel (1 s mean) 56-112 m against 39-48.
+  By region, outbound minus return (median of 13): x < 40 +1.7 s, x 40-90 +4.7, x 90-138 +18.6 (191-230 m against
+  168-175: overshoot at bends, e.g. 4-6 m into the dead-end chamber east of the x 122 slot before turning into it;
+  6-31 s more than 4 m off the return line), shaft +21.5, after it +1.7.
+- Shaft region (x >= 138, y -150..-195): the return comes down the ramp diagonally at the 1.5 m/s vertical cap
+  (21 s); the outbound, exploring, flies an L: along the floor (z < 7) 13.9 s, up 7 -> 18 m 13.7 s (8.6-13.5 on
+  runs without a dip), along the top 10.8 s. Under the blind-climb cap (1.5 m/s total above 25 deg) the diagonal
+  would be slower (~24 s for that ramp), so the L is not the loss; the dips and the slow top are.
+- e20 against std on seeds 0-9 (validation trails): from 40 m off the survivor to the rescue 19.1 s median against
+  17.2; the e20 laps lose their time before that (t40 +12.3 s median; s8 +106, s5 +59, s1 +42.5, s2 +39; s3 -48).
+  The search is not the e20 cost; the route is.
+- None of this has a rule that is both safe and new: COMMIT_M, TRAVEL_W, AIM_INTERP, HOLD_BONUS (turns, goal
+  jumps), BLIND_MAP / BLIND_OPEN (blind-climb cap) all failed before; ROOM2 is on screen. Lap < 300 s needs the
+  typical outbound about 15 s shorter, every run.
+
+## 2026-12-10 16:30: ROOM2 screen verdict: FAIL (rule NOTES 14:00), stopped at 4 of 6 runs once certain
+- rm_s3 325.1 s (944818d4 356.7, -31.6), rm_s2 327.3 (308.5, +18.8), rm_e20_s6 346.6 (303.4, +43.2), rm_s8 310.4
+  (311.7, -1.3): mean lap +7.3 s (rule <= 0). Start slot 13.1 vs 14.0 s on these seeds (rule: 1.5 s under); the
+  paths kept the low side of the slot.
+- rm_s8: in-flight hit 1.39 m/s (S1 1.34), so the FAIL was certain; rm_s9 and rm_e20_s9 were stopped to free the sims.
+- The final validation runs fa3ce59f (944818d4 + MAP_BRAKE 2.0 + SEARCH_NEAR, no ROOM2) in scratchpad val_mh, 24 runs,
+  judge gates.py; 882f71fc (with ROOM2) is superseded unrun.
+
+## 2026-12-11 00:45: fa3ce59f final validation verdict: passes S1-S6, no lap gain, NOT ADOPTED; baselines unchanged
+- fa3ce59f = 944818d4 + MAP_BRAKE 2.0 + SEARCH_NEAR, 24 runs on the unmodified simulator (scratchpad val_mh, std 0-13,
+  e20 0-9), judge gates.py. 24/24 rescued and landed.
+- Laps: std 0-9 median 323.1 s, e20 340.4, unseen std 10-13 294.3 / 322.3 / 335.2 / 331.6; 24-run median 328.6
+  against 944818d4 316.4 and cfeb459b 331.8 on the same seeds. Paired mean +7.4 s vs 944818d4, -1.7 s vs cfeb459b.
+  gates.py vs 7d87055 (n 20): mean -5.5 s, median -3.2, Wilcoxon p 0.32; performance A, B1, B2 all False.
+- Safety: S1 passes (worst 1.27 m/s, e20 s5 at touchdown; worst in flight 1.21, unseen std 12 after the shaft top);
+  S2 7 in-flight contacts in 6 runs (8 in 7 with the unseen seeds; 944818d4 13 in 8, cfeb459b 5 in 5); S3 11 touchdown
+  contacts vs 17, p 0.993; landing medians 0.22 / 0.44 m; battery min 0.58 (e20 s1).
+- Per-seed checks over +35 s vs 7d87055: std s1, s4, s9 and e20 s1, all lost in the shaft. Shaft-box time on std 0-9
+  58.0 s mean against 42.9 for 944818d4. Two patterns: from the top of the climb the path drops 7-10 m and comes back
+  up (std s1, s3, s5, s7, e20 s0; 944818d4: none in 24); or the climb is abandoned near 9 m, back to the shaft floor
+  and up again elsewhere (std s9, with a contact there; e20 s1 three times, once on a stuck-recovery road back along
+  the crumbs, 121 s in the shaft against 65).
+- MAP_BRAKE carries the safety gains: fa3ce59f flew exactly the MAP_BRAKE screen's laps on all six screen seeds
+  (SEARCH_NEAR never fired there); e20 s8 1.38 -> 0.54 m/s and -103 s, e20 s0 1.33 -> 0.36. Its cost is the shaft.
+- Verdict: a SLAM agent that passes S1-S6 (944818d4 does not), but no verified gain: slower than 944818d4 and level
+  with cfeb459b with more in-flight contacts (8 vs 5). Not adopted; 944818d4 stays the fast baseline and cfeb459b the
+  safe one. Next: the shaft cost of MAP_BRAKE. Course probes (scratchpad ana/probe_course.py: plan/course flags along
+  the line to the goal, map slices, and a log of goal changes, blacklists and stuck recoveries) run next on std s1, s4,
+  s9 and e20 s1 of fa3ce59f and std s1, s4 of 944818d4.
+
+## 2026-12-11 01:42: shaft probes: false roofs drop the climb goals; ROOF_CONFIRM screening rule
+- Probes (scratchpad ana/probe_course.py, logs ana/probe_*.log): fa3ce59f std s1, s4, s9, e20 s1; 944818d4 std s1, s4.
+  Map slices and truth samples of the first probes used the raw odometry frame, 2-3 m from the agent's
+  drift-corrected one (drift 4.1 m by the shaft on s4), and are not used; the give-up log reads the agent's own frame.
+- Every shaft goal fa3ce59f gave up was dropped by ROOF_BLOCK (team1 line 1100): std s1 t 130.2 (roof gap 1.21 m,
+  goal 3.5 m up, 0.7 m aside), s4 147.7 (0.83 m, 2.3 m up, 0.1 m aside), s9 152.9 (0.58 m, 5.3 m up, 1.1 m aside),
+  e20 s1 four times (t 132.9, 152.9, 168.3, 178.0). On s1, s4 and s9 the map had no rock in the column over us within
+  4 m (roof_map inf): a wall read as roof, as on 12-07 (10 of 12 false firings unconfirmed, the 3 real ones
+  confirmed within 0.33 m). 944818d4 climbs through the s1 and s4 spots to 20 m. Each firing sent the climb down and
+  round: s4 a 41 m path, s9 16 s on the shaft floor, e20 s1 up and down three times (121 s in the shaft, 24 SLAM
+  loop closures, then a 12 s hover).
+- MAP_BRAKE barely acts at those firings (s4 one cut, 1.50 -> 1.41 m/s, in 138-165 s; s1 one cut 1 s before): the
+  flights reach the shaft on another track (the brake acted earlier) and meet these false roofs.
+- Shaft phases, 24 runs, median fa3ce59f vs 944818d4: floor to 10 m 18.2 vs 17.5 s, 10 to 18 m 7.8 vs 7.8 s, top
+  (18 m to leaving the shaft) 18.5 vs 10.5 s, path 33.3 vs 21.5 m for the same 16 m straight: longer, not slower.
+- Rule (ROOF_CONFIRM=True on team1 da0b9792 = fa3ce59f + switch, default off; scratchpad rc): ROOF_BLOCK counts a tick
+  only when the map's roof over us (first rock cell up to 4 m) is within 1 m over the roof gap. Screen std 1, 4, 9 and
+  e20 1 (the firing seeds) and e20 0, 8 (MAP_BRAKE's safety wins). PASS if every run rescues and lands, no hit
+  >= 1.34 m/s, in-flight contacts <= fa3ce59f's on these seeds (2), mean lap <= fa3ce59f's - 5 s (fa3ce59f 357.1,
+  348.8, 355.7, 420.8, 316.0, 314.7) and the mean shaft time falls on the four firing seeds. Then the 24-run validation.
+
+## 2026-12-11 03:05: ROOF_CONFIRM screen PASSES; 24-run validation of 264ebef8 launched
+- Screen (team1 da0b9792, ROOF_CONFIRM=True, scratchpad rc, judge scrrc.py vs fa3ce59f's validation runs), all 5 criteria met:
+  std s1 322.7 (-34.4 s), s4 342.8 (-6.0), s9 330.6 (-25.1), e20 s1 351.5 (-69.3), e20 s0 302.6 (-13.4), e20 s8 314.7
+  (+0.0, same flight: its one shaft firing was map-confirmed). Mean lap -24.7 s; shaft time on the four firing seeds
+  62.2 vs 87.4 s; in-flight contacts 2 vs 2 (e20 s1 0.56 m/s at 9 m in the shaft, s9 0.52); worst hit 0.72 m/s
+  (std s1 touchdown); all rescued, landed within 0.77 m. No ROOF_BLOCK firing in s1, s4, s9 or e20 s1.
+- Risk named before validation: in the 12 earlier telemetry runs (944818d4 fu_*, cd72559c mb_*), 5 of 14 firings under
+  a real roof had no map rock over us and would now be ignored (fu_s3 0.9 m, fu_s8 3.4/2.0/1.3 m, mb_e20_s8 2.6 m).
+  The goal then lapses only by the 8 s no-progress rule; the roof gap still caps the climb. Watch S1/S2 for it.
+- Validation: team1 264ebef8 = da0b9792 with ROOF_CONFIRM = True as default (only that line differs), worktree
+  scratchpad val_rc (detached f256f2a, stock cavesim = val_mh's, same team1_slam and flight_control), the 24 jobs of
+  val_mh (std 0-13, e20 0-9), runner PID 2332 from 03:04. Judge: python gates.py <val_rc>/runs 264ebef8, compared with
+  944818d4 (316.4 median, 13 in-flight) and fa3ce59f (328.6, 8).
+
+## 2026-12-11 07:47: 264ebef8 (fa3ce59f + ROOF_CONFIRM) validation stopped by the user at 21 of 24 runs; S1 FAILS, NOT ADOPTED; baselines unchanged
+- Stopped at 07:44 on the user's word ("stop and save"): std 11 and 12 were killed in flight, std 13 never started; the 6
+  queued probes (scratchpad ana/jobs_v0.txt: seeds 0, 3, 6 under 264ebef8 and fa3ce59f) never ran.
+- 21 runs (gates.py <val_rc>/runs 264ebef8): 21/21 rescued, returned and landed (median 0.44 / 0.51 m, worst 2.42 m on std
+  s6). std 0-9 median 330.8 s, e20 0-9 335.6 s, unseen s10 294.3. S1 FAILS: e20 s6 touchdown 1.37 m/s (descend mode, no
+  in-flight contact; fa3ce59f's flight on that seed touched down at 0.73). S2 5 in-flight in 5 runs (passes). S3 17 vs
+  17, p 0.607 (fails). Performance A/B1/B2 False; per-seed check std s4 +30.8 s vs 7d87055.
+- Same seeds, mean lap 264ebef8 minus baseline: fa3ce59f -9.3 s (in-flight 5 vs 7), 944818d4 -0.9 s (5 vs 13), cfeb459b
+  -9.7 s (5 vs 4). Median 330.9 vs 944818d4's 24-run 316.4: no verified gain over the fast baseline.
+- Touchdowns got harder although the landing code is fa3ce59f's: worst four 1.37, 1.05, 0.86, 0.72 m/s vs fa3ce59f's
+  <= 0.61. Most likely the gust phase at a different arrival time (12-09 bench: touchdown speed is mostly noise), but
+  it is what the gates see.
+- What ROOF_CONFIRM does, run by run: big gains where fa3ce59f dropped shaft goals on false roofs (std s1 -34, s9 -25,
+  e20 s1 -69, e20 s0 -13, e20 s7 -36); losses of 13-25 s on std s0, s3 and s6. On s0 it held a goal over x 151 for
+  10 s under a ledge at about 18 m, touched rock at 0.36 m/s and left the shaft 18 s late; on s3 it fell 13 s behind
+  before the shaft (y -90 to the shaft mouth, where 944818d4's telemetry showed a real 0.9 m roof missing from the map);
+  on s6 it lost 5.5 s over the shaft top and 9 s on the way home. The probes would have shown whether these were real
+  unmapped roofs (the risk named at 03:05).
+- Next, if this line is resumed: a middle ground that keeps the false-roof gains, e.g. an unconfirmed roof drops the goal
+  after 3 s instead of 1 s (ROOF_BLOCK counting 30 ticks unless map-confirmed); first run the 6 queued probes.
