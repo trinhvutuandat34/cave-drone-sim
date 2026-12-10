@@ -1390,3 +1390,220 @@ If it passes it goes into the combined candidate with the screening's passing sw
   tests/test_team1_rescue.py and test_team1_pid.py: 13 passed. Not committed (needs the user's OK).
 - Lap time: cfeb459b is not a verified gain over 7d87055 (std median +8.2 s, e20 -7.9 s). Further lap-time work
   would start from cfeb459b and need a new 24-run validation.
+## 2026-12-09 20:10: lap time from cfeb459b: where it goes; AIM_INTERP + FLOOR_GUARD screening (rule fixed before any run)
+- cfeb459b's 20 seen runs (evaluator): lap median 331.8 = rescue (outbound) 199.8 + return 133.0. Return 125-130 s,
+  358-370 m at 2.85 m/s in every telemetry run (38). Its route is near the shortest there is: Dijkstra over the stock
+  map's flyable voxels (cavesim.flyable cache, 26-connected) gives 364 m base to survivor at >= 0.3 m clearance; its
+  speed is 3.4 s short of flying that path at the caps (3 m/s across, 1.5 m/s up/down). Nothing left on the return.
+- Outbound 430-540 m at 2.2-2.4 m/s; 30-56 s under 1.5 m/s. Half of the slow time is the shaft (x 144-156, y
+  -186..-168): normal passes 19-26 s, mostly at the 1.5 m/s climb cap; 4 of 16 telemetry runs 43-60 s. The rest is
+  spread (start area ~5 s/run at t 8-18 s). Commands swing every few ticks (ck_s3 trace: direction flips every
+  0.5 s, frontier goals 5-10 m away jump each replan). Old breakdown (prof_*, 7d87055): outbound tracking loss
+  ("autopilot lag", |cmd| over |v|) 13-23 s a lap, the largest single cause.
+- The shaft floor is a latent hazard for cfeb459b too: over the hole (x 145.5-152.5, y -180.5..-169.5, z < ~2.5-3:
+  off course, roof ~33 m up; NOTES 2026-12-08 17:15) the lowest true height per telemetry run is 4-5 m normally,
+  but 1 in 7 runs dips under 3 m: cf_e20_s8 1.4 (68b8ab27, the run with the 1.35 m/s hit), ck 1 of 6 (2.3), lf 1 of
+  4 (2.3), wb 1 of 4 (1.4), tw 3 of 4, ai_e20_s2 1.9 (ended out). The agent counts flown and assumed cells as course
+  ("its roof is out of sight, not missing"), so one low pass makes those cells plannable for good.
+- AIM_INTERP (in the code since 3b9d7d28, off) was the only smoothing switch with a lap signal (d61e8873 base, std 3 /
+  0 / 6: mean -9.8 s, outbound command steps -25%, return -0.6 s); it failed only on e20 s2 going out of course over
+  that hole.
+- Change FLOOR_GUARD (team1 eb7203a3 = cfeb459b + switch, default 0 = cfeb459b; worktree session scratchpad ag, stock
+  cavesim): in rescue planning, flown or assumed cells with no rock ever measured overhead and less than FLOOR_GUARD
+  m over the measured floor cost 20 x (FLOOR_GUARD - gap) per cell more (not in the staging box). Only such cells are
+  affected: cells with an unmeasured roof that were neither flown nor assumed are already off the planner's course.
+  A cost, not a ban, so a drone already low still has a start cell.
+- Screening: telem.py with AIM_INTERP=True FLOOR_GUARD=3.5 on std 0, std 8, e20 1, e20 2 (ag_*.npz): seeds where
+  ck_*.npz (cfeb459b + CLIMB_KEEP, same flight until the shaft) gives near-paired smoothness, and e20 2 is the seed
+  AIM_INTERP left the course on. cfeb459b's evaluator runs there: 329.9 / 338.2 / 362.6 / 314.8 s, in-flight 1/0/1/0.
+- Pass (all of): every run rescued, landed, never out of course; no hit >= 1.2 m/s; landings <= 3.0 m; in-flight
+  contacts summed <= 3 (cfeb459b 2 + 1: four runs cannot tell 2 from 3); lowest true height over the hole box >= 2.5 m in
+  every run; outbound command steps over 0.5 m/s per tick, per minute, at least 15% fewer than ck on the same seeds
+  (mean); mean lap difference vs cfeb459b <= +10 s (screens for a disaster only; four runs cannot show a lap gain).
+  A pass sends AIM_INTERP=True + FLOOR_GUARD=3.5 as defaults (new hash) to a 24-run validation on the stock simulator,
+  judged by gates.py (ACCEPTANCE 1-3; section 4 laps against 7d87055 for the target).
+- 20:25 amendment, before any screening run finished: the hole rule (lowest true height >= 2.5 m over the box) is
+  replaced by "no tick off course by the simulator's own ray test (cavesim.flyable.Course.on_course) near the box
+  below 4 m". The box is wider than the hole: cfeb459b's own std 8 flew at 2.32 m there on course (ck_s8 = its flight),
+  cf_e20_s8 1.38 m on course, ai_e20_s2 1.86 m off course for 1.0 s. Lowest height stays in scrag.py as information.
+  Judge: python scrag.py <val_lfsf>/runs (team1_wip/scrag.py).
+## 2026-12-09 21:20: AIM_INTERP + FLOOR_GUARD screening verdict: FAIL (mean lap +12.9 s, rule <= +10)
+- scrag.py on ag_s0, ag_s8, ag_e20_s1, ag_e20_s2 vs cfeb459b's evaluator runs (base smoothness ck_*):
+  laps 331.1 / 326.9 / 423.1 / 316.0 vs 329.9 / 338.2 / 362.6 / 314.8 (+1.2 / -11.3 / +60.5 / +1.2, mean +12.9). All
+  rescued and landed, none off course (lowest over the hole 4.4-5.1 m; cfeb459b's std 8 went to 2.3), in-flight 1 vs 2
+  (worst 0.71), touchdown 2 vs 3, landings 0.10-1.31 m. Return 124-125 s on all four (cfeb459b 125-130). Command steps
+  over 0.5 m/s per tick per minute: outbound -16% (103-115 vs 123-133), return -46% (25-46 vs 50-67).
+- Fails one fixed rule (mean lap), on one run. Not validated; cfeb459b stays the final agent.
+- ag_e20_s1: reached the shaft at 152 s (base 128): at 31.5 s, flying 3 m up past x 60, its goal jumped from (66,-3,2)
+  ahead to (50,-1,11), 10 m back and 8 m up: the early-outbound roof pocket (12-04 diagnosis), where it climbed to
+  z 9.4 under a roof 1.1 m away and came back down by 51 s. cfeb459b's flight saw a goal in the same pocket at the same
+  moment (73,1,11) but kept on. Then 84 s in the shaft (enter 152, top 236; base 58 s, a known slow seed: false-roof
+  stalls). Outbound 287 s / 600 m (base 215 s / 485 m).
+- Attribution (no verdict change; tells what to try next): each switch alone on e20 s1 (ag/jobs_att.txt, runner
+  11616, fg_e20_s1 / ai_e20_s1). The simulator is deterministic, so FLOOR_GUARD alone flies cfeb459b's e20 s1 flight
+  (ck_e20_s1 until CLIMB_KEEP's first shaft trigger) until the guard first changes a plan; the divergence time says
+  whether and where it acted. AIM_INTERP alone diverges at once (the follower changes every tick).
+## 2026-12-09 22:05: shaft dips come from the course rule (hypothesis); FLOWN_UP screening (rule fixed before any run)
+- Where the outbound loses time against the return: route progress along the run's own return track (20 m bins;
+  progress.py, session scratchpad; ck_* and 12 other recent runs). The shaft stretch (280-320 m) costs +37 s a lap
+  over the return's 16 s; the start (20-40 m: a roof pocket at x 27, z 9) +5; x 60-70 +4; x 118-145 +15 spread; the
+  rest under +2 a bin.
+- The shaft is an incline: the return track runs (148,-162,5.5) to (149,-195,25) in ~17 s at the 1.5 m/s down cap.
+  Outbound, the drone climbs the tall lower part (roof ~33 m over its floor) to z ~20.5; then its path to the next goal
+  up the incline goes 8-11 m back down and up again. cfeb459b's 24 validation trails (dips_runs.py): 20 runs lose
+  >= 3 m of height in the shaft before the rescue (typically z 20.5 -> 10, 15-40 s to regain it); lap median 335.4 s
+  with a dip, 317.9 s without (4 runs). Telemetry: 22 of 27 recent runs, with the goal not below the drone.
+- Hypothesis: plan() keeps paths on the course: measured floor and roof within 30 m, or flown, or assumed. In that
+  tall part the roof is out of the beams' sight, so only the flown track and the assumed column are course; from
+  the top of a climb the only course route up the incline runs down along the flown track.
+- The referee (sim.py check_course) casts one ray straight up and one straight down from the drone. A cell we flew in
+  had rock within 30 m above it (or the run ends after 1 s), so every free cell straight over it, below the next
+  rock, has that rock nearer; with a measured floor within 30 m below, it passes both rays.
+- Change FLOWN_UP (team1 1493ffb1 = cfeb459b + switch, default off = cfeb459b; worktree scratchpad fu, stock cavesim):
+  in rescue planning, cells over a flown cell, joined to it by known free cells in its column, with a measured floor
+  within 30 m below, count as course. Paths only; frontier selection is unchanged.
+- Probe first (probe_course.py, std 8, t 140-175, FLOWN_UP off): at each replan whose path dips >= 3 m below the
+  drone in the shaft, what blocks the straight line from the drone to its goal. If that line is not mostly off course
+  under an unmeasured roof, the screen is stopped.
+- Screening: telem.py FLOWN_UP=True on std 3, 8, 9, e20 6, 9 (cfeb459b dips 32 / 23 / 20 / 40 / 32 s) and std 2
+  (no dip; control). cfeb459b there: laps 353.1 / 338.2 / 349.7 / 380.0 / 351.3 / 311.3 (mean 347.3), in-flight 0
+  on all six, shaft-box time (x 140-160, y -195..-160, before the rescue; trails) on the five dip seeds 60.5 / 56.0 /
+  50.0 / 73.0 / 62.5 (mean 60.4).
+- Pass (all of): every run rescued and landed, none out of course; no hit >= 1.2 m/s; landings <= 3.0 m; in-flight
+  contacts summed <= 1; on the five dip seeds at most one run with a dip >= 3 m (dips_runs.py rule) and mean
+  shaft-box time <= 52.4 s (8 s under cfeb459b); mean lap difference vs cfeb459b over the six <= 0. A pass makes
+  FLOWN_UP=True the default (new hash) for a 24-run validation on the stock simulator, judged by gates.py.
+
+## 2026-12-09 22:20: e20 s1 loss of AIM_INTERP + FLOOR_GUARD attributed (one switch at a time)
+- Runs (scratchpad ag, team1 eb7203a3, stock cavesim): fg_e20_s1 = FLOOR_GUARD=3.5 only, ai_e20_s1 = AIM_INTERP only.
+  Laps (telemetry runs): cfeb459b 352.2 (ck_e20_s1), both 423.1, FLOOR_GUARD only 420.5, AIM_INTERP only 441.7. Return 124-125 s in all four;
+  the whole loss is outbound. In-flight contacts 2 on each, worst 0.58 / 0.66 m/s.
+- Outbound time per 20 m of the run's own reversed return track (progress.py): the shaft bin (280 m, x 148
+  y -174 z 14) takes 61.4 s on cfeb459b and 111.1 / 98.5 / 87.8 s with FLOOR_GUARD / AIM_INTERP / both; the bin
+  just before the goal (340 m) 4.3 vs 20.8 / 26.8 / 29.4 s. AIM_INTERP alone also loses 19 s at 40 m (x 48,
+  the roof-pocket detour seen at t 31.5).
+- Reading: each switch changes the flight from t 5-17 s on, and the run then reaches the shaft in a different
+  state; the size of the shaft dip, not a mechanism of either switch, is most of the 70-90 s. Nothing here says
+  either switch helps. Neither is retried; the shaft dip is the target (FLOWN_UP, NOTES 22:05).
+
+## 2026-12-09 22:27: FLOWN_UP probe (std 8, FLOWN_UP off): hypothesis holds, screen goes on
+- probe_course.py on cfeb459b's std 8 flight, t 140-175: five explore replans in the shaft (t 149.1-155.5, drone
+  at est z 14.5-20.6) each with a path down to z 10.2-10.8 at (152.8, -173.2) and back up to 19.8-24.2 m.
+- Straight line from the drone to its goal, sampled every 0.5 m: the first 10-12 samples off course with no
+  measured roof over them (ceiling inf, measured floor 0.5-19.5 m below), then 6-15 on measured course; 1-6
+  samples in rock farther on. Off course under an unmeasured roof is what blocks the way out sideways at the
+  top of the climb, as the 22:05 hypothesis says. The screen runs.
+
+## 2026-12-09 23:05: false-roof climb stalls measured; no safe fix from the map (analysis only, no run)
+- Climb capped (< 0.6 m/s) in outbound flight: 5-16 s per run on cfeb459b's six telemetry runs and fu_s8 / fu_s3;
+  2-10 s of it with the true roof > 2 m above the estimate ("false"), nearly all set by a LiDAR patch: horizontal
+  offset median 1.9 m (10-90%: 1.1-4.5), 0.9 m up, |normal z| 0.6-0.9 (a sloping wall beside us). In 345 of the 474
+  false ticks the bound "projected >= patch height - 0.3" is what sets the roof.
+- Idea checked: trust the map where the 4 m column over us is measured free. Over 117 telemetry files, 15 298 of
+  170 695 such ticks (9%) had a true roof under 4.2 m, 259 under 2 m, the lowest 0.76 m (drift and 0.5 m cells).
+  Not safe for a 1.5 m/s climb; dropped. The straight-up blind cone is why the patch bound exists.
+- Goal switches that reverse our heading (> 90 deg at > 2 m/s): 1-2 a lap, about 1-4 s lost; not worth a change
+  after HOLD_BONUS 10 and COMMIT_M both failed.
+
+## 2026-12-09 23:45: FLOWN_UP screen PASS; 944818d4 (FLOWN_UP on by default) in 24-run validation
+- scrfu.py on fu_s8, s3, e20 s6, e20 s9, s9, s2 (1493ffb1 with FLOWN_UP=True, stock cavesim), vs cfeb459b:
+  laps 311.7 / 356.7 / 303.4 / 306.8 / 323.8 / 308.5 vs 338.2 / 353.1 / 380.0 / 351.3 / 349.7 / 311.3
+  (-26.5 / +3.6 / -76.6 / -44.5 / -25.9 / -2.8; mean -28.8 s). All six rescued, returned, landed, none off course.
+- Safety: in-flight contacts 1 in six runs (std 3, 0.60 m/s; base 0); no hit >= 1.2 m/s; landings 0.09-1.76 m
+  (std 2 1.76 vs 0.40, within 3.0). Shaft box on the five dip seeds 38.1 / 56.0 / 27.2 / 29.5 / 27.8 s (mean 35.7,
+  base 60.4); only std 3 still dips (z 18.8 -> 12.7, 19 s; base 32 s). Every pass rule of 22:05 holds.
+- As fixed at 22:05, FLOWN_UP=True becomes the default: team1 944818d4 (val_fu_944818d4), worktree scratchpad
+  val_fu, stock cavesim, 24 runs (std 0-9, e20 0-9, std 10-13), started 23:42, judged by gates.py.
+
+## 2026-12-09 23:50: where the FLOWN_UP flights still lose time (fu_* telemetry; analysis only, no run)
+- Phases (six fu runs): approach 4.5-4.7 s, outbound 145-217, search 1.5-19.4, return 125.6-128.5, descend 3.8-14.6
+  (std 2: 8 s of drift at 0.3 m before touchdown; landing work stays stopped). The lap is still lost outbound.
+- Outbound stalls (route progress < 1.2 m/s over 2 s, stalls.py): 20-83 s per run. Shaft entry (y -175..-184) 5-40 s;
+  roof pockets on the early outbound (x 50-66) 0-12 s; x 113-130 / y -98..-130 3-17 s (goal moves and a 1.2-2 m wide
+  passage flown at ~1.3 m/s); start passage (x 14-34) 10-15 s against 7.4-8.6 back (flown 1.3 m lower, half the side
+  room, before its upper part is in the beams' view).
+- Vertical speed is the autopilot's 1.5 m/s both ways: the return also descends the shaft at 1.5 (12 s for 17 m), so
+  the shaft's floor is ~12 s each way. Outbound climb cap binds 9-17% of the shaft time; the rest is goals low ahead
+  (std 8: a dead-end pocket at y -183, z 2-9, ~15 s) and false-roof stalls (climb cap 0-0.5 for 1-2 s).
+- cfeb459b's 24 validation trails (pocket_runs.py): the dead-end pocket past the incline foot takes 2.2 s a lap on
+  average (13 runs enter it): not worth a rule.
+- Up-goals outside the shaft (goal >= 3 m over the drone, x < 140; upgoals.py): 4-8 per run, most one replan long.
+  The costly ones climb into the early-outbound roof pocket (x 52-60, z 9-12): fu s3 t 34 (19 s, true roof 0.7 m),
+  fu s9 t 26 (11 s, roof 0.5 m), as in the 12-05 contact diagnosis and ag e20 s1. In fu s9 the goal left a frontier
+  ahead that had just been seen (x 64) for one 2.5 m back and 7 m up (52,-3,10.8); it held 7 s (HOLD_BONUS) until
+  ROOF_BLOCK fired. Lap and safety both point at this pocket.
+- Smoothness (steps.py, fu runs): command steps > 0.5 m/s a tick 120-145/min outbound; 33/min fall on a replan tick,
+  22/min on a climb-cap change, 48/min are mostly vertical. True-velocity reversals (> 120 deg in 1.5 s, revs.py)
+  1.1-2.3/min, nearly all after the goal moved: exploration, not control.
+- Next: probe the goal cells at every goal jump (probe_pocket.py, FLOWN_UP=True: std 9, 3, 2, e20 6; fu/jobs_pp.txt,
+  runner 1736, chained after the validation) to find what tells a roof pocket from the shaft's way up before any
+  pocket rule is written.
+
+## 2026-12-10 02:45: 944818d4 validation stopped on S1, then resumed by user decision
+- Stopped 02:17 after e20 s0: in-flight hit 1.33 m/s at t ~181 s, true (142.4, -173.6, 20.7). The drone climbed the
+  shaft to z 21.5 (t 161), turned back down to z 10.6 (t 169), re-planned a diagonal climb west (cmd -0.98, -0.69,
+  +0.90) and met the shaft's west wall where it leans over the shaft (flyable_30cm: wall x ~141.8 at z 21, ~139.5 at
+  z 24-25). The planned cells at z 22-23.5 sit 0.3 m or less from true rock, some inside it (odometry 0.8 m off).
+  Same ledge: cfeb459b std 11 (0.90 m/s, 142.1, -175.9, 23.7), 944818d4 std 3 (0.33 m/s, 142.1, -175.3, 23.5).
+- First 12 runs (std 0-9, e20 0-1): all rescued and returned, none off course. Std median 310.1 s vs cfeb459b 328.8
+  (paired mean -12.5 s; s4 -29.1, s6 -23.4, s8 -26.5, s9 -25.9; s3 +3.6, s5 +3.4). e20 0 364.4 (+43.5, the dip and
+  re-climb), e20 1 340.4 (-22.2). Contacts in flight 5 in 5 runs, touchdown 9: 14, cfeb459b's 14 on the same runs.
+- User (02:40): "I want to keep 944818d4". ACCEPTANCE section 9: exception for this hash, S1 unchanged for others.
+  Resumed: val_fu/jobs_val2.txt (e20 3-9, std 10-13) plus telem.py e20 s0 to 200 s, chained after e20 s2; probes
+  (fu/jobs_pp.txt) after that. Next: why the planner took the drone under the leaning wall, and why it turned back
+  at t 161; a fix goes on top of 944818d4 as a new hash.
+
+## 2026-12-10 03:05: S1 = 1.34 m/s for every agent (user decision); all SLAM agents re-judged
+- User: "Set S1 to 1.34 m/s for all agent" (was 1.2 m/s). ACCEPTANCE section 3 and section 10; one constant S1 in
+  compare.py, used by gates.py and results_slam.py; watchval.py uses it too. Old scr*.py keep 1.2 (past screens).
+- Re-judged with gates.py on the original validation folders: d61e8873 passes every hard gate (worst 1.24; per-seed
+  flag std s0 +43.6 s, section 4, information since section 7); cfeb459b unchanged (0.90); 944818d4's 1.33 passes,
+  its last 11 runs still running; 68b8ab27 (1.35) and be24f4e1 (1.36, S2 13, S5 0.90) fail; 7dcfadbe fails S6 (0.54).
+- So up to three SLAM agents may pass: cfeb459b (std 328.8 / e20 340.9 s, in-flight 4, worst 0.90), d61e8873
+  (324.8 / 349.2, in-flight 6, worst 1.24), 944818d4 (310.1 std so far). The user picks the final agent; cfeb459b
+  stays committed until then. results_slam_agents.md regenerated.
+- The ledge fix stays worthwhile: 944818d4's 1.33 is 0.01 m/s under the new limit.
+
+## 2026-12-10 07:10: validation stall; 944818d4 e20 s0 hit diagnosed (blind-cone diagonal climb)
+- The waiter meant to write val_fu/jobs_val.txt.done died silently after e20 s2 (02:39); jobs_val2 sat idle until
+  06:31, when the marker was written by hand. e20 3-9 and std 10-13 now running, done about 08:45.
+- telem.py e20 s0 (T_END 200) reproduces the hit: 1.33 m/s at t 181.1, z 20.8, outbound. The drone climbed at
+  38-41 deg and 1.5 m/s (blind_climb's cap) toward (-0.7, -0.5, +0.6). Truth: clearance 1.6 m at t 180.1, rock
+  0.75 m ahead-up at t 180.4 (37 deg up, closing 1.57 m/s), so a face leaning over the climb, in the cone the props
+  hide (above 33 deg). LiDAR nearest return 1.53 -> 1.25 -> 0.81 -> 0.35 m over 180.2-181.1; side cap 3.5 m/s, lean
+  1.5 until 180.8, so nothing slowed the horizontal part until rock was 0.8 m off. Roof patch saw no roof (inf).
+- 68b8ab27's 1.35 (e20 s8) is a different case: 82 deg climb into a roof 0.18 m up (suction).
+- A flat 1.0 m/s cap on climbs over 25 deg would cost 11-24 s a lap (23 logged laps spend 10-46 s climbing that
+  steeply above 1.0 m/s). Only a selective cap is affordable: next, whether the map already held that face as rock
+  ahead before 180.4. Observe-only probe telem_br.py (br_rock / br_unk: first mapped rock / unknown cell within 3 m
+  in a 20 deg cone along the velocity) queued as br_e20_s0 and br_s3 (full laps) ahead of the pocket probes.
+
+## 2026-12-10 09:05: 944818d4 validation complete: REJECTED (S1 e20 s8 1.38, S2 13 in-flight)
+- All 24 runs rescued and returned, battery >= 0.58, landing <= 1.78 m. Fastest SLAM agent: std 0-9 median 310.1 s,
+  e20 329.7 s, unseen std 10-13 318.8 s (cfeb459b 328.8 / 340.9 / 331.0). Paired vs 7d87055 on 20: mean -15.1 s,
+  median -11.7, Wilcoxon p 0.14 (not significant). Touchdown 14 vs 17 (S3 p 0.94).
+- Fails S1: e20 s8 hit 1.38 m/s. Fails S2: 13 in-flight contacts in 8 runs (limit 9 in 8). e20 s8 (418.1 s, +86 vs
+  cfeb459b): six in-flight contacts at (146-148, -179..-182, z 2-3) during t 160-190 s, the search reaching for
+  goal (143.75, -182.25, 3.25) in a low pocket near the shaft floor; worst 1.26 by t 170, 1.38 by t 190. Same seed
+  as 68b8ab27's 1.35 (a roof strike there, at z ~20).
+- Other in-flight contacts: std 0, 3, 7, e20 0 (1.33, blind-cone climb, 07:10 entry), 1, 5, 7. Per-seed flags
+  (information): std 3 +45.6, e20 5 +50.4, e20 8 +85.2 s vs 7d87055.
+- Verdict: REJECTED (ledger updated). SLAM agents passing every hard gate: cfeb459b (committed) and d61e8873. The user
+  picks the final agent. results_slam_agents.md and results_944818d4.md regenerated; res_fu.py kept as
+  team1_wip/results_944818d4.py.
+- Lesson for FLOWN_UP: it buys ~18 s on std laps, but e20 laps that search low pockets touch rock more. A retry would
+  need the low-pocket contacts fixed first (S2), plus the blind-cone climb (br_* probes queued).
+
+## 2026-12-10 09:40: user takes cfeb459b, d61e8873 and 944818d4; four-way comparison
+- User: "I will take cfeb459b, d61e8873 and 944818d4; give me theirs result and compare them with each other and the
+  PID/no-SLAM AGENT". results_compare.py writes results_compare.md (summary, gates, paired Wilcoxon, per-run laps
+  and contacts) from the same folders as results_slam.py, whose report part now sits under a main guard.
+- Medians over the 20 validation runs: 7d87055 331.2, cfeb459b 331.8, d61e8873 336.3, 944818d4 316.3 s; means 344.1 /
+  337.3 / 337.8 / 329.0. No pair differs significantly (best: 944818d4 vs cfeb459b, 17/24 faster, p 0.084).
+  cfeb459b is the safest (in-flight 4, worst 0.90). agents/team1.py stays cfeb459b until the user says otherwise.
+
+## 2026-12-10 09:55: 944818d4 accepted by exception as the fastest baseline, cfeb459b the safe baseline (user)
+- User: "944818d4 will be an exception, we will accept it as the fastest baseline with cfeb459b as the safe baseline."
+  ACCEPTANCE section 11; ledger verdicts updated. Gates unchanged; 7d87055 stays the frozen no-SLAM baseline and the
+  S3 reference; agents/team1.py stays cfeb459b. The two differ only by FLOWN_UP (one constant, one guarded block).
+- From now on a candidate is reported against both: laps vs 944818d4, contacts and hits vs cfeb459b.

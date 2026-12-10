@@ -49,7 +49,7 @@ touchdown.
 ## 3. Safety (hard; each of these is "materially worse")
 | | limit | baseline |
 |---|---|---|
-| S1 any single hit, any run, unseen seeds included | < 1.2 m/s (60% of the 2.0 m/s crash speed) | 1.17 |
+| S1 any single hit, any run, unseen seeds included | < 1.34 m/s (67% of the 2.0 m/s crash speed; 1.2 m/s until 2026-12-10, see section 10) | 1.17 |
 | S2 in-flight contacts over the 20 runs | <= 9, in <= 8 runs | 9 in 8 |
 | S3 touchdown contacts over the 20 runs | not significantly more frequent than the baseline's: one-sided permutation test of the candidate's 20 per-run counts against the baseline's 20 (difference of means, 200 000 resamples, seed 0), fail at p < 0.05, i.e. about 22 or more (<= 17 until 2026-12-09, see section 8) | 17 in 17 runs |
 | S4 landing distance from base, every run | <= 3.0 m, the course's own return radius (1.5 m until 2026-12-08, changed at the user's request; S5 medians unchanged) | max 1.17 |
@@ -76,7 +76,7 @@ stall against rock, near-crash) the candidate is rejected even if the medians pa
 Each change is first tested alone, then in combination, on paired seeds against the same seeds' baseline laps:
 - Known failure cases flown without roof contact: vertical cost x2 on seed 5 and the lifted climb cap
   on seed 3 (whenever the candidate contains these changes); seed 6's shaft climb succeeds.
-- On at least 4 paired seeds: no crash, no hit >= 1.2 m/s, in-flight contacts no more than the baseline on
+- On at least 4 paired seeds: no crash, no hit >= 1.34 m/s (S1; 1.2 until 2026-12-10), in-flight contacts no more than the baseline on
   those seeds, and mean lap difference <= 0.
 Two seeds never promote a change. Only a candidate that passes screening gets the full 20 runs plus unseen
 seeds.
@@ -115,3 +115,39 @@ information, not as a gate.
 - Severity stays with S1 (every hit, touchdown hits included, under 1.2 m/s). S1, S2, S4-S6 and sections 1, 2, 4-7 are
   unchanged. The rule applies to every candidate; earlier ones are re-judged in NOTES.
 - The aim stays: fewer touchdown contacts than the baseline.
+
+## 9. Addendum 2026-12-10: 944818d4 kept despite S1 (user: "I want to keep 944818d4")
+- 944818d4 (FLOWN_UP on) hit 1.33 m/s in flight on e20 s0 (shaft west ledge, t 181 s), over S1's 1.2 m/s. Told
+  that S1, the baseline and these gates are the team's own bar (the course asks for a lap under 500 s with SLAM; the
+  simulator crashes a drone at 2.0 m/s), the user chose to keep 944818d4.
+- Superseded the same day by section 10 (S1 = 1.34 m/s for every agent): 944818d4 needs no exception.
+- This is an exception for 944818d4 only, not a new threshold: S1 stays 1.2 m/s for every other candidate, and
+  944818d4's report states the S1 miss. Its validation was resumed to finish sections 1-3 on all 24 runs; any other
+  gate it fails is reported to the user before it replaces cfeb459b.
+
+## 10. Addendum 2026-12-10: S1 raised to 1.34 m/s for every agent (user: "Set S1 to 1.34 m/s for all agent")
+- New S1: every hit, any run, unseen seeds included, under 1.34 m/s (67% of the 2.0 m/s crash speed). Applies to
+  every agent, past and future, and to the screening check in section 5. Section 9's exception is no longer needed.
+- Set by the user after the hits were known: 133 validation runs of the six SLAM agents had their worst hit at 0.9 m/s
+  or more in 10 runs, 1.2 or more in 7 (1.23, 1.24, 1.24, 1.32, 1.33, 1.35, 1.36), 1.4 or more in none, no crash.
+  The strikes over 1.2 came while climbing (vertical speed capped at 1.5 m/s). A head-on strike at the 3 m/s level
+  cruise has not happened in these runs but could exceed 2.0 m/s; S1 does not cover that case any better at 1.34.
+- Re-judged under 1.34 (all other gates as now): d61e8873 passes every hard gate (worst 1.24); 944818d4's 1.33 passes
+  (its last runs are still to be judged); 68b8ab27 (1.35) and be24f4e1 (1.36, also S2 and S5) still fail S1;
+  7dcfadbe now passes S1, S3 and S4 but fails S6 (battery 0.54). cfeb459b is unchanged (worst 0.90).
+- Several agents may now pass every gate. The final agent is chosen among them by the user, on the reported laps
+  and contacts. cfeb459b stays the committed final agent until then.
+- Old screening scripts (scrwf.py, scrsm.py, scrck.py, scrag.py, scrfu.py) keep 1.2: they record past screens.
+- Outcome 2026-12-10 09:05: 944818d4 finished all 24 runs (24/24 rescued and returned) and fails S1 (e20 s8 hit
+  1.38 m/s) and S2 (13 in-flight contacts in 8 runs, limit 9). The SLAM agents that pass every hard gate are
+  cfeb459b and d61e8873.
+
+## 11. Addendum 2026-12-10: two accepted SLAM agents, 944818d4 by exception (user: "944818d4 will be an exception, we will accept it as the fastest baseline with cfeb459b as the safe baseline.")
+- 944818d4 (cfeb459b + FLOWN_UP = True) finished 24/24 but fails S1 (e20 s8 hit 1.38 m/s) and S2 (13 in-flight
+  contacts in 8 runs). The user accepts it anyway, as an exception for this hash only: S1 = 1.34 m/s and S2 stay
+  as they are for every other candidate, and every report of 944818d4 states both misses.
+- Two references for SLAM work from now on: cfeb459b, the safe baseline (passes every gate; worst hit 0.90 m/s,
+  in-flight 4), and 944818d4, the fastest baseline (median 316.3 s over the 20 validation runs, cfeb459b 331.8).
+  New candidates are reported against both: lap time against 944818d4, contacts and hits against cfeb459b.
+- Unchanged: the gates themselves, 7d87055 as the frozen no-SLAM baseline and the S3 reference, and agents/team1.py,
+  which stays cfeb459b. 944818d4's code differs from it only by FLOWN_UP = True (team1_wip/val_fu_944818d4).

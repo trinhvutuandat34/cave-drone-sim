@@ -19,6 +19,7 @@ import numpy as np
 
 SHAFT = np.array([150.0, -178.0])     # xy of the climb to the survivor's level (7d87055 climbs it on every seed)
 INCUMBENT = "0adabf69"
+S1 = 1.34            # m/s, every hit must stay under it (ACCEPTANCE.md section 3; 1.2 until 2026-12-10, section 10)
 
 
 def shaft(t, P):

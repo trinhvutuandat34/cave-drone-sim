@@ -10,7 +10,7 @@ import sys
 import numpy as np
 from scipy.stats import permutation_test, wilcoxon
 
-from compare import incumbent
+from compare import S1, incumbent
 
 cand_dir, prefix = sys.argv[1], sys.argv[2]
 base_dir = sys.argv[3] if len(sys.argv) > 3 else "../runs"
@@ -44,7 +44,7 @@ for kind, err in (("std", 0), ("e20", 20)):
         print(f" | {C['res']:.1f} | {C['fl']}/{C['td']} {C['worst']:.2f} | {C['land']:.2f} | {C['battery']:.2f}")
         if not C["ok"]:
             fails.append(f"{kind} s{seed}: no success")
-        if C["worst"] >= 1.2:
+        if C["worst"] >= S1:
             fails.append(f"S1 {kind} s{seed}: hit {C['worst']:.2f}")
         if C["land"] > 3.0:                     # S4: the course radius (1.5 until 2026-12-08, user's decision)
             fails.append(f"S4 {kind} s{seed}: landed {C['land']:.2f} m")
