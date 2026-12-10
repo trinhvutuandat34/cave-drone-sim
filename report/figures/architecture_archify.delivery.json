@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "eb52a738-9c24-4026-acc1-367ba697a3a2",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "D:\\4YEAR\\26-2 해킹 및 방어 실습\\cave-drone-sim\\.archify\\architecture-team1-agent-20261211-120000\\candidate.json",
+  "output": "D:\\4YEAR\\26-2 해킹 및 방어 실습\\cave-drone-sim\\report\\figures\\architecture_archify.html",
+  "specification": {
+    "sha256": "c3971eb6b1e0deffc25bf6e23f52dbafb7f7a5c93c0e3096a70aca68aa824505",
+    "bytes": 2934
+  },
+  "artifact": {
+    "sha256": "695cad93bc85742d234b22df5aabd711ad9e45f62e8408587d949d9cbb1bfbca",
+    "bytes": 945157
+  }
+}
