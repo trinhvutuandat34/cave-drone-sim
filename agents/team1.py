@@ -64,6 +64,12 @@ WALL_BRAKE = 0.0                            # trial: m/s^2 the closing brake ass
 LEAN_FREE = True                            # trial: push out from under a leaning wall only as fast as the room that way allows
 SEARCH_FACE = True                          # trial: with a hint error, point the camera at the floor being surveyed, not a spin
 AIM_INTERP = False                          # trial: aim where the path leaves the look radius, not at the last grid vertex inside it
+ROOF_CONFIRM = True                        # trial: the roof drops a goal over us only when the map holds rock within 1 m over it
+MAP_BRAKE = 2.0                           # trial: m ahead the map is searched for rock in a steep climb (0: off)
+SEARCH_NEAR = True                           # trial: with a hint error, 30 s within it plus the detector's range also starts the search
+FLOWN_UP = True                             # trial: cells straight over a flown cell (no rock between) count as course
+LAT_R = 5.0                                 # m beside FLOWN_UP columns (LAT_LIFT over their flown top) that count as course (0: off)
+LAT_LIFT = 2.5                              # m over a column's flown top where its course starts spreading sideways
 COMMIT_M = 0.0                              # trial: m of the current route an explore replan may run on from (0: replan from here)
 LAND_LULL = 0.0                             # trial: m/s^2 of IMU-felt gust under which the last 0.2 m is flown and handed over (0: old rule)
 TRAVEL_W = 0.2                              # frontier score per m of travel on rescue maps (pull to the hint: 2.0 per m)
@@ -134,7 +140,7 @@ class TeamAgent(Agent):
         self.searched = np.zeros(self.shape, bool)
         self.flown = np.zeros(self.shape, bool)   # cells we flew through: passable whatever the 1 m map says
         self.assumed = np.zeros(self.shape, bool)  # blind cells over us taken as open (integrate)
-        self.roof_gap = np.inf
+        self.roof_gap = self.roof_map = np.inf    # roof_map: first rock in the map's column over us (4 m)
         self.roofs_seen = np.zeros((0, 4))    # x, y, roof z, time of each roof reading (ROOF_MEM)
         self.floor_seen = 0.0               # last rangefinder reading: none after a far one means past its 12 m
         self.lo = np.array(self.shape) - 1
@@ -312,6 +318,28 @@ class TeamAgent(Agent):
         self.drawn = x.copy()
 
     @staticmethod
+    def flown_course(flown, passable, floor_ok):
+        """Course from where we flew (FLOWN_UP): every passable cell straight over a flown cell, up to the next rock,
+        with floor_ok (a floor measured within 30 m). With LAT_R > 0 also the passable floor_ok air within a LAT_R
+        box (same layer) of such a column's cells that are LAT_LIFT or more over its flown top."""
+        over = flown.copy()
+        lift = np.zeros(over.shape, np.int16)        # cells over the column's flown top
+        for k in range(1, over.shape[2]):
+            over[:, :, k] |= over[:, :, k - 1] & passable[:, :, k]
+            lift[:, :, k] = np.where(flown[:, :, k], 0, lift[:, :, k - 1] + 1)
+        course = over & floor_ok
+        if LAT_R > 0:
+            # The roof of a tall shaft stays out of the beams' sight; only the columns we flew under counted, so
+            # from the top of a climb the path to a ledge 3-6 m aside went 8-12 m back down to where an overhang
+            # had been seen and up again (13 of 21 runs of 264ebef8 dipped, ~30 s each). Where we flew, the
+            # referee's ray found rock within 30 m up; a roof rising under half as fast as we move aside keeps a
+            # cell LAT_LIFT >= LAT_R / 2 over that flown top within 30 m too. Box, not disk.
+            r = int(round(LAT_R / RES))
+            src = over & ~flown & (lift * RES >= LAT_LIFT) & floor_ok
+            course |= ndimage.maximum_filter(src, size=(2 * r + 1, 2 * r + 1, 1)) & passable & floor_ok
+        return course
+
+    @staticmethod
     def roomiest(p, reach=3.0):
         """The horizontal offset within reach with the most room to the returns p (relative to us, world axes),
         and that room. Room over 2 m counts as 2 m, then the nearest spot wins. The straight line there must
@@ -367,6 +395,14 @@ class TeamAgent(Agent):
                 masks = [(v >= low) & (v <= high) for v, low, high in zip(axes, box[0], box[1])]
                 course |= masks[0][:, None, None] & masks[1][None, :, None] & masks[2][None, None, :]
             course |= self.flown[sl] | self.assumed[sl]     # its roof is out of sight, not missing
+            if FLOWN_UP:
+                # The referee's test is a ray straight up and one straight down from the drone (sim.py
+                # check_course). Where we flew, rock was within 30 m above, so every free cell over it, up to the
+                # next rock, has that rock nearer still: on course too, given a floor measured within 30 m below.
+                # In the tall lower shaft (roof ~33 m over its floor, out of the beams' sight) only flown and
+                # assumed cells were course, so from the top of a climb the path to the incline went 8-11 m back
+                # down to the flown track and up again (22 of 27 recent telemetry runs, ~20 s each).
+                course |= self.flown_course(self.flown[sl], known & (self.L[sl] <= 0), (z - floor) * RES < 30)
             # Paths keep to the course; the straight line from where we are to a point on one may clip a
             # cell beside it. Without this margin the aim point stopped 0.5 m ahead for 70 s of seed 1's
             # 230 s outbound (21 s of them climbing the shaft at 0.5 m/s). The sim allows 1 s off course.
@@ -647,11 +683,13 @@ class TeamAgent(Agent):
         # such tick let a climb start under a roof 1 m up that suction then pulled us into at 1.75 m/s (seed 0).
         # The map holds that roof from when it was ahead of us.
         c = self.cell(obs.pos)
+        self.roof_map = np.inf
         if self.inside(c):
             col = slice(c[2] + 1, c[2] + 9)                       # 4 m up
             rock = np.flatnonzero(self.known[c[0], c[1], col] & (self.L[c[0], c[1], col] > 0))
             if len(rock):
-                up = min(up, self.origin[2] + (c[2] + 1 + rock[0]) * RES - obs.pos[2])
+                self.roof_map = self.origin[2] + (c[2] + 1 + rock[0]) * RES - obs.pos[2]
+                up = min(up, self.roof_map)
         self.roof_gap = up
         # Rock above us to the side: a wall leaning in over the climb runs on into the blind cone, where no
         # beam follows it. Seed 3 climbed the shaft at 1.5 m/s along such a wall (roof "none", nearest return
@@ -814,6 +852,33 @@ class TeamAgent(Agent):
         if BLIND_MAP and self.line_clear(obs.pos, obs.pos + v / speed * BLIND_MAP):
             return v                    # seen as open air earlier (only observed cells count, not assumed ones)
         return v * (cap / speed)
+
+    def map_brake(self, obs, v):
+        """Climbing more than 25 deg above the body's horizon, brake for rock the map already holds ahead: the props
+        hide it from the LiDAR there (blind_climb), so the tube and closing brakes see it about a metre off. e20 seed 0
+        climbed at 40 deg and 1.5 m/s into rock mapped 2.0 m ahead 1.2 s earlier and hit at 1.33 m/s. Search a 20 deg
+        cone along v (centre and 8 rays, 0.25 m steps out to MAP_BRAKE) for the first known-rock cell and slow so
+        that 1 m/s^2 stops us 0.5 m short of it; never below 0.4 m/s, where a touch is harmless."""
+        speed = np.linalg.norm(v)
+        up = body_rotation(obs.roll, obs.pitch, obs.yaw)[:, 2] @ v
+        if speed <= 0.4 or up <= np.sin(np.radians(25.0)) * speed:
+            return v
+        u = v / speed
+        a = np.cross(u, [0.0, 0.0, 1.0]) if abs(u[2]) < 0.95 else np.cross(u, [1.0, 0.0, 0.0])
+        a /= np.linalg.norm(a)
+        b = np.cross(u, a)
+        k = np.linspace(0.0, 2 * np.pi, 8, endpoint=False)[:, None]
+        dirs = np.vstack([u, np.cos(np.radians(20.0)) * u + np.sin(np.radians(20.0)) * (np.cos(k) * a + np.sin(k) * b)])
+        r = np.arange(0.5, MAP_BRAKE + 1e-9, 0.25)
+        c = self.cell((obs.pos + r[None, :, None] * dirs[:, None, :]).reshape(-1, 3))
+        ins = self.inside(c)
+        rock = np.zeros(len(c), dtype=bool)
+        rock[ins] = self.known[tuple(c[ins].T)] & (self.L[tuple(c[ins].T)] > 0)
+        rock = rock.reshape(len(dirs), len(r)).any(axis=0)
+        if not rock.any():
+            return v
+        allowed = max(0.4, np.sqrt(2.0 * max(r[np.argmax(rock)] - 0.5, 0.0)))
+        return v * (allowed / speed) if speed > allowed else v
 
     def escape(self, obs):
         az = np.linspace(-np.pi, np.pi, 32, endpoint=False)
@@ -986,7 +1051,16 @@ class TeamAgent(Agent):
             # (seed 2: 9.3 m by the shaft top), the hint then sat in rock and nothing reachable came within
             # SEARCH_R of it (130 s circling the shaft top, no rescue). After 30 s within that drift of the
             # hint, search as if the hint had that error.
-            if distance < SEARCH_R + 0.02 * self.odo:
+            near = SEARCH_R + 0.02 * self.odo
+            error = self.info.get("target_error_m", 0.0)
+            if SEARCH_NEAR and error > 0:
+                # The survivor stands within the error of the hint, and the detector sees it from its range beyond
+                # that: from there on it may already be in view. A hint deep in rock can keep every reachable cell
+                # just outside the error: e20 s8 (HINT_BAND) circled the survivor's chamber 21-34 m from the hint
+                # for 196 s, 5-17 m from the survivor, and found it 4 s after the search began at last. Of 26 other
+                # e20 laps, 25 crossed from that range into the error within 12 s or rescued within 27 s.
+                near = max(near, error + self.info.get("detector_range", 0.0))
+            if distance < near:
                 self.near_t = min(self.near_t, obs.t)
             if not self.searching and (distance < max(SEARCH_R, self.info.get("target_error_m", 0.0))
                                        or obs.t - self.near_t > 30.0):
@@ -1041,7 +1115,12 @@ class TeamAgent(Agent):
             self.roofs.append(np.r_[obs.pos, 4.0])
             self.blacklist.append(self.target)
             self.path, self.target, self.next_plan = [], None, obs.t
-        self.roof_n = self.roof_n + 1 if ROOF_BLOCK and self.mode == "explore" and self.target is not None             and np.hypot(*(self.target[:2] - obs.pos[:2])) < 2.0 and self.target[2] - obs.pos[2] > self.roof_gap - 1.2 else 0
+        self.roof_n = self.roof_n + 1 if ROOF_BLOCK and self.mode == "explore" and self.target is not None             and np.hypot(*(self.target[:2] - obs.pos[:2])) < 2.0 and self.target[2] - obs.pos[2] > self.roof_gap - 1.2 \
+            and (not ROOF_CONFIRM or self.roof_map <= self.roof_gap + 1.0) else 0
+        # ROOF_CONFIRM: only a roof the map confirms (rock in the column over us within 1 m over the roof gap) drops
+        # the goal. In the shaft most firings are walls read as roof, with open shaft overhead (12-07: 10 of 12 false
+        # firings had no map rock within 4 m), and each sent the climb back down and round. MAP_BRAKE now brakes for
+        # mapped rock in a steep climb, which some of those false firings did by luck (std 2, 12-07).
         if self.roof_n >= 10:
             # The roof over us stops the climb short of the goal (seed 3: held 1.1 m under it for 12 s, the goal
             # 1.5 m up, beyond the rock). Drop it, and frontiers by that roof: they lie under it, out of sight.
@@ -1200,6 +1279,8 @@ class TeamAgent(Agent):
                 v[2] += 1.5 * min(v[2] - obs.vel[2], 0.0)
             v[2] = max(v[2], 0.7 - obs.range_down) if np.isfinite(obs.range_down) else max(v[2], -blind)
             v = self.blind_climb(obs, v)
+            if MAP_BRAKE:
+                v = self.map_brake(obs, v)
             v *= min(1.0, V_RESCUE / max(np.hypot(v[0], v[1]) if AXIS_CAP else np.linalg.norm(v), 1e-9))
 
         # No progress along the path (a gap we can't fit, a target behind rock): give up on that goal.

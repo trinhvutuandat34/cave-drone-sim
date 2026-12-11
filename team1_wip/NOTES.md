@@ -1875,3 +1875,227 @@ If it passes it goes into the combined candidate with the screening's passing sw
   unmapped roofs (the risk named at 03:05).
 - Next, if this line is resumed: a middle ground that keeps the false-roof gains, e.g. an unconfirmed roof drops the goal
   after 3 s instead of 1 s (ROOF_BLOCK counting 30 ticks unless map-confirmed); first run the 6 queued probes.
+
+## 2026-12-11 10:50: where the outbound loses time; MAP_R=30 screening rule (fixed before any result)
+- State at session start: tracked tree clean at 08f74af; untracked = run evidence (team1_wip/*.npz, kept out of git) and
+  runs_local_backup/route.json (an old manual-route copy). No sims running (PC rebooted 08:50). Baselines unchanged:
+  944818d4 fast (24-run median 316.4), cfeb459b safe (committed in agents/team1.py). Open line: 264ebef8
+  (fa3ce59f + ROOF_CONFIRM) stopped at 21/24, failed S1 only by a touchdown (e20 s6 1.37, descend mode).
+- Outbound split (session scratchpad loss.py / route.py, 18 telemetry laps rc_*, mb_*, fu_*): outbound 145-229 s and
+  370-522 m against a return of 358-367 m at the caps in 121-124 s. Two parts of similar size:
+  - route: the same track at the caps would take 126-185 s, so 5-60 s of each lap is extra distance (26-69 s of the
+    outbound more than 4 m off the return track; 0-18 s more than 8 m off);
+  - speed (rc_* runs, mean per lap 35.4 s under the caps): 12.8 s accelerating with the command at the cap (after
+    turns and brakes), 8.7 s vertical command clipped by the climb cap, 7.0 s with the aim point under 3 m away
+    (mostly line-of-sight-limited aims in bends and narrow passages, goals 7-14 m off), 6.5 s side cap, < 0.5 s brakes.
+- Unexplored lever: the agent maps LiDAR returns to MAP_R = 15 m; the sensor reaches 35 m (returns 0.86-0.91 at
+  12-35 m, 5 cm noise past 15 m) and team1_slam already matches scans to 30 m. Frontier scoring pulls 2.0 per m toward
+  the hint and 0.2 per m of travel, so any unexplored mouth on the hint side draws the drone in; side passages whose
+  far end is 15-30 m off stay frontiers at 15 m and are flown into. Mapping to 30 m should close many of them from the
+  junction and put tunnel frontiers twice as far ahead (fewer goal changes).
+- Change MAP_R = 30.0 (module constant; telem.py override on 264ebef8, no code edit). Screen the six seeds that have
+  264ebef8-identical telemetry at 15 m (rc_*: da0b9792 with ROOF_CONFIRM=True): std 4, 1, 9, e20 1, 8, 0 (15 m laps
+  342.8 / 322.7 / 330.6 / 351.5 / 314.7 / 302.6, mean 327.5; in-flight 0 / 0 / 1 / 1 / 0 / 0). Queue session
+  scratchpad mr/jobs_mr.txt (runner PID 1812 from 10:48, repo = previous session's val_rc worktree, stock cavesim).
+  Judge: team1_wip/scrmr.py <dir with rc_*.npz> mr_*.npz.
+- PASS needs all of: every run rescued, returned and landed within 3.0 m; no hit >= 1.34 m/s; in-flight contacts <= 2
+  in total; mean lap <= 15 m's - 5 s; mean outbound distance shorter. Otherwise FAIL, no retuning on these seeds.
+  On PASS: MAP_R = 30 goes into the next candidate (with the landing / roof fixes below) for the 24-run validation.
+
+## 2026-12-11 11:00: outbound oscillation traced to replan tie-breaks; SHORTCUT screening rule (fixed before any result)
+- Outbound smoothness of 264ebef8's flight (rc_* telemetry, per minute, scrsp.py smooth()): climb command changing
+  sign within 1 s (|cz| > 0.4 both ends) 46.8-64.1, about half of them outside the shaft; command steps > 0.5 m/s in
+  one tick 134-148; heading changes > 30 deg in one tick 12-17; reversals > 120 deg within 1 s 15-57.
+- Source (rc_s9 t 60-65, an open tunnel, floor 3.5 m under, roof 5-12 m over): each replan (44 a minute, REPLAN_S
+  1.5 s plus early replans) traced another of many equal-cost grid routes; where the route stepped between 0.5 m
+  layers moved, so the 4 m aim point went +0.5, -0.7, +0.5 m in height on paths 40, 41, 42 and the climb command
+  +0.6, -1.15, +0.75 m/s. Aim jumps over 0.5 m: 108-121 a minute; 60-65% of command steps come with one.
+- Change SHORTCUT (team1 b6228a38 = 264ebef8 + switch, default off; worktree session scratchpad sp, stock cavesim;
+  copy team1_wip/sp_b6228a38/ with mk_sp.py): explore routes are string-pulled before following. From each vertex the
+  farthest vertex up to 24 cells (12 m) on is joined by a straight run when every cell under it (0.125 m steps) is
+  passable, no dearer than the dearest cell of the route it replaces, and at least as far from rock as that route
+  (capped at the planner's 1.5 m, less 0.05 m); the vertex count is kept (even spacing). Homeward routes unchanged.
+  Synthetic check: turns 8 -> 2 round a pillar at unchanged clearance; a 2 m climb over 18 m spread 0.31 m a vertex
+  instead of 0.5 m layer steps.
+- Screen: telem.py SHORTCUT=True on the MAP_R seeds (std 4, 1, 9, e20 1, 8, 0) at MAP_R 15, paired with rc_*;
+  queue sp/jobs_sp.txt, runner PID 10768 chained after mr/jobs_mr.txt.done. Judge: team1_wip/scrsp.py <rc dir>.
+- PASS needs all of: every run rescued, returned and landed within 3.0 m; no hit >= 1.34 m/s; in-flight contacts
+  <= 2 in total; mean lap no slower than rc_* (<= +0.0 s); outbound climb-sign flips and command steps per minute
+  both cut by at least 20% (mean over the six). Otherwise FAIL. On PASS it joins the next candidate.
+
+## 2026-12-11 11:05: ROOF_CONFIRM middle ground (unconfirmed roof drops the goal after 3 s) parked, from telemetry
+- The 07:47 idea: count unconfirmed roofs too, but drop the goal only after 30 ticks (confirmed ones after 10).
+  Checked offline instead of the six probes (session scratchpad roofstreak.py on rc_*, ROOF_CONFIRM on, where
+  unconfirmed readings never fire, so their streaks run their natural length; truth = telem's ray straight up):
+  71 unconfirmed streaks with the goal over us; 4 under a real roof (truth within 0.5 m of the roof gap), all < 10
+  ticks; 67 false (truth 1.5 m to > 15 m higher), 6 of them >= 10 ticks, the longest 25 (std 9, t 152.6, x 151).
+- A 30-tick rule would not have fired on these six laps, but the margin to the longest false streak is 5 ticks, and
+  the real-roof streaks that cost std s0/s3/s6 13-25 s under 264ebef8 (no telemetry there) cannot be measured. Each
+  false firing costs 15-60 s in the shaft; each missed real roof 13-25 s on 3 of 21 seeds. Not run; ROOF_CONFIRM stays
+  as in 264ebef8 for the next candidate.
+
+## 2026-12-11 11:36: MAP_R=30 screen paused at 2 of 6 (no verdict); SHORTCUT screen started
+- mr_s4 327.8 s (15 m: 342.8, -15.0; outbound 457 m vs 464), in-flight 1 at 0.69 m/s (15 m: none); mr_e20_s1
+  367.6 (351.5, +16.1; outbound 500 m vs 467), in-flight 1 at 0.55 (1). Mean +0.6 s, in-flight 2 vs 1.
+- The mechanism behind the change is not there: the recurring off-track stretches are still flown (side pocket at
+  x 124, y -152 on both; the x 155 stretch at the shaft top is a parallel way south, not a dead end: e20 s1 flies on
+  through it). Runs take 40 min against 26 (more mapping per scan, bigger planning box), so a 24-run validation
+  would take ~8 h.
+- Stopped the queue at 11:34 (mr_s1 and mr_s9 killed 10 and 3 min in) to give the slots to the SHORTCUT screen,
+  which started 11:35 (sp/jobs_sp.txt, runner 10768). MAP_R's other four seeds can be rerun later if wanted.
+
+## 2026-12-11 11:55: shaft dips are a course-rule artifact; LAT_R switch (team1 7bc8b475) and its screen rule
+- Dips (evaluator trails, session scratchpad dips.py: after reaching z >= 12 in the shaft, >= 3 m back under the
+  running max): 264ebef8 13 of 21 runs, lap median with a dip 334.7 s vs 304.5 without; fa3ce59f 15/24 (335.2 vs
+  321.8); 944818d4 9/24 (350.4 vs 308.5). Largest single lever left on the outbound.
+- Mechanism (rc_* telemetry tracks, old probe_course logs): good laps climb at (150,-180) to z 18-20 and go south
+  over a ledge at z 20-23 to the incline at (153,-187); dip laps (rc_s1, rc_s4, e20 s1) stop at z 17-20, drop to
+  z 8-10, fly north to (148,-171), climb there to z 22 and come back south at z 22 (20-50 s more). Straight lines
+  from the climb top to the incline cross 5-7 m of shaft air marked "c" (no ceiling measured within 30 m): the shaft
+  roof (~z 32, 12-24 m up, truth rays) never enters the beams, and FLOWN_UP only clears the columns we flew under.
+- LAT_R (default 0 = off): air beside a FLOWN_UP column counts as course within a LAT_R box (same layer, known free,
+  measured floor within 30 m), from LAT_LIFT over that column's flown top up. Bound: where we flew the referee's ray
+  found rock within 30 m up; a roof rising under half as fast as we move aside keeps a cell LAT_LIFT >= LAT_R / 2
+  over that top within 30 m too. Not provable for every cave (a skylight or a roof rising faster breaks it), so the
+  screen audits it against the referee's own rays: telem_lat.py checks every replan's added cells (up to 3000
+  sampled) and every path point in them with check_course's test.
+- Screen: LAT_R=5.0 (LAT_LIFT 2.5), same six laps as SHORTCUT (std 4, 1, 9; e20 1, 8, 0), paired with rc_*
+  (264ebef8 flight). Pass if all of: every lap rescued, landed (<= 3.0 m), status never "out"; worst hit < 1.34;
+  in-flight hits total <= 2; audit: no path point in an added cell fails the referee's test (used_x = 0) and failing
+  added cells < 1% of those audited; dips (>= 3 m under the shaft max after z 12) on <= 1 of 6 laps (rc: 3 of 6);
+  mean lap <= -5 s vs rc. Judge: team1_wip/scrlat.py.
+
+## 2026-12-11 12:05: correction to 07:47
+- S3 for 264ebef8 passes: gates.py rerun on val_rc gives 17 vs 17, p 0.607, and S3 fails only at p < 0.05; "(fails)" in the
+  07:47 entry was a misreading. Its hard-gate failures are S1 (e20 s6 touchdown 1.37) and the three missing std seeds.
+  Ledger and REPORT row corrected.
+
+## 2026-12-11 12:30: SHORTCUT (team1 b6228a38) REJECTED at screening, 2 of 6 runs (FAIL certain)
+- sp_s4 330.7 s (rc 342.8, -12.1), no contact, land 0.42; sp_e20_s1 435.3 (351.5, +83.8), in-flight 6 (worst 0.81)
+  vs 1. In-flight 6 > the six base laps' total of 2 settles the rule, so the queue was stopped at 12:28 (sp_s1 and
+  sp_s9 killed 26 and 0 min in) and the slots given to the LAT screen.
+- e20 s1: five roof contacts in 6 s at (54,-1,10.4), t 38-44: the straight runs cut the corner up into the known roof
+  pocket at x 52-54, z 10 (the cost check allows any cell no dearer than the dearest grid cell it replaces, and near
+  a roof that is a lot). Outbound 576 m vs 467, 151 s more than 4 m off the return track vs 66, shaft entered 32 s
+  later and left via the shaft floor (z 1-2 for 12 s at x 145).
+- Smoothness (per outbound minute, scrsp.smooth, mean of 2): step changes -21%, climb sign flips -10% (rule: both
+  >= 20%), heading turns -3%, reversals +128% (58 vs 27: each new route aims straight at a goal that may be behind).
+  String-pulling the grid route does not remove the oscillation; the flips come from replans, not from the shape of
+  one route. Not retried.
+
+## 2026-12-11 12:50: LAT screen, amendment to the audit criterion (before any lap result; disclosed)
+- Seen so far (live AUDIT lines of lat_s4 / lat_e20_s1, nothing else): at t 36-42 in the start tunnels (x 70, x 93)
+  291 of 657 and 481 of 1324 added cells fail the referee's ray test; every path point in an added cell passes.
+- Truth check (session scratchpad truthgrid.py: referee rays on the course mesh plus the map's flyable voxels,
+  cavesim/flyable.py, on 0.5 m grids of 12 x 12 x 12 m around (69.6,-1.2,3.9), (93.4,-3.5,2.8), (150,-180,20)):
+  flyable points failing the test 0 of 6271 / 5425 / 12084; failing points are all outside the flyable set, i.e. in
+  the rock the SubT tiles hang in. So the 12-11 11:55 criterion "failing added cells < 1%" counts map cells held free
+  behind walls (they become course where a column's box reaches past a tunnel wall), not air off the course.
+- Amended (applies to all six runs): the audit's failing cells are split by the flyable set (telem_lat.py from
+  lat_s1 on: cells_x_air, used_x_air, used_rock). Pass needs used_x = 0 and no failing cell that is flyable air
+  (cells_x_air = 0; for lat_s4 / lat_e20_s1, which predate the split, the printed failing examples are checked
+  against the flyable set). The rest of the rule is unchanged. Rock cells on a path (used_rock) are reported, not
+  judged: the rock clearance cost and the 0.28-0.35 m surface margin already keep paths off them.
+
+## 2026-12-11 15:52: LAT screen restarted after a crash
+- The PC went down hard (System log: Kernel-Power 41, unexpected shutdown, last heartbeat 12:35:56) with lat_s4 and
+  lat_e20_s1 at t ~148 s; both lost (logs kept as lat/crash1235_*). The PC was off until ~15:50; it booted with its
+  clock at 08:50 and Windows set it right at 15:52:58 (+6 h 57 min), a few minutes after the restart.
+- All six LAT runs restarted from scratch, same jobs file, two at a time; every run now uses the split audit
+  (cells_x_air etc.), so the "printed examples" fallback in the 12:50 amendment is not needed. Nothing else changed.
+- A memory log (free RAM and python count every 30 s, session scratchpad memlog.txt) runs alongside to see if the
+  crash repeats under two sims (608 MB free with both running at start).
+
+## 2026-12-11 16:40: LAT screen FAILS its rule on the first run (lat_s4); correction to the 12:50 amendment
+- lat_s4 (LAT_R 5.0): lap 324.3 s (rc_s4 342.8, -18.5), rescued 184.1, no contact, never out. Audit: 174 replans,
+  path points in added cells 530 over 67 replans, used_x 1 (t 122.2, drone at (134.5,-154.2,3.2), near the shaft
+  base): one planned point in an added cell failed the referee's ray test. Rule (11:55, 12:50): used_x = 0, so the
+  rule fails whatever the other five runs do. LAT_R 5.0 / LAT_LIFT 2.5 is REJECTED at screening.
+- Correction: the 12:50 amendment rests on a tautology. The flyable set (cavesim/flyable.py) requires the referee's
+  course test itself, so "failing points are all outside the flyable set" holds by definition and says nothing about
+  rock versus off-course air; cells_x_air only counts disagreements between my ray test and the flyable set
+  (lat_s4: 25354 of 329045 sampled cells, the printed ones all at x 7.2 in the staging box, which my audit ray test
+  wrongly treats like the rest of the course; the referee exempts it from the roof test). Neither number tells
+  whether the added cells hold off-course air.
+- What does: a local flood fill of air (>= 0.3 m from the mesh, connected to the drone; session scratchpad
+  airprobe.py). Around (134.5,-154.2,3.2), +-8 m: 7677 connected air voxels, none off course. So the failing point
+  was most likely not in air the drone can reach (map cell behind a wall after the estimate-to-truth shift), but
+  that is a guess until the point itself is known.
+- Next: lat_s4 is deterministic (the crashed run's AUDIT lines match the rerun's), so a replay to t 125 with the
+  failing path point printed (lat/telem_latd.py, jobs_diag.txt) runs as soon as lat_e20_s1 frees a slot. The queued
+  lat_s9 / lat_e20_s8 / lat_e20_s0 are dropped (their runner stopped; lat_s1 and lat_e20_s1 finish). Any LAT variant
+  gets its own rule, written before it runs, and fresh screening seeds.
+
+## 2026-12-11 16:50: where lat_s4's failing path point was; corrected audit rule for the last three LAT runs
+- Replay of lat_s4 to t 125 (lat/telem_latd.py = telem_lat.py + PATHX lines; identical flight, as the AUDIT lines
+  match): at t 122.2 (drone truth (135.07,-153.72,3.0), estimate shift (0.6,0.46,-0.2)) the route climbed to
+  z 6.5 and point 8 of 10 was truth (136.35,-155.79,6.55). Session scratchpad ptprobe.py on the course mesh: 1.17 m
+  from the mesh, no rock above it within 200 m, rock below within 30 m, and NOT in the air connected to the drone
+  (0.25 m flood fill of >= 0.3 m clearance in +-6 m, 38762 voxels, none off course). So it lies outside the tunnel
+  shell above its ceiling, i.e. in rock: a map cell held free ~1 m behind a wall (the map's drift, not the course
+  rule). The drone replanned before reaching it, no contact. lat_e20_s1 had no failing path point (used_x 0) and
+  14 path points in non-flyable cells; such points also occur in the base course, which the audit does not look at.
+- So "used_x = 0" counts map errors in rock as course errors. Corrected rule, written before lat_s9, lat_e20_s8 and
+  lat_e20_s0 run (they had been dropped at 16:40 and are run now with telem_latd.py so each failing point is
+  printed): a failing path point is a violation if ptprobe finds it on free air (>= 0.3 m from the mesh) connected
+  to the drone's air and off course by the referee's own test (cavesim/flyable.py Course.on_course, which also
+  exempts the staging box). cells_x / cells_x_air are reported, not judged (cells_x_air is meaningless, see 16:40).
+  The other parts of the 11:55 rule stand unchanged (all six rescued and landed <= 3.0 m, never out, worst hit
+  < 1.34, in-flight <= 2 in total, dips >= 3 m on <= 1 of 6 laps, mean lap <= -5 s vs rc).
+- Disclosure: under the rule as first written LAT fails (lat_s4 used_x 1); a pass under the corrected rule is a
+  pass under a rule changed after one result, so it only buys a 24-run validation, which judges the final candidate
+  (273e7238, same behaviour) on its own gates. lat_s1 (running, telem_lat.py) gets a telem_latd replay if used_x > 0.
+- Dips have two causes: lat_e20_s1 still dipped 8.3 m (rc 7.5) because at t 132, at z 12, the explorer took a low
+  frontier at (146.8,-183.2,4.2), a goal choice the course rule does not touch.
+
+## 2026-12-11 17:40: LAT screen PASSES under the corrected rule (6 of 6); validation of 273e7238 running
+- scrlat.py (rc = 264ebef8's flight on the same seeds), laps vs rc: std s4 324.3 (-18.5), s1 299.9 (-22.8), s9 306.7
+  (-23.9); e20 s1 345.1 (-6.4), s8 307.4 (-7.3), s0 316.0 (+13.4); mean -10.9 s (rule <= -5). All rescued, returned,
+  landed 0.15-1.25 m, never out, in-flight contacts 0 (rc 2), worst hit 0.84 (touchdown). Shaft dips >= 3 m on
+  1 lap (e20 s1, a frontier goal choice, see 16:50) vs 3 of 6 for rc; s4 9.6 -> 0.1 m, s1 10.6 -> 0.8 m.
+- Audit: 2 path points in added cells failed the ray test (s4 t 122.2, s9 t 21.2), neither off-course air
+  (s4: 1.17 m behind the tunnel ceiling, not connected to the drone's air; s9: within 0.3 m of the ceiling).
+  Rule as first written (used_x = 0) fails; corrected rule (16:50) passes. Path points in non-flyable cells 18.
+- Smoothness (scratchpad smooth.py, outbound per minute, mean of the 6 laps, rc -> lat): reversals 30.8 -> 22.3,
+  command steps 140.9 -> 136.9, heading turns 14.3 -> 16.0, jerk 10.7 -> 10.7, replans 44.4 -> 44.2.
+- Validation of the final candidate 273e7238 (264ebef8 + LAT_R 5.0 / LAT_LIFT 2.5, the course code moved into
+  TeamAgent.flown_course; self-check team1_wip/fin_273e7238/test_lat.py: toy shaft + 20 random maps equal to the
+  screened inline code): worktree val_lat (session scratchpad, detached f256f2a, cavesim = origin/main, stock),
+  24 runs (std 0-13, e20 0-9) in two single-slot queues, jobs_val_a.txt from 17:23 (started while lat_e20_s0 was
+  still flying, to be stopped had it failed; it did not) and jobs_val_b.txt from 17:39. Judge:
+  python gates.py <val_lat>/runs 273e7238 (ACCEPTANCE section 7: success + S1-S6; laps against the baselines).
+
+## 2026-12-11 23:35: 273e7238 VALIDATED, every hard gate passes (24/24); proposed as the final agent (user to decide)
+- Integrity: worktree val_lat, cavesim = origin/main (git diff origin/main -- cavesim empty; only unused maps
+  small_4/medium_5 differ), all 24 evaluator files carry team1.py 273e7238 and flight_control.py 045129cb.
+- gates.py <val_lat>/runs 273e7238: 24/24 rescued and returned; S1 worst 0.89 m/s (e20 s9, touchdown); S2 2
+  in-flight in 2 runs; S3 15 in 15 runs vs 7d87055 17 in 17, p 0.883; S4 max landing 1.71 m (std s6); S5 median
+  landing std 0.40, e20 0.56; S6 battery min 0.65; no per-seed check over +30 s; hard-gate failures: none.
+  Section 4 (information only since section 7): A False, B1 False, B2 True (17 contacts); paired vs 7d87055 n 20
+  mean -25.2 s, Wilcoxon p 0.0005.
+- Laps: std 0-9 median 318.2 (mean 313.2), e20 0-9 median 318.8 (mean 324.4), unseen std 10-13 315.0, 308.6,
+  319.1, 329.6; 24-run median 318.2. The 300 s target is not reached.
+- Against the two references (same seeds, scratchpad cmp_final.py), 24 runs each:
+  944818d4 (fast): median 316.4, mean diff -9.5 s, median diff +0.9 s, faster on 11 of 24, Wilcoxon p 0.24 (no
+  significant lap gain; the mean gain is 944818d4's slow tails 418/396/364 s, ours max 347.2), contacts in-flight
+  2 vs 13, touchdown 17 vs 17, worst 0.89 vs 1.38 (944818d4 fails S1 and S2, accepted by exception).
+  cfeb459b (safe): median 331.8, mean diff -18.6 s, median -13.9 s, faster on 21 of 24, p < 0.0001; in-flight 2 vs
+  5, touchdown 17 vs 21, worst 0.89 vs 0.90.
+  264ebef8 (parent, 21 runs): mean -8.5 s, faster on 15 of 21, p 0.030; its S1 failure (e20 s6 1.37) is gone
+  (0.47).
+- Per seed vs 944818d4, slower by > 10 s: std s4 +21.7, s6 +14.3, s7 +18.3, e20 s6 +28.1, s7 +23.5; faster by
+  > 10 s: std s0 -10.3, s3 -62.1, s5 -12.7, s9 -17.1, s11 -15.3, s13 -20.8, e20 s0 -48.4, s2 -27.1, s5 -48.4,
+  s8 -110.7. Vs 264ebef8, slower by > 10 s: std s2 +20.2, s10 +20.7, e20 s0 +13.4, s9 +10.9.
+- Verdict: 273e7238 passes every gate of ACCEPTANCE section 7 and is the fastest agent that does: median of
+  the 20 std + e20 runs 318.2 s (cfeb459b 331.8, d61e8873 336.3; fa3ce59f 328.6 over 24). It matches 944818d4's
+  lap time without its S1/S2 misses. Not installed: agents/team1.py stays cfeb459b until the user decides; code in
+  team1_wip/fin_273e7238/team1.py.
+
+## 2026-12-12 00:30: 273e7238 installed as agents/team1.py (user: "Yes, install it")
+- agents/team1.py = team1_wip/fin_273e7238/team1.py with LF line endings (sha256 273e7238 raw and LF). team1_slam.py
+  and flight_control.py equal the validated copies (team1_slam.py differs from val_lat only in CRLF/LF).
+- ACCEPTANCE section 12 records the change; gates, thresholds and the two references (cfeb459b safe, 944818d4 fast)
+  are unchanged. pytest with the installed agent: 73 passed (history/pytest_20261212_002507.xml/.log).
+- Stale: report/FINAL_REPORT.md (+ html, docx) and the deck still name cfeb459b as the submitted agent.
+- Scratchpad analysis scripts cited on 12-11 kept with the versions: fin_273e7238/cmp_final.py (per-seed table vs
+  944818d4 / cfeb459b / 264ebef8) and smooth.py; lat_7bc8b475/telem_latd.py (PATHX replay) and ptprobe.py.

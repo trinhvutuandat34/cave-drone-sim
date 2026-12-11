@@ -151,3 +151,12 @@ information, not as a gate.
   New candidates are reported against both: lap time against 944818d4, contacts and hits against cfeb459b.
 - Unchanged: the gates themselves, 7d87055 as the frozen no-SLAM baseline and the S3 reference, and agents/team1.py,
   which stays cfeb459b. 944818d4's code differs from it only by FLOWN_UP = True (team1_wip/val_fu_944818d4).
+
+## 12. Addendum 2026-12-12: 273e7238 installed as the final agent (user: "Yes, install it")
+- 273e7238 = 264ebef8 + LAT_R 5.0 / LAT_LIFT 2.5 (lineage: cfeb459b + FLOWN_UP, MAP_BRAKE 2.0, SEARCH_NEAR,
+  ROOF_CONFIRM, LAT) passed sections 1-3 and 7 on its 24-run validation (NOTES 2026-12-11 23:35): 24/24, worst hit
+  0.89 m/s, 2 in-flight contacts in 2 runs, S3 p 0.883, landing max 1.71 m, S5 0.40 / 0.56, battery min 0.65;
+  24-run median lap 318.2 s (944818d4 316.4, cfeb459b 331.8).
+- agents/team1.py is now 273e7238 and replaces cfeb459b. Unchanged: every gate and threshold, cfeb459b as the safe
+  reference and 944818d4 as the fast reference for any later candidate, 7d87055 as the frozen no-SLAM baseline and
+  the S3 reference.
