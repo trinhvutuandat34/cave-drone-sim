@@ -15,9 +15,11 @@ import analyze  # noqa: E402  (loads the flyable map once)
 
 D = analyze.D
 DR = json.load(open("report/data/analysis_drift.json"))
-NAMES = ["7d87055", "cfeb459b", "944818d4"]
-LABEL = {"7d87055": "7d87055 (no SLAM, baseline)", "cfeb459b": "cfeb459b (SLAM, submitted)", "944818d4": "944818d4 (SLAM, fastest)"}
-COL = {"7d87055": "#8a8a8a", "cfeb459b": "#1f77b4", "944818d4": "#e8710a"}
+NAMES = ["7d87055", "cfeb459b", "944818d4", "273e7238"]
+SUB = "273e7238"                       # submitted agent (agents/team1.py since 2026-12-12)
+LABEL = {"7d87055": "7d87055 (no SLAM, baseline)", "cfeb459b": "cfeb459b (SLAM, safe reference)", "944818d4": "944818d4 (SLAM, fast reference)",
+         "273e7238": "273e7238 (SLAM, submitted)"}
+COL = {"7d87055": "#8a8a8a", "cfeb459b": "#1f77b4", "944818d4": "#e8710a", "273e7238": "#7b3fa0"}
 plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False, "figure.dpi": 150})
 FIG = "report/figures/"
 
@@ -42,7 +44,7 @@ for n in NAMES:
     S[n]["unseen"] = dict(n=len(un), laps=[r["lap"] for r in un], seeds=[r["seed"] for r in un],
                           median=float(np.median([r["lap"] for r in un])) if un else None)
 base = {(k, s): l for k in ("std", "e20") for s, l in zip(S["7d87055"][k]["seeds"], S["7d87055"][k]["laps"])}
-for n in ("cfeb459b", "944818d4"):
+for n in ("cfeb459b", "944818d4", "273e7238"):
     diff = []
     for k in ("std", "e20"):
         for s, l in zip(S[n][k]["seeds"], S[n][k]["laps"]):
@@ -50,7 +52,15 @@ for n in ("cfeb459b", "944818d4"):
     diff = np.array(diff)
     S[n]["paired"] = dict(n=len(diff), mean=float(diff.mean()), median=float(np.median(diff)),
                           p_less=float(wilcoxon(diff, alternative="less").pvalue), faster=int((diff < 0).sum()))
-S["pair_cf_vs_fast"] = None
+# the submitted agent against the two SLAM references, all 24 paired runs (std 0-13, e20 0-9)
+def lapmap(n):
+    return {(r["kind"], r["seed"]): r["lap"] for r in D[n] if r["success"]}
+for ref in ("cfeb459b", "944818d4"):
+    a, b = lapmap(SUB), lapmap(ref)
+    diff = np.array([a[k] - b[k] for k in sorted(a) if k in b])
+    S["sub_vs_" + ref] = dict(n=len(diff), mean=float(diff.mean()), median=float(np.median(diff)), faster=int((diff < 0).sum()),
+                              p_less=float(wilcoxon(diff, alternative="less").pvalue))
+    print(SUB, "vs", ref, S["sub_vs_" + ref])
 json.dump(S, open("report/data/summary.json", "w"), indent=1)
 for n in NAMES:
     print(n, {k: (round(S[n][k]["median"], 1) if S[n][k].get("median") else None) for k in ("std", "e20", "unseen")}, S[n].get("paired"))
@@ -58,19 +68,19 @@ for n in NAMES:
 # ---------- F1 laps per seed
 fig, axs = plt.subplots(1, 2, figsize=(9, 3.2), sharey=True)
 for ax, kind, ttl in zip(axs, ("std", "e20"), ("Standard hint (seeds 0-9)", "20 m hint error (seeds 0-9)")):
-    w = 0.27
+    w = 0.2
     for i, n in enumerate(NAMES):
-        ax.bar(np.array(S[n][kind]["seeds"]) + (i - 1) * w, S[n][kind]["laps"], w, color=COL[n], label=LABEL[n])
+        ax.bar(np.array(S[n][kind]["seeds"]) + (i - 1.5) * w, S[n][kind]["laps"], w, color=COL[n], label=LABEL[n])
     ax.axhline(500, color="crimson", lw=1, ls="--"); ax.text(-0.4, 506, "course limit 500 s", ha="left", color="crimson", fontsize=8)
     ax.axhline(300, color="green", lw=1, ls=":"); ax.text(-0.4, 280, "team target 300 s", ha="left", color="green", fontsize=8, bbox=dict(fc="white", ec="none", pad=0.5))
     ax.set_title(ttl); ax.set_xlabel("seed"); ax.set_xticks(range(10)); ax.set_ylim(250, 540)
 axs[0].set_ylabel("lap time (s)")
 h, l = axs[0].get_legend_handles_labels()
-fig.legend(h, l, loc="lower center", ncol=3, frameon=False, fontsize=8)
+fig.legend(h, l, loc="lower center", ncol=4, frameon=False, fontsize=8)
 fig.tight_layout(rect=(0, 0.07, 1, 1)); fig.savefig(FIG + "f1_laps.png"); plt.close(fig)
 
 # ---------- F2 phases
-fig, ax = plt.subplots(figsize=(6.2, 2.6))
+fig, ax = plt.subplots(figsize=(6.2, 3.0))
 for i, n in enumerate(NAMES):
     rs = [r for k in ("std", "e20") for r in get(n, k)]
     o = np.mean([r["rescued"] for r in rs]); b = np.mean([r["lap"] - r["rescued"] for r in rs])
@@ -78,13 +88,13 @@ for i, n in enumerate(NAMES):
     ax.barh(i, b, left=o, color="#f58518", label="return and landing" if i == 0 else None)
     ax.text(o / 2, i, "%.0f s" % o, ha="center", va="center", color="white", fontsize=8)
     ax.text(o + b / 2, i, "%.0f s" % b, ha="center", va="center", color="white", fontsize=8)
-ax.set_yticks(range(3)); ax.set_yticklabels(NAMES); ax.invert_yaxis(); ax.set_xlabel("mean over the 20 runs (s)")
-ax.legend(frameon=False, fontsize=8, loc="lower right"); fig.tight_layout(); fig.savefig(FIG + "f2_phases.png"); plt.close(fig)
+ax.set_yticks(range(len(NAMES))); ax.set_yticklabels(NAMES); ax.invert_yaxis(); ax.set_xlabel("mean over the 20 runs (s)")
+ax.legend(frameon=False, fontsize=8, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2); fig.tight_layout(); fig.savefig(FIG + "f2_phases.png"); plt.close(fig)
 
-# ---------- F3 route (cfeb459b, std 0-9) top and side
+# ---------- F3 route (submitted agent, std 0-9) top and side
 fig, axs = plt.subplots(1, 2, figsize=(9, 3.4), gridspec_kw=dict(width_ratios=[1.1, 1]))
 ax, ax2 = axs
-for r in get("cfeb459b", "std"):
+for r in get(SUB, "std"):
     P = analyze.per_run(r)
     tr = P["tr"]; res = P["phase"] == 0
     ax.plot(tr[res, 0], tr[res, 1], color="#1f77b4", lw=0.6, alpha=0.6)
@@ -93,16 +103,16 @@ ax.plot([], [], color="#1f77b4", label="outbound"); ax.plot([], [], color="#e871
 ax.scatter([0], [0], c="k", s=25, zorder=5); ax.annotate("base", (0, 0), (6, 12), fontsize=8)
 ax.scatter([150], [-237.3], marker="*", c="crimson", s=70, zorder=5); ax.annotate("survivor", (150, -237.3), (95, -228), fontsize=8)
 ax.set_aspect("equal"); ax.set_xlabel("x (m)"); ax.set_ylabel("y (m)"); ax.set_title("Top view, standard seeds 0-9"); ax.legend(frameon=False, fontsize=8, loc="center left", bbox_to_anchor=(0.0, 0.8))
-r = get("cfeb459b", "std", 3, 3)[0]; P = analyze.per_run(r)
+r = get(SUB, "std", 3, 3)[0]; P = analyze.per_run(r)
 along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P["tr"], axis=0), axis=1))]
 ax2.fill_between(along, P["floor"], P["ceil"], color="#dddddd", label="flyable space")
 ax2.plot(along, P["tr"][:, 2], color="#1f77b4", lw=1.2, label="drone height")
 ir = int(P["tres"] / 0.5); ax2.axvline(along[ir], color="crimson", lw=0.8, ls="--"); ax2.text(along[ir] + 8, 3, "rescue %.0f s" % P["tres"], color="crimson", fontsize=8)
-ax2.set_xlabel("distance flown (m)"); ax2.set_ylabel("z (m)"); ax2.set_title("Side view, seed 3 (cfeb459b)"); ax2.legend(frameon=False, fontsize=8, loc="upper right")
+ax2.set_xlabel("distance flown (m)"); ax2.set_ylabel("z (m)"); ax2.set_title("Side view, seed 3 (%s)" % SUB); ax2.legend(frameon=False, fontsize=8, loc="upper right")
 fig.tight_layout(); fig.savefig(FIG + "f3_route.png"); plt.close(fig)
 
 # ---------- F4 drift over time (median across runs, 10 s bins)
-fig, axs = plt.subplots(1, 3, figsize=(9.4, 2.9), sharey=True)
+fig, axs = plt.subplots(1, 4, figsize=(10.4, 2.9), sharey=True)
 for ax, n in zip(axs, NAMES):
     W = DR[n]["windows"]
     t = np.array([w["t"] for w in W]); raw = np.array([w["drift"] for w in W]); dc = np.array([w["dc"] for w in W])
@@ -117,7 +127,7 @@ fig.tight_layout(); fig.savefig(FIG + "f4_drift_time.png"); plt.close(fig)
 # ---------- F5 speed bins
 bins = [0, 1.5, 2.0, 2.5, 2.9, 3.1]; names = ["<1.5", "1.5-2", "2-2.5", "2.5-2.9", "2.9-3"]
 fig, axs = plt.subplots(1, 2, figsize=(9, 3))
-x = np.arange(len(names)); w = 0.27
+x = np.arange(len(names)); w = 0.2
 stats = {}
 for i, n in enumerate(NAMES):
     W = DR[n]["windows"]
@@ -128,7 +138,7 @@ for i, n in enumerate(NAMES):
         s = m & (sp >= lo) & (sp < hi)
         g.append(1000 * np.median(dd[s] / dist[s])); c.append(np.median(dc[s])); cnt.append(int(s.sum()))
     stats[n] = dict(growth=g, corrected=c, n=cnt, corr_speed_growth=float(np.corrcoef(sp[m], dd[m] / dist[m])[0, 1]))
-    axs[0].bar(x + (i - 1) * w, g, w, color=COL[n], label=n); axs[1].bar(x + (i - 1) * w, c, w, color=COL[n])
+    axs[0].bar(x + (i - 1.5) * w, g, w, color=COL[n], label=n); axs[1].bar(x + (i - 1.5) * w, c, w, color=COL[n])
 for ax in axs:
     ax.set_xticks(x); ax.set_xticklabels(names); ax.set_xlabel("mean speed in a 10 s window (m/s)")
 axs[0].set_ylabel("raw odometry growth (mm per m flown)"); axs[1].set_ylabel("corrected-frame error (m)")
@@ -137,9 +147,9 @@ axs[0].set_title("Raw odometry error added per metre"); axs[1].set_title("Error 
 fig.tight_layout(); fig.savefig(FIG + "f5_speed_error.png"); plt.close(fig)
 json.dump(stats, open("report/data/speed_bins.json", "w"), indent=1)
 
-# ---------- F6 altitude: heights above floor and below ceiling, outbound vs return (cfeb459b, all runs)
+# ---------- F6 altitude: heights above floor and below ceiling, outbound vs return (submitted agent, all runs)
 hs = {0: [], 1: []}; hcs = {0: [], 1: []}
-for r in D["cfeb459b"]:
+for r in D[SUB]:
     if not r["success"]:
         continue
     P = analyze.per_run(r); ok = ~np.isnan(P["floor"]) & (P["t"] > 12)
@@ -160,7 +170,7 @@ ALT = dict(out_h=float(np.median(hs[0])), ret_h=float(np.median(hs[1])), out_hc=
 # ---------- F7 slope descent: 5 s windows where the floor falls >= 1.5 m
 fig, ax = plt.subplots(figsize=(4.6, 3.6))
 pts = {0: [], 1: []}
-for r in D["cfeb459b"]:
+for r in D[SUB]:
     if not r["success"]:
         continue
     P = analyze.per_run(r); fl = analyze.smooth(P["floor"], 3); z = P["tr"][:, 2]; w = 10

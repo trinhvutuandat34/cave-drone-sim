@@ -20,7 +20,7 @@ const THEME = {
     hlink: "1F5FA8", folHlink: "6B4E8A",
   },
 };
-const HEX = { grey: "8A8F94", blue: "1F77B4", orange: "E8710A", dorange: "B85C00", teal: "2F7F86", ink: "1B242C", mute: "2E3A45", grid: "D9DEE3" };
+const HEX = { grey: "8A8F94", blue: "1F77B4", orange: "E8710A", purple: "7B3FA0", dorange: "B85C00", teal: "2F7F86", ink: "1B242C", mute: "2E3A45", grid: "D9DEE3" };
 
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE"; // 13.333 x 7.5
@@ -89,27 +89,28 @@ pres.addSection({ title: "Opening" });
   image(s, path.join(ROOT, "report", "slides", "title_art.png"), 8.6, 0.55, 4.1, 6.4, "Route art", "Top view of ten flights from the base to the survivor");
   text(s, "TEAM 1  |  rescue_easy  |  2026-12-21", M, 1.3, 7.4, 0.4, { fontSize: 14, color: C.accent1, bold: true });
   text(s, "A cave rescue drone with SLAM", M, 1.9, 7.6, 1.9, { fontSize: 46, bold: true, color: C.background1, fontFace: THEME.headFontFace, valign: "top" });
-  text(s, "From LiDAR sweep to a 329 s lap: how the agent maps, flies and lands, and what the data says about speed, altitude and slopes.", M, 4.0, 7.2, 1.3, { fontSize: 20, color: C.background2 });
+  text(s, "From LiDAR sweep to a 318 s lap: how the agent maps, flies and lands, and what the data says about speed, altitude and slopes.", M, 4.0, 7.2, 1.3, { fontSize: 20, color: C.background2 });
   text(s, "Course asks: lap under 500 s, SLAM in the agent.", M, 5.7, 7.2, 0.4, { fontSize: 16, color: C.accent1 });
-  s.addNotes("Opening. Course requirement: rescue lap under 500 s on the easy map, with SLAM in the agent. We submit agent cfeb459b. The picture on the right is ten real flights: amber is the way in, teal the way back, white dot is the base, red star the survivor, about 280 m away.");
+  s.addNotes("Opening. Course requirement: rescue lap under 500 s on the easy map, with SLAM in the agent. We submit agent 273e7238. The picture on the right is ten of its real flights: amber is the way in, teal the way back, white dot is the base, red star the survivor, about 280 m away.");
 }
 // 2 at a glance
 {
   const s = titled("Opening", "LIGHT", "24 of 24 runs rescued the survivor and landed");
   const w = 2.85, g = (CW - 4 * w) / 3, y = 1.65, h = 2.1;
   chip(s, "24 / 24", "validation runs succeeded (10 standard, 10 with 20 m hint error, 4 unseen seeds)", M, y, w, h, "Stat runs");
-  chip(s, "329 s", "median lap, standard hint. 341 s with a 20 m error", M + (w + g), y, w, h, "Stat lap");
-  chip(s, "418 s", "slowest of all 68 runs we report. Limit is 500 s", M + 2 * (w + g), y, w, h, "Stat slowest");
-  chip(s, "0.90 m/s", "worst rock hit. The frame breaks at 2.0 m/s", M + 3 * (w + g), y, w, h, "Stat hit");
+  chip(s, "318 s", "median lap, standard hint. 319 s with a 20 m error", M + (w + g), y, w, h, "Stat lap");
+  chip(s, "347 s", "slowest of its 24 runs. Limit is 500 s", M + 2 * (w + g), y, w, h, "Stat slowest");
+  chip(s, "0.89 m/s", "worst rock hit. The frame breaks at 2.0 m/s", M + 3 * (w + g), y, w, h, "Stat hit");
   card(s, M, 4.1, CW, 2.5, "Agents panel");
-  text(s, "Three agents compared on the same seeds", M + 0.3, 4.25, 6, 0.4, { fontSize: 18, bold: true });
+  text(s, "Four agents compared on the same seeds", M + 0.3, 4.25, 6, 0.4, { fontSize: 18, bold: true });
   s.addTable([
     [{ text: "agent", options: { bold: true } }, { text: "SLAM", options: { bold: true } }, { text: "role", options: { bold: true } }, { text: "median lap std / e20", options: { bold: true } }],
-    ["cfeb459b", "yes", "submitted: passes every safety gate", "328.8 / 340.9 s"],
-    ["944818d4", "yes", "fastest variant: fails two of our gates", "310.1 / 329.7 s"],
+    ["273e7238", "yes", "submitted: passes every safety gate", "318.2 / 318.8 s"],
+    ["cfeb459b", "yes", "safe reference: passes every gate, slower", "328.8 / 340.9 s"],
+    ["944818d4", "yes", "fast reference: fails two of our gates", "310.1 / 329.7 s"],
     ["7d87055", "no", "earlier baseline, comparison only", "320.6 / 348.8 s"],
-  ], { x: M + 0.3, y: 4.75, w: CW - 0.6, colW: [1.7, 1.0, 5.3, 3.53], fontSize: 14, color: HEX.ink, border: { type: "solid", color: HEX.grid, pt: 0.75 }, rowH: 0.42, valign: "middle" });
-  s.addNotes("Headline numbers. 68 validation runs in total: our 24 for cfeb459b, 24 for the fast variant 944818d4, 20 for the older no-SLAM baseline 7d87055. Every run succeeded. The slowest took 418 s against the 500 s limit. The worst single rock hit was 0.90 m/s for the submitted agent; a frame breaks at 2.0 m/s. We did not reach our own target of a median under 300 s.");
+  ], { x: M + 0.3, y: 4.7, w: CW - 0.6, colW: [1.7, 1.0, 5.3, 3.53], fontSize: 14, color: HEX.ink, border: { type: "solid", color: HEX.grid, pt: 0.75 }, rowH: 0.36, valign: "middle" });
+  s.addNotes("Headline numbers for the submitted agent 273e7238: 24 of 24 validation runs succeeded, median 318.2 s with the exact hint and 318.8 s with a 20 m error, slowest 347 s against the 500 s limit, worst rock hit 0.89 m/s where a frame breaks at 2.0 m/s. We compare four agents on the same seeds, 92 runs in all: cfeb459b, the safe reference we submitted until December 12; 944818d4, the fast reference, which fails two of our gates; and 7d87055, the older agent without SLAM. Every one of the 92 runs succeeded. We did not reach our own target of a median under 300 s.");
 }
 // 3 task
 {
@@ -120,7 +121,7 @@ pres.addSection({ title: "Opening" });
   chip(s, "0 or 20 m", "error on the survivor hint we are given", M + 2 * (w + g), y, w, h, "Stat hint");
   image(s, FIG("f3_route.png"), M, 2.9, CW, 3.15, "Route figure", "Top view of ten routes and a side view of one flight");
   text(s, "Success: reach within 3 m with a clear line of sight, then land within 3 m of the base. Noise on odometry, LiDAR dropouts, rotor dust, wall turbulence and ceiling pull are all simulated.", M, 6.15, CW, 0.75, { fontSize: 14, color: C.text2 });
-  s.addNotes("The map is a DARPA SubT cave tile world. Base at the origin, survivor at x 150, y minus 237, z 20. The route is a long narrow tunnel system, then a vertical shaft of about 18 m. Left figure: ten standard-hint flights, blue out, orange back. Right figure: height along one flight against the flyable space; the shaft climb sits between 380 and 430 m of flight. The agent only sees IMU, LiDAR, a down range finder, GPS outside, a survivor detector and the hint. We used the instructor's unmodified simulator.");
+  s.addNotes("The map is a DARPA SubT cave tile world. Base at the origin, survivor at x 150, y minus 237, z 20. The route is a long narrow tunnel system, then a vertical shaft of about 18 m. Left figure: ten standard-hint flights of the submitted agent, blue out, orange back. Right figure: height along one flight against the flyable space; the shaft climb sits between 330 and 350 m of flight. The agent only sees IMU, LiDAR, a down range finder, GPS outside, a survivor detector and the hint. We used the instructor's unmodified simulator.");
 }
 // 4 architecture
 pres.addSection({ title: "Method" });
@@ -158,7 +159,7 @@ pres.addSection({ title: "Method" });
   });
   arrow(pres.shapes.UP_ARROW, cx[2] + bw / 2 - 0.16, ry[1] + bh + 0.06, 0.32, sy - ry[1] - bh - 0.12, "Arrow 6");
   const x = 8.7, w = 4.03;
-  const rows = [["Sense", "LiDAR lite 16 x 256 at 10 Hz, IMU, range, GPS"], ["Localise", "pose-graph SLAM corrects odometry"], ["Map and plan", "occupancy grid, frontier goal, clearance path"], ["Fly", "speed is the smallest of five caps"]];
+  const rows = [["Sense", "LiDAR lite 16 x 256 at 10 Hz, IMU, range, GPS"], ["Localise", "pose-graph SLAM corrects odometry"], ["Map and plan", "occupancy grid, frontier goal, clearance path"], ["Fly", "speed is the smallest of six caps"]];
   rows.forEach((r, i) => {
     const y = 1.6 + i * 1.3;
     badge(s, i + 1, x, y + 0.05, "Badge " + (i + 1));
@@ -211,24 +212,25 @@ pres.addSection({ title: "Method" });
 }
 // 7 SLAM result
 {
-  const s = titled("Method", "LIGHT", "SLAM cuts the worst map error by two thirds");
-  image(s, FIG("f4_drift_time.png"), M, 1.5, CW, 3.55, "Drift figure", "Median position error over time, raw odometry and corrected frame, three agents");
+  const s = titled("Method", "LIGHT", "SLAM halves the map error at rescue and fixes the landing");
+  image(s, FIG("f4_drift_time.png"), M, 1.5, CW, 3.55, "Drift figure", "Median position error over time, raw odometry and corrected frame, four agents");
   const w = 3.9, g = (CW - 3 * w) / 2, y = 5.2, h = 1.65;
-  chip(s, "9.5 to 3.1 m", "worst corrected error at rescue, without and with SLAM", M, y, w, h, "Stat rescue");
-  chip(s, "1.0 to 0.07 m", "worst corrected error at landing", M + w + g, y, w, h, "Stat landing");
-  chip(s, "about 1.5 m", "error at rescue with SLAM: the outbound leg gets little help", M + 2 * (w + g), y, w, h, "Stat outbound");
-  s.addNotes("Grey is raw odometry, the coloured line is the frame the agent works in. Without SLAM, left, the corrected frame equals odometry until the return. With SLAM the outbound error stays around 1.5 m at rescue, because position along a featureless tunnel still drifts until a loop closes. On the way home loop closures and the anchor near the base pull the error to a few centimetres. The worst case without SLAM was standard seed 2 with 9.5 m: the exact hint fell inside rock, and the agent only found the survivor through a 30 s fallback rule; lap 391.7 s. With SLAM that seed took 311.3 s. Six of the 24 cfeb459b runs have no archived progress log, so these error numbers use 18 of them.");
+  chip(s, "2.3 to 1.2 m", "median corrected error at rescue, without SLAM and submitted agent", M, y, w, h, "Stat outbound");
+  chip(s, "9.5 to 4.9 m", "worst corrected error at rescue (3.1 m for cfeb459b)", M + w + g, y, w, h, "Stat rescue");
+  chip(s, "1.0 to 0.09 m", "worst corrected error at landing", M + 2 * (w + g), y, w, h, "Stat landing");
+  s.addNotes("Grey is raw odometry, the coloured line is the frame the agent works in. Without SLAM, left, the corrected frame equals odometry until the return. With SLAM the outbound error stays between 1 and 1.5 m at rescue, because position along a featureless tunnel still drifts until a loop closes. On the way home loop closures and the anchor near the base pull the error to a few centimetres, under 0.1 m in every SLAM run we have logs for. The worst case without SLAM was standard seed 2 with 9.5 m: the exact hint fell inside rock, and the agent only found the survivor through a 30 s fallback rule; lap 391.7 s. With SLAM that seed took 311 to 318 s. Be honest about one thing: the submitted agent's worst case at rescue, 4.9 m on standard seed 13, is larger than the references' 3.1 and 3.3 m; the correction was worse than raw odometry at that moment, the run still succeeded, and we have not traced why. Six of the 24 cfeb459b runs have no archived progress log, so its numbers use 18 runs.");
 }
 // 8 results
 pres.addSection({ title: "Results" });
 {
-  const s = titled("Results", "LIGHT", "Median lap is 329 s against a 500 s limit");
+  const s = titled("Results", "LIGHT", "Median lap is 318 s against a 500 s limit");
   s.addChart(pres.charts.BAR, [
     { name: "7d87055 (no SLAM)", labels: ["Standard hint", "20 m hint error"], values: [320.6, 348.8] },
-    { name: "cfeb459b (submitted)", labels: ["Standard hint", "20 m hint error"], values: [328.8, 340.9] },
-    { name: "944818d4 (fastest)", labels: ["Standard hint", "20 m hint error"], values: [310.1, 329.7] },
+    { name: "cfeb459b (safe ref.)", labels: ["Standard hint", "20 m hint error"], values: [328.8, 340.9] },
+    { name: "944818d4 (fast ref.)", labels: ["Standard hint", "20 m hint error"], values: [310.1, 329.7] },
+    { name: "273e7238 (submitted)", labels: ["Standard hint", "20 m hint error"], values: [318.2, 318.8] },
   ], {
-    x: M, y: 1.5, w: 7.6, h: 5.3, barDir: "col", barGrouping: "clustered", chartColors: [HEX.grey, HEX.blue, HEX.orange],
+    x: M, y: 1.5, w: 7.6, h: 5.3, barDir: "col", barGrouping: "clustered", chartColors: [HEX.grey, HEX.blue, HEX.orange, HEX.purple],
     showTitle: true, title: "Median lap time over seeds 0-9 (s). Axis top = 500 s limit", titleFontSize: 14, titleColor: HEX.ink, titleFontFace: "+mn-lt",
     showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 12, dataLabelColor: HEX.ink, dataLabelFormatCode: "0.0", dataLabelFontFace: "+mn-lt",
     valAxisMinVal: 0, valAxisMaxVal: 500, valAxisMajorUnit: 100, valAxisLabelFontSize: 12, valAxisLabelColor: HEX.mute, valAxisLabelFontFace: "+mn-lt",
@@ -238,39 +240,64 @@ pres.addSection({ title: "Results" });
   card(s, 8.5, 1.5, 4.23, 5.3, "Reading panel");
   text(s, "Reading the chart", 8.8, 1.7, 3.7, 0.4, { fontSize: 20, bold: true });
   text(s, bullets([
-    "cfeb459b is 6.8 s faster than the no-SLAM baseline on average (Wilcoxon p 0.31)",
-    "944818d4 is 15.1 s faster (p 0.14)",
-    "Neither is significant over 20 paired seeds",
-    "SLAM was required, so it is not a lap-time trade: it fixes the map error",
+    "273e7238 is 25.2 s faster than the no-SLAM baseline (Wilcoxon p 0.0005)",
+    "18.6 s faster than cfeb459b over 24 runs (p < 0.0001)",
+    "Same speed as 944818d4: median difference +0.9 s (p 0.24)",
+    "The references' gains over the baseline were not significant (p 0.31, 0.14)",
   ]), 8.8, 2.3, 3.65, 4.3, { fontSize: 16 });
-  s.addNotes("Medians over seeds 0 to 9, standard hint and 20 m hint error. All three are far under the 500 s limit. Against the no-SLAM baseline the paired lap differences are small and not significant: minus 6.8 s with p 0.31 for the submitted agent, minus 15.1 s with p 0.14 for the fast variant, over 20 paired seeds. Be honest about it: SLAM is required by the course, and what it buys is a smaller worst-case map error and the landing, not a faster lap. Per-seed laps are in the backup slides.");
+  s.addNotes("Medians over seeds 0 to 9, standard hint and 20 m hint error. All four are far under the 500 s limit. Unlike the two references, the submitted agent is measurably faster than the no-SLAM baseline: minus 25.2 s on average over 20 paired seeds, faster on 15 of them, one-sided Wilcoxon p 0.0005. Over all 24 paired runs it is 18.6 s faster than cfeb459b, faster on 21 of 24. Against the fast reference 944818d4 it is the same speed: the mean difference is minus 9.5 s only because 944818d4 has slow tails of 418 and 396 s; the median difference is plus 0.9 s, p 0.24. The two references were not significantly faster than the baseline. Per-seed laps are in the backup slides.");
 }
 // 9 safety
 {
-  const s = titled("Results", "LIGHT", "The fast variant buys 15 s and costs safety");
-  const w = 3.5, y = 1.5, h = 5.3;
+  const s = titled("Results", "LIGHT", "The submitted agent: the fast lap without the contacts");
+  const w = 2.6, y = 1.5, h = 5.3;
   const col = (x, name, color, rows, nm) => {
     card(s, x, y, w, h, "Card " + name);
-    text(s, name, x + 0.25, y + 0.2, w - 0.5, 0.45, { fontSize: 22, bold: true, color });
+    text(s, name, x + 0.2, y + 0.2, w - 0.4, 0.45, { fontSize: 22, bold: true, color });
     rows.forEach((r, i) => {
-      text(s, r[0], x + 0.25, y + 0.95 + i * 1.07, w - 0.5, 0.35, { fontSize: 13, color: C.text2 });
-      text(s, r[1], x + 0.25, y + 1.3 + i * 1.07, w - 0.5, 0.55, { fontSize: 22, bold: true });
+      text(s, r[0], x + 0.2, y + 0.95 + i * 1.07, w - 0.4, 0.35, { fontSize: 13, color: C.text2 });
+      text(s, r[1], x + 0.2, y + 1.3 + i * 1.07, w - 0.4, 0.55, { fontSize: 19, bold: true });
     });
   };
-  col(M, "cfeb459b", C.accent3, [["median lap, 20 runs", "331.8 s"], ["in-flight contacts", "4 in 4 runs"], ["worst single hit", "0.90 m/s"], ["our six safety gates", "all pass"]]);
-  col(M + w + 0.25, "944818d4", C.accent4, [["median lap, 20 runs", "316.3 s"], ["in-flight contacts", "13 in 8 runs"], ["worst single hit", "1.38 m/s"], ["our six safety gates", "S1 and S2 fail"]]);
+  col(M, "273e7238", HEX.purple, [["median lap, 20 runs", "318.2 s"], ["in-flight contacts", "2 in 2 runs"], ["worst single hit", "0.89 m/s"], ["our six safety gates", "all pass"]]);
+  col(M + w + 0.2, "cfeb459b", C.accent3, [["median lap, 20 runs", "331.8 s"], ["in-flight contacts", "4 in 4 runs"], ["worst single hit", "0.90 m/s"], ["our six safety gates", "all pass"]]);
+  col(M + 2 * (w + 0.2), "944818d4", C.accent4, [["median lap, 20 runs", "316.3 s"], ["in-flight contacts", "13 in 8 runs"], ["worst single hit", "1.38 m/s"], ["our six safety gates", "S1, S2 fail"]]);
   s.addChart(pres.charts.BAR, [
-    { name: "Outbound to rescue", labels: ["7d87055", "cfeb459b", "944818d4"], values: [206, 204, 196] },
-    { name: "Return and landing", labels: ["7d87055", "cfeb459b", "944818d4"], values: [138, 134, 133] },
+    { name: "Outbound to rescue", labels: ["7d87055", "cfeb459b", "944818d4", "273e7238"], values: [206, 204, 196, 186] },
+    { name: "Return and landing", labels: ["7d87055", "cfeb459b", "944818d4", "273e7238"], values: [138, 134, 133, 133] },
   ], {
-    x: 8.1, y: 1.5, w: 4.63, h: 5.3, barDir: "bar", barGrouping: "stacked", chartColors: [HEX.blue, HEX.dorange],
+    x: 8.95, y: 1.5, w: 3.78, h: 5.3, barDir: "bar", barGrouping: "stacked", chartColors: [HEX.blue, HEX.dorange],
     showTitle: true, title: "Where the time goes (mean s, 20 runs)", titleFontSize: 14, titleColor: HEX.ink, titleFontFace: "+mn-lt",
     showValue: true, dataLabelPosition: "ctr", dataLabelFontSize: 14, dataLabelColor: "FFFFFF", dataLabelFormatCode: "0", dataLabelFontFace: "+mn-lt",
     valAxisMinVal: 0, valAxisMaxVal: 400, valAxisMajorUnit: 100, valAxisLabelFontSize: 12, valAxisLabelColor: HEX.mute, valAxisLabelFontFace: "+mn-lt",
     catAxisLabelFontSize: 14, catAxisLabelColor: HEX.ink, catAxisLabelFontFace: "+mn-lt", catAxisOrientation: "maxMin", valGridLine: { color: HEX.grid, size: 0.75 }, catGridLine: { style: "none" },
     showLegend: true, legendPos: "b", legendFontSize: 12, legendColor: HEX.ink, legendFontFace: "+mn-lt",
   });
-  s.addNotes("We fixed the acceptance gates before the SLAM tests: every seed succeeds, no hit of 1.34 m/s or more, at most 9 in-flight contacts in 8 runs, touchdown contacts not significantly above the baseline, landing within 3 m, battery at least 0.55. cfeb459b passes all of them. 944818d4 is one constant away from it (FLOWN_UP) and about 15 s faster in median, but one hit reached 1.38 m/s in a low pocket next to the shaft floor, and it had 13 in-flight contacts in 8 runs. We accepted it as the fastest reference by exception and kept the misses on record. Right chart: outbound takes about 200 s, return and landing about 135 s. The return is almost the same every seed: 360 m at 2.7 m/s against the 3 m/s cap.");
+  s.addNotes("We fixed the acceptance gates before the SLAM tests: every seed succeeds, no hit of 1.34 m/s or more, at most 9 in-flight contacts in 8 runs, touchdown contacts not significantly above the baseline, landing within 3 m, battery at least 0.55. The submitted agent 273e7238 and cfeb459b pass all of them. 944818d4 is one constant away from cfeb459b (FLOWN_UP) and about 15 s faster in median, but one hit reached 1.38 m/s in a low pocket next to the shaft floor, and it had 13 in-flight contacts in 8 runs; we kept it as the fast reference by exception. 273e7238 has 944818d4's lap time with 2 in-flight contacts and a worst hit of 0.89 m/s. Right chart: the return is the same for every agent, about 133 to 138 s, 360 m at 2.7 m/s against the 3 m/s cap. The whole gain is on the outbound leg: 186 s against 204 s for cfeb459b. The next slide shows where.");
+}
+// 9b what changed: five screened changes and the shaft
+{
+  const s = titled("Results", "LIGHT", "Where the 18 s come from: five changes and the shaft");
+  const ch = [
+    ["FLOWN_UP", "Cells straight above a flown cell, up to the next rock, count as course: climb the shaft you are in"],
+    ["LAT", "From 2.5 m over a flown column, free cells up to 5 m aside count too: cross to the ledge"],
+    ["MAP_BRAKE", "In a steep climb, brake for rock the map holds 2 m ahead, where the LiDAR is blind"],
+    ["ROOF_CONFIRM", "A roof drops a goal only if the map holds rock within 1 m over the gap"],
+    ["SEARCH_NEAR", "With a hint error, 30 s near the hint also starts the search"],
+  ];
+  const w = 2.3, g = (CW - 5 * w) / 4, y = 1.5, h = 2.75;
+  ch.forEach((c, i) => {
+    const x = M + i * (w + g);
+    card(s, x, y, w, h, "Change " + c[0]);
+    text(s, c[0], x + 0.2, y + 0.18, w - 0.4, 0.4, { fontSize: 16, bold: true, color: HEX.purple });
+    text(s, c[1], x + 0.2, y + 0.65, w - 0.4, 2.0, { fontSize: 14 });
+  });
+  const cw = 3.9, cg = (CW - 3 * cw) / 2, cy = 4.45, chh = 1.6;
+  chip(s, "132 s", "the three SLAM agents reach the foot of the shaft together (mean of 20 runs)", M, cy, cw, chh, "Stat shaft enter");
+  chip(s, "21 vs 27.5 s", "to climb the shaft, 273e7238 against cfeb459b", M + cw + cg, cy, cw, chh, "Stat climb");
+  chip(s, "33 vs 44 s", "from the top of the shaft to the survivor", M + 2 * (cw + cg), cy, cw, chh, "Stat top");
+  text(s, "Each change was screened alone on paired seeds against its parent; the result was validated on 24 runs. LAT's parent 264ebef8 hit rock at 1.37 m/s on one seed; with LAT that seed's worst hit was 0.47 m/s.", M, 6.2, CW, 0.7, { fontSize: 14, color: C.text2 });
+  s.addNotes("The submitted agent is cfeb459b plus five changes, each screened alone on paired seeds before it was kept. FLOWN_UP: cells straight above a cell the drone has flown, up to the next rock, count as part of the course in rescue planning; the referee's course test casts rays up and down, and these cells pass it. LAT: from 2.5 m above the top of such a column, known free cells up to 5 m to the side count too, so a climb can cross over to a ledge without dropping back under an overhang it has seen. MAP_BRAKE brakes in a steep climb for rock the map already holds, where the props hide it from the LiDAR. ROOF_CONFIRM stops steep shaft walls reading as a roof. SEARCH_NEAR starts the search near an inexact hint after 30 s. The numbers: the three SLAM agents reach the foot of the shaft at about 132 s. The submitted agent climbs it in 21 s against 27.5 s for cfeb459b and needs 33 s from the top to the survivor against 44 s. That is the 18 s. One caveat we disclose: our audit of the LAT screen first used a test that could not fail, then flagged rock behind a tunnel ceiling; we corrected it after the first result, wrote that down, and let the 24-run validation decide.");
 }
 // 10 Q1 speed vs error
 pres.addSection({ title: "The four questions" });
@@ -278,10 +305,10 @@ pres.addSection({ title: "The four questions" });
   const s = titled("The four questions", "LIGHT", "Speed against mapping error: speed was not the cost");
   image(s, FIG("f5_speed_error.png"), M, 1.5, 8.2, 2.75, "Speed figure", "Odometry error per metre and corrected error by speed bin");
   card(s, 9.1, 1.5, 3.63, 2.75, "Card finding");
-  text(s, "Raw error per metre rises with speed, but the scatter is large (r 0.13 or less). Error after correction is lowest in the fast windows.", 9.3, 1.65, 3.25, 2.5, { fontSize: 15 });
+  text(s, "Raw error per metre rises with speed for the references, not for 273e7238 (r 0.13 or less). Error after correction is lowest in the fast windows.", 9.3, 1.65, 3.25, 2.5, { fontSize: 15 });
   const w = 3.9, g = (CW - 3 * w) / 2, y = 4.5, h = 2.3;
   const cards = [
-    ["The agent", "Flies at the 3 m/s cap and slows only for rock: clearance cap, tube brake, closing brake, 1.5 m/s blind climb. No cap reads mapping error."],
+    ["The agent", "Flies at the 3 m/s cap and slows only for rock: clearance cap, tube and closing brakes, 1.5 m/s blind climb, map brake. No cap reads mapping error."],
     ["Why speed is cheap here", "Odometry noise accrues per metre, not per second. LiDAR smear (0.3 m per sweep at 3 m/s) is removed by deskewing."],
     ["Why slow is costly", "At 2 m/s the 360 m return takes 180 s, not 133 s. The price of speed is control safety, not map error."],
   ];
@@ -291,15 +318,15 @@ pres.addSection({ title: "The four questions" });
     text(s, c[0], x + 0.25, y + 0.18, w - 0.5, 0.4, { fontSize: 18, bold: true });
     text(s, c[1], x + 0.25, y + 0.68, w - 0.5, 1.55, { fontSize: 14 });
   });
-  s.addNotes("Professor's question: fast flight may give a bigger mapping error, slow flight is accurate but too slow, so go fast where there are few obstacles. In this simulator the odometry position noise accumulates per metre flown, not per second; only the heading random walk grows with time, so slower flight adds drift. What grows with speed is LiDAR smear, about 0.3 m per sweep at 3 m/s, and the SLAM front end removes it by deskewing. Data from 10 s windows: raw odometry error added per metre is higher in fast windows, but the correlation is weak, and the likely reason is route: the drone is fastest in long smooth tunnels, which are degenerate for scan matching. We did not separate the two. The error left after correction is lowest in the fast windows, mostly on the return after loop closures. Across whole runs mean speed and final error are unrelated. So the agent flies at the cap and slows only for rock, which matches go fast where there are few obstacles. Association, not a controlled test.");
+  s.addNotes("Professor's question: fast flight may give a bigger mapping error, slow flight is accurate but too slow, so go fast where there are few obstacles. In this simulator the odometry position noise accumulates per metre flown, not per second; only the heading random walk grows with time, so slower flight adds drift. What grows with speed is LiDAR smear, about 0.3 m per sweep at 3 m/s, and the SLAM front end removes it by deskewing. Data from 10 s windows: for the two references raw odometry error added per metre is higher in fast windows; for the submitted agent it is not, 2.2 mm per metre at 2.9 m/s and above. The correlation is weak either way, and the likely reason is route: the drone is fastest in long smooth tunnels, which are degenerate for scan matching. We did not separate the two. The error left after correction is lowest in the fast windows, mostly on the return after loop closures. Across whole runs mean speed and final error are unrelated. So the agent flies at the cap and slows only for rock, which matches go fast where there are few obstacles. Association, not a controlled test.");
 }
 // 11 Q2 altitude
 {
-  const s = titled("The four questions", "LIGHT", "Altitude: the drone flies mid-passage, 3.5 m up");
+  const s = titled("The four questions", "LIGHT", "Altitude: the drone flies mid-passage, 3.6 m up");
   image(s, FIG("f6_height.png"), M, 1.5, 8.2, 2.65, "Height figure", "Histograms of height above floor and room below ceiling");
   const cx = 9.1, cw = 3.63;
-  chip(s, "3.5 m", "median height above the floor (10th to 90th percentile 1.4 to 6.7 m)", cx, 1.5, cw, 1.3, "Stat floor");
-  chip(s, "4.2 m", "median room below the ceiling on the way out", cx, 2.95, cw, 1.2, "Stat ceiling");
+  chip(s, "3.6 m", "median height above the floor (10th to 90th percentile 1.4 to 6.0 m)", cx, 1.5, cw, 1.3, "Stat floor");
+  chip(s, "3.9 m", "median room below the ceiling on the way out", cx, 2.95, cw, 1.2, "Stat ceiling");
   const w = 3.9, g = (CW - 3 * w) / 2, y = 4.45, h = 2.35;
   const cards = [
     ["Near the ceiling", "Suction pulls up to 0.35 g within 0.8 m. The LiDAR cannot see above 33 degrees, so a roof shows up late."],
@@ -312,15 +339,15 @@ pres.addSection({ title: "The four questions" });
     text(s, c[0], x + 0.25, y + 0.18, w - 0.5, 0.4, { fontSize: 18, bold: true });
     text(s, c[1], x + 0.25, y + 0.68, w - 0.5, 1.6, { fontSize: 14 });
   });
-  s.addNotes("Professor's question: from the entrance on, fly high or low, since the terrain is known. The agent has no altitude policy: the planner picks free cells with 1.5 m of clearance and targets the most open cell of a frontier, so the drone ends up between floor and ceiling. A term that held the drone on its current level was removed because it kept the drone on a chamber floor while the way up was already open. Measured on 68 runs against the true flyable map, offline: median height above the floor 3.5 m out and 3.6 m back, room below the ceiling 4.2 and 3.9 m. Both ends cost something in this simulator, as the cards say. What we did not do: compare a fixed high or low policy, so we cannot claim the middle beats either end.");
+  s.addNotes("Professor's question: from the entrance on, fly high or low, since the terrain is known. The agent has no altitude policy: the planner picks free cells with 1.5 m of clearance and targets the most open cell of a frontier, so the drone ends up between floor and ceiling. A term that held the drone on its current level was removed because it kept the drone on a chamber floor while the way up was already open. Measured on the 24 runs of the submitted agent against the true flyable map, offline: median height above the floor 3.6 m out and 3.7 m back, room below the ceiling 3.9 and 3.8 m. The earlier agents flew the same way. Both ends cost something in this simulator, as the cards say. What we did not do: compare a fixed high or low policy, so we cannot claim the middle beats either end.");
 }
 // 12 Q3 slope
 {
   const s = titled("The four questions", "LIGHT", "Slopes: down on the way back, level on the way out");
   image(s, FIG("f7_slope.png"), M, 1.5, 5.2, 4.3, "Slope figure", "Drone drop against floor drop in 5 second windows");
   const x = 6.3, w = 6.43;
-  chip(s, "27 %", "of the floor drop followed on the way out (151 windows)", x, 1.5, 3.1, 1.75, "Stat out");
-  chip(s, "67 %", "followed on the way back (231 windows)", x + 3.33, 1.5, 3.1, 1.75, "Stat back");
+  chip(s, "38 %", "of the floor drop followed on the way out (129 windows)", x, 1.5, 3.1, 1.75, "Stat out");
+  chip(s, "54 %", "followed on the way back (227 windows)", x + 3.33, 1.5, 3.1, 1.75, "Stat back");
   card(s, x, 3.5, w, 2.3, "Card slope");
   text(s, bullets([
     "Row of dots at 7.5 m: the shaft descent, 1.5 m/s for 5 s",
@@ -328,14 +355,14 @@ pres.addSection({ title: "The four questions" });
     "Return: the path goes down with the terrain as fast as the vertical limit allows",
   ]), x + 0.3, 3.7, w - 0.6, 2.0, { fontSize: 15 });
   text(s, "Windows: floor under the drone drops 1.5 m or more in 5 s while it moves 3 m or more sideways. This describes behaviour; we have no forced terrain-following run to compare.", M, 6.05, CW, 0.8, { fontSize: 14, color: C.text2 });
-  s.addNotes("Professor's question: going down a slope, follow the terrain or hold altitude. The planner has no term for either; a path goes where the cost is lowest. We took every 5 s window where the floor under the drone drops by 1.5 m or more while the drone moves at least 3 m sideways and compared how far the drone dropped. On the way out it follows 27 percent of the floor drop, median over 151 windows: it explores, so the frontier goal pulls it, and it crosses ledges at its own level. On the way back 67 percent over 231 windows. The cluster at 7.5 m is the shaft: 1.5 m/s vertical limit times 5 s. So on the return the drone comes down with the terrain as fast as the limit allows. This is a description, not an ablation.");
+  s.addNotes("Professor's question: going down a slope, follow the terrain or hold altitude. The planner has no term for either; a path goes where the cost is lowest. We took every 5 s window where the floor under the drone drops by 1.5 m or more while the drone moves at least 3 m sideways and compared how far the drone dropped. On the way out the submitted agent follows 38 percent of the floor drop, median over 129 windows: it explores, so the frontier goal pulls it, and it crosses ledges at its own level. On the way back 54 percent over 227 windows; cfeb459b showed the same split, 27 and 67 percent. The cluster at 7.5 m is the shaft: 1.5 m/s vertical limit times 5 s. So on the return the drone comes down with the terrain as fast as the limit allows. This is a description, not an ablation.");
 }
 // 13 Q4 hint
 {
-  const s = titled("The four questions", "LIGHT", "The survivor hint: a 20 m error costs 12 s");
+  const s = titled("The four questions", "LIGHT", "The survivor hint: a 20 m error costs 0.6 s");
   const steps = [
     ["Hint is inside rock", "With a 20 m error the hint is 6 to 20 m from any flyable space on seeds 0 to 9."],
-    ["Search starts", "Within the stated error of the hint, or after 30 s within 5 m plus 2% of distance flown (covers drift)."],
+    ["Search starts", "Within the stated error, or after 30 s within the error plus detector range, or within 5 m plus 2% of distance flown (drift)."],
     ["Sweep nearest floor first", "The survivor is as likely at the edge of the error ball as at its middle. Floor past the ball costs 2 points per metre."],
     ["Confirm, then go home", "Detector range 6 m. Approach within 2 m before turning, leaving margin for the 3 m rule."],
   ];
@@ -349,21 +376,21 @@ pres.addSection({ title: "The four questions" });
     if (i < 3) s.addShape(pres.shapes.RIGHT_ARROW, { x: x + w + 0.03, y: y + h / 2 - 0.12, w: g - 0.06, h: 0.24, fill: { color: C.accent5 }, line: { color: C.accent5, width: 0 }, objectName: "Arrow " + (i + 1) });
   });
   const cw = 3.9, cg = (CW - 3 * cw) / 2, cy = 4.95, ch = 1.85;
-  chip(s, "+12 s", "lap with a 20 m error, SLAM agent (329 to 341 s)", M, cy, cw, ch, "Stat slam");
-  chip(s, "+28 s", "same gap for the no-SLAM baseline (321 to 349 s)", M + cw + cg, cy, cw, ch, "Stat base");
-  chip(s, "10 / 10", "error-20 runs succeeded, for every agent", M + 2 * (cw + cg), cy, cw, ch, "Stat success");
-  s.addNotes("The survivor hint is given exactly or with up to 20 m of error. With the error, the hint lies inside rock, so the agent has to search. The search starts within the stated error of the hint. A second trigger covers odometry drift: after 30 s within 5 m plus 2 percent of the distance flown, as if the hint carried that much error. While searching, the drone sweeps the nearest unsurveyed floor first. Detections only count after approaching within 2 m. Effect: lap 12 s longer for the SLAM agent, rescue 12.6 s later; without SLAM the gap was 28 s. All ten error-20 runs of every agent succeeded.");
+  chip(s, "+0.6 s", "median lap with a 20 m error, submitted agent (318.2 to 318.8 s; mean +11 s)", M, cy, cw, ch, "Stat slam");
+  chip(s, "+12 s", "same gap for cfeb459b (329 to 341 s)", M + cw + cg, cy, cw, ch, "Stat cfeb");
+  chip(s, "+28 s", "for the no-SLAM baseline (321 to 349 s). All error-20 runs succeeded", M + 2 * (cw + cg), cy, cw, ch, "Stat base");
+  s.addNotes("The survivor hint is given exactly or with up to 20 m of error. With the error, the hint lies inside rock, so the agent has to search. The search starts within the stated error of the hint. A second trigger covers odometry drift: after 30 s within 5 m plus 2 percent of the distance flown, as if the hint carried that much error. A third, SEARCH_NEAR, starts it after 30 s within the stated error plus the detector range. While searching, the drone sweeps the nearest unsurveyed floor first. Detections only count after approaching within 2 m. Effect: for the submitted agent the median lap is only 0.6 s longer with a 20 m error and the mean 11 s longer; for cfeb459b the median was 12 s longer; without SLAM the gap was 28 s. All ten error-20 runs of every agent succeeded.");
 }
 // 14 lessons
 pres.addSection({ title: "Wrap-up" });
 {
-  const s = titled("Wrap-up", "LIGHT", "62 versions tried, 3 accepted");
+  const s = titled("Wrap-up", "LIGHT", "65 versions tried, 4 accepted");
   const t = [
     ["Nov", "PID on a recorded route 528 s; first explorers 650 to 920 s"],
     ["Dec 1-2", "Speed pass: 4 m aim, 3 m/s cap, dust filter, shaft column. Median 320.6 s, 20 of 20"],
     ["Dec 4", "Eight controller changes. None safe: five hit rock at 1.24 to 1.44 m/s"],
     ["Dec 4-10", "SLAM required. Roof rules, landing bench (8 rules failed), gates S1 to S6"],
-    ["Dec 10-11", "cfeb459b accepted; 944818d4 by exception; last two candidates not adopted"],
+    ["Dec 10-12", "cfeb459b accepted, 944818d4 by exception. 273e7238 passes every gate at 944818d4's speed: submitted"],
   ];
   const w = 2.3, g = (CW - 5 * w) / 4, y = 1.55, h = 2.6;
   t.forEach((r, i) => {
@@ -384,7 +411,7 @@ pres.addSection({ title: "Wrap-up" });
     text(s, r[0], x + 0.25, ly + 0.15, lw - 0.5, 0.4, { fontSize: 17, bold: true, color: C.accent1 });
     text(s, r[1], x + 0.25, ly + 0.62, lw - 0.5, 1.4, { fontSize: 14, color: C.background1 });
   });
-  s.addNotes("The ledger lists every version of team1.py, rejected ones included: 62 entries, 38 named candidates, 3 accepted. Early on a PID agent flew a recorded route in 528 s and the first map-based explorers took 650 to 920 s. The December 1 to 2 speed pass reached a 320.6 s median with 20 of 20 successes, no SLAM. The lap-time push that followed tried eight controller and planner changes; five produced hits of 1.24 to 1.44 m/s because a faster route led into a tall chamber where the roof cannot be seen and ceiling suction pinned the drone. SLAM was then required, so we rebuilt on top of it: roof rules, a landing bench on which eight rules failed, and the acceptance gates. Lessons: a change that helps on two seeds usually does nothing on twenty; the failures were roof, shaft and landing, not mapping; fixed gates kept us honest.");
+  s.addNotes("The ledger lists every version of team1.py, rejected ones included: 65 entries, 42 of them with a stored code copy, 4 accepted. Early on a PID agent flew a recorded route in 528 s and the first map-based explorers took 650 to 920 s. The December 1 to 2 speed pass reached a 320.6 s median with 20 of 20 successes, no SLAM. The lap-time push that followed tried eight controller and planner changes; five produced hits of 1.24 to 1.44 m/s because a faster route led into a tall chamber where the roof cannot be seen and ceiling suction pinned the drone. SLAM was then required, so we rebuilt on top of it: roof rules, a landing bench on which eight rules failed, and the acceptance gates. cfeb459b passed them; 944818d4 was faster but failed two; the last round of changes on top of them, ending in 273e7238, kept the speed and passed every gate. Lessons: a change that helps on two seeds usually does nothing on twenty; the failures were roof, shaft and landing, not mapping; fixed gates kept us honest.");
 }
 // 15 limits
 {
@@ -393,22 +420,22 @@ pres.addSection({ title: "Wrap-up" });
   card(s, M, y, w, h, "Card limits");
   text(s, "Limits", M + 0.3, y + 0.2, w - 0.6, 0.45, { fontSize: 22, bold: true });
   text(s, bullets([
-    "Our target, median under 300 s, is not met: 329 s and 310 s",
-    "Lap gain over the no-SLAM baseline is not significant",
-    "Touchdown contacts in most runs (18 in 15 runs), set mostly by the simulator's floor gusts",
-    "944818d4 fails two of our own gates",
+    "Our target, median under 300 s, is not met: 318 s and 319 s",
+    "Not faster than 944818d4, only safer",
+    "Touchdown contacts in most runs (15 in 15 of 20), set mostly by the simulator's floor gusts",
+    "Worst error at rescue 4.9 m on one seed, cause not traced",
+    "LAT screen passed under an audit rule corrected after its first result",
     "One map, two hint settings, seeds 0 to 13",
-    "6 of 24 cfeb459b runs lack a progress log",
   ]), M + 0.3, y + 0.85, w - 0.6, 4.2, { fontSize: 18 });
   card(s, M + w + 0.23, y, w, h, "Card next", C.text1);
   text(s, "What we would do next", M + w + 0.53, y + 0.2, w - 0.6, 0.45, { fontSize: 22, bold: true, color: C.accent1 });
   text(s, bullets([
-    "Stop steep shaft walls reading as roofs, the cause of most slow shaft climbs",
-    "Fix the low-pocket search that hit 1.38 m/s",
+    "Trace the 4.9 m rescue error on standard seed 13",
+    "Shorten the outbound leg: 186 s against a 133 s return",
     "Run a forced fixed-altitude and terrain-following test, so questions 2 and 3 become ablations",
     "Try other maps and noise presets",
   ], { color: C.background1 }), M + w + 0.53, y + 0.85, w - 0.6, 4.2, { fontSize: 18, color: C.background1 });
-  s.addNotes("Be direct about limits. We did not reach our own target of a median under 300 s. The lap gain over the no-SLAM baseline is not significant; SLAM is required by the course and improves worst-case map error and landing. Touchdown contacts happen in most runs; they are low speed and the simulator's floor gusts set their rate, but they are a real weakness. The fast variant misses two of our own gates. Everything was flown on one map. The altitude and slope sections describe behaviour; they are not ablations. Next steps follow from the failures we saw.");
+  s.addNotes("Be direct about limits. We did not reach our own target of a median under 300 s. The submitted agent is significantly faster than the no-SLAM baseline and than cfeb459b, but only as fast as 944818d4; what it adds over 944818d4 is safety. Its worst corrected error at rescue, 4.9 m on standard seed 13, is larger than the references', and we have not traced it. The LAT screen passed under an audit rule we corrected after its first result; we disclosed that and let the 24-run validation on the unchanged gates decide. Touchdown contacts happen in most runs; they are low speed and the simulator's floor gusts set their rate, but they are a real weakness. The fast reference misses two of our own gates. Everything was flown on one map. The altitude and slope sections describe behaviour; they are not ablations. Next steps follow from the failures we saw.");
 }
 // 16 close
 {
@@ -419,7 +446,7 @@ pres.addSection({ title: "Wrap-up" });
   text(s, "python -m cavesim.run --agent agents.team1\n  --map rescue_easy --drones 1 --lidar lite\n  --seed 3 --wait", M + 0.3, 2.4, 6.8, 1.2, { fontSize: 15, color: C.background1, fontFace: "Courier New" });
   text(s, "Evaluate: python -m agents.eval_rescue --agent agents.team1 --seeds 0 1 2 3 4 5 6 7 8 9", M + 0.3, 3.75, 6.8, 0.9, { fontSize: 14, color: C.background2 });
   text(s, "Report, replay page and data", 8.4, 1.6, 4.3, 0.4, { fontSize: 18, bold: true, color: C.accent1 });
-  text(s, bullets(["report/final_report.html: replay any of 68 runs", "report/FINAL_REPORT.docx and .md", "team1_wip/history: every run and version"], { color: C.background1 }), 8.4, 2.15, 4.3, 2.6, { fontSize: 15, color: C.background1 });
+  text(s, bullets(["report/final_report.html: replay any of 92 runs", "report/FINAL_REPORT.docx and .md", "team1_wip/history: every run and version"], { color: C.background1 }), 8.4, 2.15, 4.3, 2.6, { fontSize: 15, color: C.background1 });
   text(s, "Questions?", M, 5.4, CW, 1.0, { fontSize: 44, bold: true, color: C.background1, fontFace: THEME.headFontFace });
   s.addNotes("Close. The replay page in the report lets anyone fly any validation run and read error and height live. Everything runs on the instructor's unmodified simulator. Backup slides follow: per-seed laps, speed caps, glossary.");
 }
@@ -427,18 +454,18 @@ pres.addSection({ title: "Wrap-up" });
 pres.addSection({ title: "Backup" });
 {
   const s = titled("Backup", "LIGHT", "Backup: lap time per seed (s)");
-  const std = { a: [315.9, 320.8, 391.7, 311.1, 312.0, 321.9, 346.5, 320.5, 325.6, 320.4], b: [329.9, 304.7, 311.3, 353.1, 331.7, 327.7, 327.3, 324.6, 338.2, 349.7], c: [329.8, 299.2, 308.5, 356.7, 302.6, 331.1, 303.9, 306.0, 311.7, 323.8] };
-  const e20 = { a: [349.4, 329.6, 325.3, 398.0, 393.4, 345.2, 348.2, 385.1, 332.9, 388.2], b: [320.9, 362.6, 314.8, 337.6, 344.1, 381.9, 380.0, 322.2, 331.9, 351.3], c: [364.4, 340.4, 340.9, 304.7, 313.6, 395.6, 303.4, 319.0, 418.1, 306.8] };
+  const std = { a: [315.9, 320.8, 391.7, 311.1, 312.0, 321.9, 346.5, 320.5, 325.6, 320.4], b: [329.9, 304.7, 311.3, 353.1, 331.7, 327.7, 327.3, 324.6, 338.2, 349.7], c: [329.8, 299.2, 308.5, 356.7, 302.6, 331.1, 303.9, 306.0, 311.7, 323.8], d: [319.5, 299.9, 318.2, 294.6, 324.3, 318.4, 318.2, 324.3, 308.4, 306.7] };
+  const e20 = { a: [349.4, 329.6, 325.3, 398.0, 393.4, 345.2, 348.2, 385.1, 332.9, 388.2], b: [320.9, 362.6, 314.8, 337.6, 344.1, 381.9, 380.0, 322.2, 331.9, 351.3], c: [364.4, 340.4, 340.9, 304.7, 313.6, 395.6, 303.4, 319.0, 418.1, 306.8], d: [316.0, 345.1, 313.8, 305.9, 321.5, 347.2, 331.5, 342.5, 307.4, 313.6] };
   const H = (t) => ({ text: t, options: { bold: true, fill: { color: "DCE6F2" }, align: "center" } });
-  const rows = [[H("seed"), H("7d87055"), H("cfeb459b"), H("944818d4"), H("7d87055 e20"), H("cfeb459b e20"), H("944818d4 e20")]];
-  for (let i = 0; i < 10; i++) rows.push([String(i), std.a[i], std.b[i], std.c[i], e20.a[i], e20.b[i], e20.c[i]].map((v, k) => ({ text: typeof v === "number" ? v.toFixed(1) : v, options: { align: "center", fill: { color: i % 2 ? "F1F4F6" : "FFFFFF" } } })));
-  rows.push(["median", "320.6", "328.8", "310.1", "348.8", "340.9", "329.7"].map((v) => ({ text: v, options: { align: "center", bold: true, fill: { color: "FBE3BC" } } })));
-  s.addTable(rows, { x: M, y: 1.45, w: CW, colW: [1.3, 1.8, 1.8, 1.8, 1.8, 1.8, 1.83], fontSize: 14, color: HEX.ink, border: { type: "solid", color: HEX.grid, pt: 0.75 }, rowH: 0.42, valign: "middle" });
-  s.addNotes("Per-seed lap times for the three agents, standard hint on the left, 20 m hint error on the right. Unseen standard seeds 10 to 13 were flown only for validation: cfeb459b median 331.0 s, 944818d4 median 318.8 s.");
+  const rows = [[H("seed"), H("7d87055"), H("cfeb459b"), H("944818d4"), H("273e7238"), H("7d87055 e20"), H("cfeb459b e20"), H("944818d4 e20"), H("273e7238 e20")]];
+  for (let i = 0; i < 10; i++) rows.push([String(i), std.a[i], std.b[i], std.c[i], std.d[i], e20.a[i], e20.b[i], e20.c[i], e20.d[i]].map((v, k) => ({ text: typeof v === "number" ? v.toFixed(1) : v, options: { align: "center", fill: { color: i % 2 ? "F1F4F6" : "FFFFFF" } } })));
+  rows.push(["median", "320.6", "328.8", "310.1", "318.2", "348.8", "340.9", "329.7", "318.8"].map((v) => ({ text: v, options: { align: "center", bold: true, fill: { color: "FBE3BC" } } })));
+  s.addTable(rows, { x: M, y: 1.45, w: CW, colW: [1.01, 1.39, 1.39, 1.39, 1.39, 1.39, 1.39, 1.39, 1.39], fontSize: 13, color: HEX.ink, border: { type: "solid", color: HEX.grid, pt: 0.75 }, rowH: 0.42, valign: "middle" });
+  s.addNotes("Per-seed lap times for the four agents, standard hint on the left, 20 m hint error on the right. Unseen standard seeds 10 to 13 were flown only for validation: 273e7238 315.0, 308.6, 319.1 and 329.6 s, median 317.1 s; cfeb459b median 331.0 s; 944818d4 median 318.8 s.");
 }
 // 18 backup caps
 {
-  const s = titled("Backup", "LIGHT", "Backup: the five speed caps");
+  const s = titled("Backup", "LIGHT", "Backup: the six speed caps");
   const H = (t) => ({ text: t, options: { bold: true, fill: { color: "DCE6F2" } } });
   const rows = [
     [H("cap"), H("value"), H("why")],
@@ -447,10 +474,11 @@ pres.addSection({ title: "Backup" });
     ["tube brake", "sqrt(2a(d - 0.6)) - 0.3 along the velocity, a = 3 m/s^2", "stop before rock straight ahead"],
     ["closing brake", "sqrt(2a(d - 0.5)), not below 0.4 m/s, on the speed toward the nearest return", "rock met at a slant"],
     ["blind climb", "1.5 m/s when climbing steeper than 25 degrees above the horizon", "props hide everything above 33 degrees from the LiDAR"],
+    ["map brake", "in such a climb, brake for rock the map holds within 2 m in a 20 degree cone ahead", "the LiDAR cannot see it, the map saw it earlier"],
   ];
-  s.addTable(rows, { x: M, y: 1.5, w: CW, colW: [2.1, 6.1, 3.93], fontSize: 14, color: HEX.ink, border: { type: "solid", color: HEX.grid, pt: 0.75 }, valign: "middle", rowH: [0.45, 0.5, 0.9, 0.7, 0.9, 0.9] });
+  s.addTable(rows, { x: M, y: 1.45, w: CW, colW: [2.1, 6.1, 3.93], fontSize: 14, color: HEX.ink, border: { type: "solid", color: HEX.grid, pt: 0.75 }, valign: "middle", rowH: [0.42, 0.45, 0.8, 0.62, 0.8, 0.8, 0.75] });
   text(s, "Roof guard on top: descend out of suction when the roof is within 0.8 m; ceiling pull reaches 0.35 g at zero clearance.", M, 6.1, CW, 0.6, { fontSize: 14, color: C.text2 });
-  s.addNotes("Speed is the smallest of these caps. Source: side_cap, closing_brake and blind_climb in agents/team1.py, and the tube brake in the follower.");
+  s.addNotes("Speed is the smallest of these caps. Source: side_cap, closing_brake, blind_climb and MAP_BRAKE in agents/team1.py, and the tube brake in the follower.");
 }
 // 19 backup glossary
 {

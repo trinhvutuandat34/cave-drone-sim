@@ -13,7 +13,7 @@ import analyze  # noqa: E402
 # ---------------- data for the demonstrations
 D = analyze.D
 runs, win = [], {}
-for name in ("7d87055", "cfeb459b", "944818d4"):
+for name in ("7d87055", "cfeb459b", "944818d4", "273e7238"):
     for r in D[name]:
         if not r["success"]:
             continue
@@ -97,11 +97,11 @@ ARCH = ('<div class="demo"><h4>Demonstration: architecture and flight modes</h4>
 LAPS = ('<div class="demo" id="d-laps"><h4>Demonstration: lap times per seed</h4>'
         '<p class="hint">Click a bar to fly that run in the replay below. The red line is the course limit, the green line our own target.</p>'
         '<div class="row"><button data-kind="std" class="on">standard hint</button><button data-kind="e20">20 m hint error</button>'
-        '<span class="legend"><span><i style="background:#8a8a8a"></i>7d87055</span><span><i style="background:#1f77b4"></i>cfeb459b</span><span><i style="background:#e8710a"></i>944818d4</span></span></div>'
+        '<span class="legend"><span><i style="background:#8a8a8a"></i>7d87055</span><span><i style="background:#1f77b4"></i>cfeb459b</span><span><i style="background:#e8710a"></i>944818d4</span><span><i style="background:#7b3fa0"></i>273e7238</span></span></div>'
         '<div id="lap-svg"></div><div id="lap-table"></div></div>')
 
 REPLAY = ('<div class="demo" id="d-replay"><h4>Demonstration: flight replay</h4>'
-          '<p class="hint">Any of the 68 validation runs. Left: top view with all runs of the agent faint in the background. Right: height along the route against the true flyable space, which the agent never sees. Error readouts need the progress log, which six cfeb459b runs lack.</p>'
+          '<p class="hint">Any of the 92 validation runs. Left: top view with all runs of the agent faint in the background. Right: height along the route against the true flyable space, which the agent never sees. Error readouts need the progress log, which six cfeb459b runs lack.</p>'
           '<div class="row"><select id="r-agent"></select><select id="r-kind"></select><select id="r-seed"></select>'
           '<button id="r-play">Play</button><label>speed <select id="r-speed"><option value="2">2x</option><option value="8" selected>8x</option><option value="24">24x</option><option value="60">60x</option></select></label></div>'
           '<div class="row"><input type="range" id="r-scrub" min="0" max="300" step="0.5" value="0"></div>'
@@ -111,7 +111,7 @@ REPLAY = ('<div class="demo" id="d-replay"><h4>Demonstration: flight replay</h4>
 SPEED = ('<div class="demo" id="d-speed"><h4>Demonstration: speed against mapping error</h4>'
          '<p class="hint">Each dot is a 10 s window with at least 5 m of flight. Lines are medians over speed bins. Raw odometry error per metre rises with speed on average, but the scatter is large (correlation 0.13 or less). The error left after correction is lower in the fast windows.</p>'
          '<div class="row"><button data-m="growth" class="on">raw odometry error per metre</button><button data-m="corr">error after correction</button>'
-         '<label><input type="checkbox" id="sp-7d87055" checked> 7d87055</label><label><input type="checkbox" id="sp-cfeb459b" checked> cfeb459b</label><label><input type="checkbox" id="sp-944818d4" checked> 944818d4</label></div>'
+         '<label><input type="checkbox" id="sp-7d87055" checked> 7d87055</label><label><input type="checkbox" id="sp-cfeb459b" checked> cfeb459b</label><label><input type="checkbox" id="sp-944818d4" checked> 944818d4</label><label><input type="checkbox" id="sp-273e7238" checked> 273e7238</label></div>'
          '<canvas id="c-speed" width="900" height="360" style="width:100%"></canvas></div>')
 
 VER = ('<div class="demo" id="d-ver"><h4>Demonstration: the version ledger</h4>'

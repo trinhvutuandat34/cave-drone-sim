@@ -1,4 +1,4 @@
-"""Dark top-view of the ten cfeb459b standard routes for the title slide.
+"""Dark top-view of the ten 273e7238 (submitted) standard routes for the title slide.
 Run: D:/report_venv/Scripts/python.exe report/slides/make_title_art.py"""
 import json, os
 import numpy as np
@@ -11,7 +11,7 @@ os.chdir(ROOT)
 D = json.load(open("report/data/runs_full.json"))
 fig, ax = plt.subplots(figsize=(3.6, 5.6), dpi=200)
 fig.patch.set_facecolor("#1B242C"); ax.set_facecolor("#1B242C")
-for r in D["cfeb459b"]:
+for r in D["273e7238"]:
     if r["kind"] == "std" and r["seed"] < 10 and r["success"]:
         tr = np.array(r["trail"]); n = int((r["rescued"]) / 0.5)
         ax.plot(tr[:n, 0], tr[:n, 1], color="#F2A33A", lw=1.0, alpha=0.55)

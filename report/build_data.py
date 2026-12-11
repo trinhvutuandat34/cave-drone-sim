@@ -1,4 +1,4 @@
-"""Collect the validation runs of the three reference agents into report/data/*.json.
+"""Collect the validation runs of the submitted agent and the three reference agents into report/data/*.json.
 
 Run: D:/report_venv/Scripts/python.exe report/build_data.py
 Reads team1_wip/history/evaluator_runs.csv and the result/progress files it names.
@@ -30,6 +30,7 @@ def sets():
                       for st in sorted(listed) if "_20261203_" in st]
     out["cfeb459b"] = [r for r in ROWS if r["team1_hash"] == "cfeb459b"]
     out["944818d4"] = [r for r in ROWS if r["team1_hash"] == "944818d4"]
+    out["273e7238"] = [r for r in ROWS if r["team1_hash"] == "273e7238"]
     return out
 
 

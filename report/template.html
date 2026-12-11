@@ -45,13 +45,13 @@ iframe { width:100%; border:1px solid var(--line); border-radius:8px; background
 </nav>
 <main>
 /*BODY*/
-<div class="foot">Generated from <code>report/FINAL_REPORT.md</code> by <code>report/build_html.py</code> on 2026-12-11. The Markdown file and the Word file carry the same text. Demonstrations in this page read the data embedded below; nothing is fetched.</div>
+<div class="foot">Generated from <code>report/FINAL_REPORT.md</code> by <code>report/build_html.py</code> on 2026-12-12. The Markdown file and the Word file carry the same text. Demonstrations in this page read the data embedded below; nothing is fetched.</div>
 </main>
 <script>
 const DATA = /*DATA*/;
-const COL = {"7d87055":"#8a8a8a","cfeb459b":"#1f77b4","944818d4":"#e8710a"};
-const AGENTS = ["7d87055","cfeb459b","944818d4"];
-const NOTE = {"7d87055":"no SLAM, baseline","cfeb459b":"SLAM, submitted","944818d4":"SLAM, fastest"};
+const COL = {"7d87055":"#8a8a8a","cfeb459b":"#1f77b4","944818d4":"#e8710a","273e7238":"#7b3fa0"};
+const AGENTS = ["7d87055","cfeb459b","944818d4","273e7238"];
+const NOTE = {"7d87055":"no SLAM, baseline","cfeb459b":"SLAM, safe reference","944818d4":"SLAM, fast reference","273e7238":"SLAM, submitted"};
 const $ = (id) => document.getElementById(id);
 const fmt = (x, d=1) => (x==null||isNaN(x)) ? "n/a" : (+x).toFixed(d);
 
@@ -66,11 +66,11 @@ function lapExplorer() {
     for (let v = 250; v <= 500; v += 50) s += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#e5eaf0"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#5b6775">${v}</text>`;
     s += `<line x1="${L}" x2="${W-R}" y1="${y(500)}" y2="${y(500)}" stroke="#c0392b" stroke-dasharray="5 3"/><text x="${L+4}" y="${y(500)-4}" font-size="11" fill="#c0392b">course limit 500 s</text>`;
     s += `<line x1="${L}" x2="${W-R}" y1="${y(300)}" y2="${y(300)}" stroke="#1e8449" stroke-dasharray="2 3"/><text x="${L+4}" y="${y(300)+13}" font-size="11" fill="#1e8449">team target 300 s</text>`;
-    const bw = 22;
+    const bw = 17;
     AGENTS.forEach((a, k) => {
       for (let sd = 0; sd < 10; sd++) {
         const r = DATA.runs.find(q => q.agent === a && q.kind === kind && q.seed === sd); if (!r) continue;
-        const xx = x(sd) + (k - 1) * (bw + 2) - bw / 2;
+        const xx = x(sd) + (k - (AGENTS.length - 1) / 2) * (bw + 2) - bw / 2;
         s += `<rect class="bar" data-id="${r.id}" x="${xx}" y="${y(r.lap)}" width="${bw}" height="${y(ymin) - y(r.lap)}" fill="${COL[a]}"><title>${a} seed ${sd}: lap ${fmt(r.lap)} s, rescued ${fmt(r.rescued)} s, worst hit ${fmt(r.hit,2)} m/s</title></rect>`;
       }
     });
@@ -97,7 +97,7 @@ function fillSelectors() {
   AGENTS.forEach(a => sa.add(new Option(a + " (" + NOTE[a] + ")", a)));
   sk.add(new Option("standard hint", "std")); sk.add(new Option("20 m hint error", "e20"));
   for (let i = 0; i < 14; i++) ss.add(new Option("seed " + i, i));
-  sa.value = "cfeb459b"; sk.value = "std"; ss.value = 3;
+  sa.value = "273e7238"; sk.value = "std"; ss.value = 3;
   const go = () => { const r = DATA.runs.find(q => q.agent === sa.value && q.kind === sk.value && q.seed === +ss.value); if (r) loadRun(r.id); else $("r-info").textContent = "no run stored for this combination"; };
   [sa, sk, ss].forEach(e => e.addEventListener("change", go));
   $("r-play").addEventListener("click", () => { timer ? stop() : play(); });
@@ -178,7 +178,7 @@ function speedExplorer() {
 /* ---------- D4: version ledger ---------- */
 function versions() {
   const root = $("d-ver"); if (!root) return; const q = $("v-q"), f = $("v-f"), body = $("v-body");
-  const cls = (v) => /^ACCEPTED|^VALIDATED 20\/20/.test(v) ? "acc" : (/REJECTED|FAIL|NOT PROMOTED|NOT ADOPTED/.test(v) ? "rej" : "oth");
+  const cls = (v) => /^ACCEPTED|^INSTALLED|^VALIDATED 20\/20/.test(v) ? "acc" : (/REJECTED|FAIL|NOT PROMOTED|NOT ADOPTED/.test(v) ? "rej" : "oth");
   const draw = () => { const k = q.value.toLowerCase(), c = f.value; let n = 0;
     body.innerHTML = DATA.ver.filter(r => (c === "all" || cls(r.verdict) === c) && (r.hash + " " + r.label + " " + r.verdict).toLowerCase().includes(k)).map(r => { n++; const v = r.verdict.length > 220 ? r.verdict.slice(0, 220) + "…" : r.verdict;
       return `<tr class="vrow" title="click to expand" data-full="${r.verdict.replace(/"/g, "&quot;")}"><td><code>${r.hash}</code></td><td>${r.label}</td><td><span class="tag ${cls(r.verdict)}">${cls(r.verdict) === "acc" ? "accepted" : cls(r.verdict) === "rej" ? "rejected" : "other"}</span> ${v}</td><td>${r.runs}</td></tr>`; }).join("");
