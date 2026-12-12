@@ -1,0 +1,16 @@
+seed 0 status landed t  14.5 start 0.52 final 0.26 slide 0.26 hits 0 worst 0.00 | hand v 0.23 vxy 0.04 h->land  1.1s slide 0.34
+seed 1 status landed t  15.1 start 0.51 final 0.73 slide 1.11 hits 1 worst 0.42 | hand v 0.12 vxy 0.05 h->land  0.6s slide 0.21
+seed 2 status landed t  13.8 start 0.47 final 0.22 slide 0.50 hits 1 worst 0.43 | hand v 0.25 vxy 0.10 h->land  0.7s slide 0.14
+seed 3 status landed t  17.3 start 0.48 final 0.58 slide 0.94 hits 1 worst 0.98 | hand v 0.50 vxy 0.29 h->land  2.1s slide 1.05
+seed 4 status landed t  15.2 start 0.40 final 0.37 slide 0.46 hits 1 worst 0.52 | hand v 0.17 vxy 0.15 h->land  1.4s slide 0.26
+seed 5 status landed t  15.9 start 0.56 final 1.32 slide 0.95 hits 0 worst 0.00 | hand v 0.34 vxy 0.31 h->land  0.9s slide 0.28
+seed 6 status landed t  13.7 start 0.41 final 0.30 slide 0.12 hits 0 worst 0.00
+seed 7 status landed t  14.8 start 0.56 final 0.34 slide 0.38 hits 1 worst 0.33 | hand v 0.35 vxy 0.19 h->land  0.9s slide 0.60
+seed 8 status landed t  18.2 start 0.56 final 1.81 slide 2.01 hits 1 worst 0.36 | hand v 0.28 vxy 0.25 h->land  2.8s slide 1.57
+seed 9 status landed t  18.8 start 0.51 final 2.24 slide 1.85 hits 1 worst 0.55 | hand v 0.21 vxy 0.20 h->land  2.8s slide 1.29
+seed 10 status landed t  14.6 start 0.50 final 0.40 slide 0.69 hits 1 worst 0.67 | hand v 0.27 vxy 0.04 h->land  0.9s slide 0.59
+seed 11 status landed t  14.1 start 0.50 final 0.42 slide 0.46 hits 0 worst 0.00 | hand v 0.38 vxy 0.18 h->land  0.3s slide 0.03
+seed 12 status landed t  13.9 start 0.41 final 0.22 slide 0.62 hits 0 worst 0.00 | hand v 0.36 vxy 0.24 h->land  0.5s slide 0.10
+seed 13 status landed t  15.3 start 0.54 final 0.41 slide 0.72 hits 0 worst 0.00 | hand v 0.50 vxy 0.29 h->land  0.1s slide 0.02
+seed 14 status landed t  14.8 start 0.46 final 0.21 slide 0.59 hits 1 worst 0.61 | hand v 0.25 vxy 0.12 h->land  0.5s slide 0.08
+seed 15 status landed t  18.2 start 0.44 final 1.19 slide 0.93 hits 1 worst 0.44 | hand v 0.19 vxy 0.14 h->land  4.9s slide 1.50

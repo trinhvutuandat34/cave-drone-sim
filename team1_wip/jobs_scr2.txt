@@ -1,0 +1,23 @@
+# Roof-switch screening, 2026-12-06, runs after val_land/jobs_val.txt. q1 = SLAM only (team1 sha256_lf ad981424, team1_slam
+# 1a4dd2ad, flight_control 045129cb, stock cavesim), one switch on per run, full missions (no T_END), LAND_HOLD absent.
+# ASSUME_TRIM: assumed-open shaft cells above the roof limit become unknown again. ROOF_BLOCK: drop a goal the roof over us
+# leaves no room to reach (held 10 ticks). Neither lifts the climb cap (ROOF_SEEN and change D did, and failed).
+# Seeds: the six ROOF_SEEN screening seeds plus the three where ROOF_SEEN hit early-outbound pockets (std 0, e20 2, e20 5).
+tsA_trim_s2 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 2 tsA_trim_s2.npz ASSUME_TRIM=True
+tsA_block_s2 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 2 tsA_block_s2.npz ROOF_BLOCK=True
+tsA_trim_s6 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 6 tsA_trim_s6.npz ASSUME_TRIM=True
+tsA_block_s6 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 6 tsA_block_s6.npz ROOF_BLOCK=True
+tsA_trim_e20_s5 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 5 tsA_trim_e20_s5.npz 20 ASSUME_TRIM=True
+tsA_block_e20_s5 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 5 tsA_block_e20_s5.npz 20 ROOF_BLOCK=True
+tsA_trim_e20_s2 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 2 tsA_trim_e20_s2.npz 20 ASSUME_TRIM=True
+tsA_block_e20_s2 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 2 tsA_block_e20_s2.npz 20 ROOF_BLOCK=True
+tsA_trim_s0 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 0 tsA_trim_s0.npz ASSUME_TRIM=True
+tsA_block_s0 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 0 tsA_block_s0.npz ROOF_BLOCK=True
+tsA_trim_s3 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 3 tsA_trim_s3.npz ASSUME_TRIM=True
+tsA_block_s3 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 3 tsA_block_s3.npz ROOF_BLOCK=True
+tsA_trim_s5 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 5 tsA_trim_s5.npz ASSUME_TRIM=True
+tsA_block_s5 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 5 tsA_block_s5.npz ROOF_BLOCK=True
+tsA_trim_s7 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 7 tsA_trim_s7.npz ASSUME_TRIM=True
+tsA_block_s7 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 7 tsA_block_s7.npz ROOF_BLOCK=True
+tsA_trim_e20_s0 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 0 tsA_trim_e20_s0.npz 20 ASSUME_TRIM=True
+tsA_block_e20_s0 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/q1 0 tsA_block_e20_s0.npz 20 ROOF_BLOCK=True

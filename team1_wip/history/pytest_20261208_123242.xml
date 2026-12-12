@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="72" time="280.071" timestamp="2026-12-08T12:32:43.760306+09:00" hostname="DESKTOP-O3K0125"><testcase classname="tests.test_clearance" name="test_tight_by_distance_to_surface" time="0.030" /><testcase classname="tests.test_clearance" name="test_one_sweep_is_not_rock" time="0.003" /><testcase classname="tests.test_clearance" name="test_new_surface_invalidates_cached_clearance" time="0.038" /><testcase classname="tests.test_clearance" name="test_guard_sees_mapped_rock_out_of_lidar_view" time="0.027" /><testcase classname="tests.test_clearance" name="test_way_back_leads_out_of_the_margin_under_a_ceiling" time="0.085" /><testcase classname="tests.test_clearance" name="test_open_way_leaves_a_dead_end_through_its_mouth" time="0.018" /><testcase classname="tests.test_clearance" name="test_open_way_keeps_the_preferred_way_when_it_is_open_and_drops_it_when_not" time="0.038" /><testcase classname="tests.test_clearance" name="test_measured_clearance_lets_a_margin_voxel_go_only_when_the_rock_is_far_enough[0.6-True]" time="0.065" /><testcase classname="tests.test_clearance" name="test_measured_clearance_lets_a_margin_voxel_go_only_when_the_rock_is_far_enough[0.4-False]" time="0.064" /><testcase classname="tests.test_clearance" name="test_guard_trusts_the_rangefinder_over_mapped_cells_below[10.0-True-True]" time="0.021" /><testcase classname="tests.test_clearance" name="test_guard_trusts_the_rangefinder_over_mapped_cells_below[1.05-True-False]" time="0.018" /><testcase classname="tests.test_clearance" name="test_guard_trusts_the_rangefinder_over_mapped_cells_below[10.0-False-False]" time="0.019" /><testcase classname="tests.test_clearance" name="test_escape_with_no_tube_open_goes_back_where_a_way_out_was_last_open" time="0.070" /><testcase classname="tests.test_clearance" name="test_search_keeps_the_way_to_its_goal_when_a_replan_misses_it" time="0.068" /><testcase classname="tests.test_clearance" name="test_search_does_not_go_back_to_a_frontier_it_gave_up_on" time="0.103" /><testcase classname="tests.test_clearance" name="test_rotor_dust_does_not_put_rock_where_the_drone_is" time="0.005" /><testcase classname="tests.test_clearance" name="test_guard_lets_the_drone_fly_along_a_slot_it_fits_through[0.7-0.0]" time="0.006" /><testcase classname="tests.test_clearance" name="test_guard_lets_the_drone_fly_along_a_slot_it_fits_through[0.7-0.08]" time="0.007" /><testcase classname="tests.test_clearance" name="test_guard_lets_the_drone_fly_along_a_slot_it_fits_through[0.8-0.0]" time="0.006" /><testcase classname="tests.test_clearance" name="test_guard_still_stops_short_of_rock_ahead" time="0.006" /><testcase classname="tests.test_clearance" name="test_sweep_finds_the_way_on_that_leads_away_from_the_goal" time="0.092" /><testcase classname="tests.test_clearance" name="test_a_beam_that_goes_on_clears_the_stale_surface_it_passes" time="0.734" /><testcase classname="tests.test_clearance" name="test_the_way_home_is_planned_no_further_than_the_course_rule_allows" time="0.004" /><testcase classname="tests.test_clearance" name="test_a_climb_that_does_not_happen_maps_the_rock_above_and_stops_the_creep" time="0.004" /><testcase classname="tests.test_flyable" name="test_closest_point_on_triangle_matches_brute_force" time="0.283" /><testcase classname="tests.test_frames" name="test_observed_attitude_and_lidar_frames" time="28.289" /><testcase classname="tests.test_frames" name="test_gyro_is_body_frame_and_yaw_rate_sign" time="10.623" /><testcase classname="tests.test_frames" name="test_deskew_moves_returns_onto_the_rock" time="29.075" /><testcase classname="tests.test_lio" name="test_revisit_pulls_back_onto_the_old_map" time="0.769" /><testcase classname="tests.test_lio" name="test_corridor_axis_is_left_to_the_odometry" time="0.481" /><testcase classname="tests.test_lio" name="test_fresh_ground_is_left_to_the_odometry" time="0.221" /><testcase classname="tests.test_lio" name="test_drift_gate_drops_a_correction_the_odometry_cannot_have_drifted" time="0.002" /><testcase classname="tests.test_lio" name="test_cell_means_stay_in_their_voxel_over_many_dense_sweeps" time="0.062" /><testcase classname="tests.test_lio" name="test_time_counts_as_degenerate_only_while_a_registration_finds_it_so" time="3.351" /><testcase classname="tests.test_lio" name="test_drift_gate_allows_for_the_heading_turning_what_was_flown_since" time="0.001" /><testcase classname="tests.test_planner_smoke" name="test_planner_enters_the_cave_without_errors" time="76.555" /><testcase classname="tests.test_planner_smoke" name="test_search_speed_still_sweeps_every_point_within_the_look_distance" time="0.358" /><testcase classname="tests.test_sensors" name="test_full_lidar_scan_preserves_every_beam" time="0.345" /><testcase classname="tests.test_sensors" name="test_motion_distortion_fires_each_column_from_its_own_pose" time="0.234" /><testcase classname="tests.test_sensors" name="test_dust_follows_beer_lambert_and_only_near_the_floor" time="0.223" /><testcase classname="tests.test_sensors" name="test_degeneracy_flags_the_tunnel_axis" time="0.007" /><testcase classname="tests.test_sensors" name="test_odometry_drifts_down_a_degenerate_tunnel_while_hovering" time="36.378" /><testcase classname="tests.test_sensors" name="test_imu_quantizes_saturates_and_vibrates" time="0.643" /><testcase classname="tests.test_session" name="test_paused_viewer_reconnects_and_resume_reaches_other_viewers" time="0.017" /><testcase classname="tests.test_sim" name="test_graph_reaches_target_size[small]" time="0.023" /><testcase classname="tests.test_sim" name="test_graph_reaches_target_size[medium]" time="0.022" /><testcase classname="tests.test_sim" name="test_graph_reaches_target_size[large]" time="0.048" /><testcase classname="tests.test_sim" name="test_hover_is_stable_and_sensed" time="18.564" /><testcase classname="tests.test_sim" name="test_fast_wall_impact_crashes" time="3.997" /><testcase classname="tests.test_sim" name="test_wall_bump_tips_but_survives" time="6.728" /><testcase classname="tests.test_sim" name="test_perfect_odometry_matches_truth" time="10.459" /><testcase classname="tests.test_sim" name="test_report_rules" time="1.844" /><testcase classname="tests.test_sim" name="test_imu_hover_matches_spec" time="8.705" /><testcase classname="tests.test_sim" name="test_sensors_tilt_and_shapes" time="3.110" /><testcase classname="tests.test_sim" name="test_odom_off_hides_position" time="0.586" /><testcase classname="tests.test_sim" name="test_gusts_push_but_autopilot_holds" time="23.777" /><testcase classname="tests.test_sim" name="test_ceiling_effect_pulls_up" time="0.201" /><testcase classname="tests.test_sim" name="test_speleothems_are_solid" time="0.214" /><testcase classname="tests.test_sim" name="test_rescue_lap_is_timed_from_survivor_to_home_landing" time="0.586" /><testcase classname="tests.test_sim" name="test_leaving_the_course_ends_the_run" time="4.280" /><testcase classname="tests.test_team1_pid" name="test_slide_goes_round_a_rock_edge_that_stops_the_straight_line" time="0.006" /><testcase classname="tests.test_team1_pid" name="test_pid_damps_motion_limits_integral_and_trims_the_failed_landing" time="0.027" /><testcase classname="tests.test_team1_rescue" name="test_rescue_sensor_and_planning_contract" time="0.081"><failure message="AttributeError: 'TeamAgent' object has no attribute 'icp'">def test_rescue_sensor_and_planning_contract():
+        a = Agent(0, 1, {"base": [0, 0, 1.5], "target": [150, -240, 20],
+                         "lidar_channels": 16, "lidar_azimuth_steps": 256, "lidar_max_range": 35, "n_artifacts": 1})
+        assert a.inside(a.cell([150, -240, 20]))
+        obs = SimpleNamespace(pos=np.zeros(3), vel=np.zeros(3), roll=0, pitch=0, yaw=0,
+                              detections=[Detection("survivor", np.array([5, 0, 0]))])
+        a.remember(obs)
+        assert not a.all_seen()
+        obs.detections = [Detection("survivor", np.array([1.5, 0, 0]))]
+        a.remember(obs)
+        assert a.all_seen()
+        obs.lidar = np.array([[1.0, 0, 0.65]])  # visible at 33 degrees; the airframe blocks steeper rays
+        assert a.climb_cap(obs) == 0.0
+        y, z = np.meshgrid(np.linspace(-0.3, 0.3, 5), np.linspace(0.3, 0.8, 5))
+        obs.lidar = np.c_[np.ones(y.size), y.ravel(), z.ravel()]
+        assert a.climb_cap(obs) == 1.5  # a vertical wall must not masquerade as a low ceiling
+        x, y = np.meshgrid(np.linspace(1.0, 1.2, 5), np.linspace(-0.1, 0.1, 5))
+        obs.lidar = np.c_[x.ravel(), y.ravel(), np.full(x.size, 0.65)]
+        assert a.climb_cap(obs) == 0.0
+        # Extrapolating a distant sloping patch must not invent a ceiling over the drone.
+        x, y = np.meshgrid(np.linspace(4.0, 4.5, 7), np.linspace(-0.3, 0.3, 7))
+        obs.lidar = np.c_[x.ravel(), y.ravel(), (0.6 * x + 0.2).ravel()]
+        assert a.climb_cap(obs) == 1.5
+        # One LiDAR ring on a shaft wall is a line, not a plane: no roof (seed 6 climbed at 0 m/s under 21 m of air).
+        az = np.radians(np.arange(-30, 30, 1.4))
+        ring = lambda r, z: np.c_[r * np.cos(az), r * np.sin(az), np.full(az.size, z)]
+        floor = np.c_[np.linspace(-1, 1, 20), np.zeros(20), np.full(20, -1.0)]
+        obs.lidar = np.vstack([ring(2.7, 1.42), floor])
+        assert a.climb_cap(obs) == 1.5
+        obs.lidar = np.vstack([ring(2.7, 1.42), ring(2.7, 1.80), floor])     # two rings up the same wall
+        assert a.climb_cap(obs) == 1.5
+        obs.lidar = np.vstack([ring(1.96, 1.0), ring(2.6, 1.0), floor])      # two rings on a ceiling 1 m up
+        assert a.climb_cap(obs) == 0.0
+        obs.range_down = np.inf
+        obs.lidar = np.array([[1, 0.5, 0], [1, -0.5, 0]])
+        v = safe_velocity(obs, np.array([1.0, 0, -0.1]))
+        assert v[0] == 1.0 and v[2] == -0.1
+        assert safe_velocity(obs, np.array([0., 0., -1.5]))[2] == -0.5
+        obs.lidar_dirs = np.array([[1, 0, 0], [np.cos(np.radians(31)), 0, np.sin(np.radians(31))]])
+        obs.lidar_ranges = np.array([5.0, 5.0])
+        obs.lidar = obs.lidar_dirs * obs.lidar_ranges[:, None]
+        directions = np.array([[1, 0, 0], [np.cos(np.radians(50)), 0, np.sin(np.radians(50))]])
+        free = a.free_ahead(obs, directions)
+        assert free[0] &gt; 4.0 and free[1] == 0.0
+    
+        # A mapped corridor should advance toward its mouth instead of inspecting nearby scan gaps.
+        a.origin, a.shape = np.array([0., -3., -1.]), (40, 12, 12)
+        a.L = np.zeros(a.shape, dtype=np.int8)
+        a.known = np.zeros(a.shape, dtype=bool)
+        a.flown = np.zeros(a.shape, dtype=bool)
+        a.searched = np.zeros(a.shape, dtype=bool)
+        a.known[:25, 3:10, 3:9] = True
+        for z in (2, 9):
+            a.known[:28, 2:11, z] = True
+            a.L[:28, 2:11, z] = 3
+        for y in (2, 10):
+            a.known[:28, y, 2:10] = True
+            a.L[:28, y, 2:10] = 3
+        a.lo, a.hi = np.zeros(3, dtype=int), np.array(a.shape) - 1
+        a.rescue_target = np.array([20., 0., 1.])
+        obs.pos = np.array([1.25, 0.25, 1.25])
+        path, goal, _ = a.plan(obs)
+        assert path and goal[0] &gt; 10.0
+        a.spent_regions = [np.array([12.0, 0.25, -10.0])]
+        path, goal, _ = a.plan(obs)
+        assert path and goal[0] &gt; 10.0  # another level is still available to explore
+        a.spent_regions = []
+        hint = a.rescue_target.copy()
+        a.rescue_target = np.array([10.0, 0.25, 0.25])  # occupied floor voxel
+        path, goal, _ = a.plan(obs)
+        assert path and np.linalg.norm(goal - a.rescue_target) &lt; 1.0
+        a.searching = True
+        a.searched[:23] = True
+        path, goal, _ = a.plan(obs)
+        assert path and goal[0] &gt; 11.5  # search ground beyond the camera-covered neighbourhood
+        a.searching = False
+        a.searched[:] = False
+        a.rescue_target = hint
+        y, z = np.meshgrid(np.arange(-1.75, 2.26, 0.25), np.arange(0.25, 3.76, 0.25))
+        wall = np.c_[np.full(y.size, 6.0), y.ravel(), z.ravel()]
+        a.surface = {tuple(p): (p, 2, a.tick) for p in wall}
+        path, _, _ = a.plan(obs)
+        assert not path or max(p[0] for p in path) &lt; 6.0
+        a.tick += 31
+        path, goal, _ = a.plan(obs)
+        assert path and goal[0] &gt; 10.0  # stale surface points must not override current free-space evidence
+        assert a.line_clear(obs.pos, np.array([10., 0.25, 1.25]))
+        points = np.random.default_rng(3).uniform(-3, 3, (1500, 3))
+&gt;       a.icp(points - [0.2, 0.1, 0], a.cloud(points))
+        ^^^^^
+E       AttributeError: 'TeamAgent' object has no attribute 'icp'
+
+tests\test_team1_rescue.py:99: AttributeError</failure></testcase><testcase classname="tests.test_team1_rescue" name="test_rescue_cruise_uses_open_passages" time="0.005" /><testcase classname="tests.test_team1_rescue" name="test_target_is_the_open_middle_of_its_frontier_face" time="0.008" /><testcase classname="tests.test_team1_rescue" name="test_closing_brake_limits_speed_toward_rock_only" time="0.003" /><testcase classname="tests.test_team1_rescue" name="test_steep_climb_is_held_to_climb_speed" time="0.001"><failure message="TypeError: TeamAgent.blind_climb() missing 1 required positional argument: 'v'">def test_steep_climb_is_held_to_climb_speed():
+        """Up a slope the LiDAR cannot see (over 25 deg), no faster than a straight climb; level flight is free."""
+        obs = SimpleNamespace(roll=0.0, pitch=0.0, yaw=0.0)
+        steep = np.array([2.4, 0.0, 1.6])                                  # 34 deg up at 2.9 m/s (seed 1's flip)
+&gt;       assert np.isclose(np.linalg.norm(Agent.blind_climb(obs, steep)), 1.5)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: TeamAgent.blind_climb() missing 1 required positional argument: 'v'
+
+tests\test_team1_rescue.py:183: TypeError</failure></testcase><testcase classname="tests.test_team1_rescue" name="test_scan_cleaning_drops_dust_and_airframe" time="0.013" /><testcase classname="tests.test_team1_rescue" name="test_blind_column_overhead_is_open_until_seen" time="0.565" /><testcase classname="tests.test_team1_rescue" name="test_trail_home_joins_where_it_first_passed" time="0.052" /><testcase classname="tests.test_team1_rescue" name="test_mapped_roof_caps_the_climb_when_the_beams_miss_it" time="0.058" /><testcase classname="tests.test_team1_rescue" name="test_wall_leaning_over_the_climb_brakes_it" time="0.038" /></testsuite></testsuites>

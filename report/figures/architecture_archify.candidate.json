@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": { "mode": "auto" },
+  "meta": {
+    "title": "Team 1 rescue agent: from LiDAR to velocity command",
+    "locale": "en",
+    "output": "report/figures/architecture_archify.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "sensors", "type": "external", "label": "Sensors", "sublabel": "IMU, LiDAR, down range, GPS, detector" },
+    { "id": "slam", "type": "backend", "label": "Pose-graph SLAM", "sublabel": "keyframes, scan match, loop closure" },
+    { "id": "map", "type": "database", "label": "Occupancy map", "sublabel": "0.5 m grid, redrawn from the graph" },
+    { "id": "crumbs", "type": "database", "label": "Breadcrumbs", "sublabel": "trail home, tied to keyframes" },
+    { "id": "modes", "type": "backend", "label": "Mission modes", "sublabel": "entrance, explore, search, return, land" },
+    { "id": "planner", "type": "backend", "label": "Planner", "sublabel": "frontier goal, clearance-cost path" },
+    { "id": "follower", "type": "backend", "label": "Follower and guards", "sublabel": "aim PID, speed caps, brakes" },
+    { "id": "autopilot", "type": "external", "label": "Autopilot", "sublabel": "flight_control, 3 m/s limit" }
+  ],
+  "connections": [
+    { "id": "scan-in", "from": "sensors", "to": "slam", "label": "scans + odometry" },
+    { "id": "map-write", "from": "slam", "to": "map", "label": "corrected scans" },
+    { "id": "crumb-write", "from": "slam", "to": "crumbs", "label": "pose per keyframe", "variant": "dashed" },
+    { "id": "hint-in", "from": "sensors", "to": "modes", "label": "hint, detections, GPS" },
+    { "id": "pose-to-modes", "from": "slam", "to": "modes", "label": "corrected pose", "variant": "emphasis" },
+    { "id": "map-read", "from": "map", "to": "planner", "label": "free cells, frontiers" },
+    { "id": "crumb-read", "from": "crumbs", "to": "planner", "label": "no map route", "variant": "dashed" },
+    { "id": "goal", "from": "modes", "to": "planner", "label": "goal" },
+    { "id": "path", "from": "planner", "to": "follower", "label": "path" },
+    { "id": "cmd", "from": "follower", "to": "autopilot", "label": "velocity command", "variant": "emphasis" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Sensing", "items": ["LiDAR lite: 16 rings, 256 columns, 10 Hz", "Returns near the airframe and dust are dropped", "Straight up is blind above about 33 deg"] },
+    { "dot": "emerald", "title": "SLAM", "items": ["Keyframe every 2 m or 3 s", "Edges: odometry, sequential match, loop closure", "Map redrawn when a keyframe moves over 1 m"] },
+    { "dot": "amber", "title": "Speed limits", "items": ["3 m/s cruise cap", "1.5 m/s climbing into the blind cone", "Closing brake 3 m/s2 on rock ahead"] },
+    { "dot": "rose", "title": "Landing", "items": ["Spot is base in the corrected frame", "Hand-over to the sim's touchdown in a lull", "GPS only checks the spot"] }
+  ]
+}

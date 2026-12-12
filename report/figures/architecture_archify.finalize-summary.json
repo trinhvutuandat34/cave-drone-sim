@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\4YEAR\\26-2 해킹 및 방어 실습\\cave-drone-sim\\.archify\\architecture-team1-agent-20261211-120000\\candidate.json",
+    "sha256": "c3971eb6b1e0deffc25bf6e23f52dbafb7f7a5c93c0e3096a70aca68aa824505",
+    "bytes": 2934
+  },
+  "artifact": {
+    "path": "D:\\4YEAR\\26-2 해킹 및 방어 실습\\cave-drone-sim\\report\\figures\\architecture_archify.html",
+    "sha256": "695cad93bc85742d234b22df5aabd711ad9e45f62e8408587d949d9cbb1bfbca",
+    "bytes": 945157
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\4YEAR\\26-2 해킹 및 방어 실습\\cave-drone-sim\\report\\figures\\architecture_archify.finalize.json",
+    "summaryReceipt": "D:\\4YEAR\\26-2 해킹 및 방어 실습\\cave-drone-sim\\report\\figures\\architecture_archify.finalize-summary.json",
+    "browserCheckReceipt": "D:\\4YEAR\\26-2 해킹 및 방어 실습\\cave-drone-sim\\report\\figures\\architecture_archify.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-10T23:19:01.479Z",
+    "source": "network",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 23397,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

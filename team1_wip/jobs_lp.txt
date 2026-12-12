@@ -1,0 +1,9 @@
+# LAND_PUSH screening (second landing fix, prepared 2026-12-07 23:17; user: "write a second landing fix now and run its 20-trial landing
+# test right after the validation finishes"). Worktree scratchpad/lp: 5394913 + stock cavesim; team1 a4c3ca22 = 7dcfadbe +
+# LAND_PUSH switch, default 0 = 7dcfadbe behaviour. Chained after val_rt/jobs_rest.txt.done.
+# 1) landing bench 20 seeds with LAND_PUSH=0.3 (old rule = ltB_off.log, same seeds, same code path when off)
+# 2) full mission std 4 with LAND_PUSH=0.3 (val_rt std 4 landed 1.60 m; same flight up to the descend)
+# 3) control: old rule seeds 0-4 in this worktree, must match ltB_off.log seeds 0-4 exactly
+lpB_on landtest.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/lp 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 LAND_PUSH=0.3
+lpF_s4 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/lp 4 lpF_s4.npz LAND_PUSH=0.3
+lpB_off landtest.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/lp 0 1 2 3 4 LAND_PUSH=0.0

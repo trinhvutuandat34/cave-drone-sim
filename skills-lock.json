@@ -1,0 +1,33 @@
+{
+  "skills": {
+    "archify": {
+      "computedHash": "f0f65e8bb367133730a97ce6c1b798e9919ec636b4b8619c32caf0f4a644eace",
+      "source": "archify.si",
+      "sourceType": "well-known",
+      "sourceUrl": "https://archify.si",
+      "wellKnownDigest": "sha256:4a17373c724aec1ee821e07f3516941d7c378639f82d75253091805aee0e1877"
+    },
+    "archify-pr": {
+      "computedHash": "0cb5490cddf71ae0297b72a048068189190d6e67c2dcd2b54916edfee564ab19",
+      "source": "archify.si",
+      "sourceType": "well-known",
+      "sourceUrl": "https://archify.si",
+      "wellKnownDigest": "sha256:d0e4ef9eabb6d74a5fca4bb50182e5acbc61019b2c5636cd930bf53b127f5422"
+    },
+    "diagram-design": {
+      "commit": "bba73a8115d619bf7b48256b1bf81d5351f26463",
+      "computedHash": "4dc966c13ec0e84cbfc4b931d9f110d1230a26aadb53e7448710e9f1fc670b0c",
+      "skillPath": "skills/diagram-design/SKILL.md",
+      "source": "cathrynlavery/diagram-design",
+      "sourceType": "github"
+    },
+    "karpathy-guidelines": {
+      "commit": "2c606141936f1eeef17fa3043a72095b4765b9c2",
+      "computedHash": "e64131803b0a34b8c39afc11338a74f8305cf8f69f750620bdf6cb38f6865c52",
+      "skillPath": "skills/karpathy-guidelines/SKILL.md",
+      "source": "multica-ai/andrej-karpathy-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

@@ -1,0 +1,40 @@
+file,mib,keys
+prof_e20_s3.npz,0.43,log cols phases score
+prof_e20_s7.npz,0.41,log cols phases score
+prof_s2.npz,0.42,log cols phases score
+prof_s3.npz,0.34,log cols phases score
+rec_seed2.npz,34.21,pts pt_t t pos vel rpy rd true_pos true_yaw n gps
+rec_seed7.npz,27.91,pts pt_t t pos vel rpy rd true_pos true_yaw n gps
+roof_blind_s3.npz,0.07,log cols
+roof_zc2_s5.npz,0.08,log cols
+roofmem_blind_s3.npz,0.1,log cols
+roofmem_zc2_s5.npz,0.1,log cols
+tel_axis_s3.npz,1.13,log cols phases score
+tel_axis_s7.npz,0.91,log cols phases score
+tel_base_s3.npz,0.83,log cols phases score
+tel_base_s7.npz,0.86,log cols phases score
+tel_blind_s3.npz,0.96,log cols phases score
+tel_blind_s7.npz,0.9,log cols phases score
+tel_blindroof_s3.npz,1.18,log cols phases score
+tel_both_s3.npz,0.98,log cols phases score
+tel_both_s7.npz,1.03,log cols phases score
+tel_hold_s3.npz,0.95,log cols phases score
+tel_hold_s7.npz,0.94,log cols phases score
+tel_kp2_s3.npz,0.88,log cols phases score
+tel_kp2_s7.npz,0.89,log cols phases score
+tel_look4_s3.npz,0.88,log cols phases score
+tel_look4_s7.npz,0.9,log cols phases score
+tel_look_s3.npz,0.96,log cols phases score
+tel_look_s7.npz,0.91,log cols phases score
+tel_zc2_s0.npz,0.89,log cols phases score
+tel_zc2_s3.npz,0.87,log cols phases score
+tel_zc2_s5.npz,1.03,log cols phases score
+tel_zc2_s7.npz,0.93,log cols phases score
+tel_zc2roof_s5.npz,1.02,log cols phases score
+ts_R_e20_s0.npz,1.39,log cols phases score
+ts_R_s2.npz,1.02,log cols phases score
+ts_R_s3.npz,2.11,log cols phases score
+ts_R_s6.npz,1.0,log cols phases score
+ts_R_s7.npz,2.39,log cols phases score
+ts_Rblind_s3.npz,2.22,log cols phases score
+ts_Rzc2_s5.npz,0.59,log cols phases score

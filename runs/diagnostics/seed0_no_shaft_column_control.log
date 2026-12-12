@@ -1,0 +1,9 @@
+50 explore true [56.8, -6.6, 5.2] searching False target [150.0, -237.3, 20.0] goal [58.2, -8.8, 7.2]
+100 explore true [99.4, -79.4, 5.7] searching False target [150.0, -237.3, 20.0] goal [97.8, -88.2, 3.2]
+150 explore true [132.4, -152.7, 3.7] searching False target [150.0, -237.3, 20.0] goal [145.8, -156.2, 3.2]
+200 explore true [153.1, -168.9, 20.5] searching False target [150.0, -237.3, 20.0] goal [152.2, -185.8, 20.2]
+250 return true [149.0, -211.4, 24.8] searching True target [154.4, -234.4, 19.8] goal None
+300 return true [120.5, -101.1, 6.1] searching True target [154.4, -234.4, 19.8] goal None
+350 return true [54.5, -0.7, 4.0] searching True target [154.4, -234.4, 19.8] goal None
+{'mission': 'rescue', 'difficulty': '하', 'score': 375.0, 'lap_time_s': 375.0, 'success': True, 'rescued_at_s': {0: 240.0}, 'laps_s': {0: 375.0}, 'artifacts_found': 1, 'artifacts_total': 1, 'returned': [0], 'crashed': [], 'crash_cause': {}, 'collisions': [2], 'worst_hit_ms': [0.93], 'out_of_course': [], 'battery_dead': [], 'coverage': 0.036, 'final_drift_m': [2.67], 'distance_m': [932.5], 'time_s': 375.0}
+argv[0]=

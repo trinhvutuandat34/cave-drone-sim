@@ -1,0 +1,224 @@
+seed 20 landed t  15.1 descend->end  4.5 s touchdown hits 1 worst 0.56 final 0.39 m | hand at  4.4 s vxy 0.05 vz -0.55 z 0.14
+   contact  4.40 s landing |v| 0.65 vxy 0.32 vz -0.56 HIT 0.56
+   contact  4.40 s landing |v| 0.31 vxy 0.24 vz -0.19 landed
+   contact  4.40 s landed  |v| 0.20 vxy 0.20 vz +0.04 landed
+   contact  4.40 s landed  |v| 0.19 vxy 0.19 vz +0.04 landed
+seed 21 landed t  19.1 descend->end  9.1 s touchdown hits 0 worst 0.00 final 2.52 m | hand at  3.3 s vxy 0.31 vz -0.44 z 0.24
+   contact  9.00 s landing |v| 0.53 vxy 0.28 vz -0.45 landed
+   contact  9.00 s landed  |v| 0.27 vxy 0.21 vz -0.17 landed
+   contact  9.00 s landed  |v| 0.16 vxy 0.16 vz +0.02 landed
+   contact  9.00 s landed  |v| 0.15 vxy 0.15 vz +0.02 landed
+   contact  9.00 s landed  |v| 0.14 vxy 0.14 vz +0.02 landed
+   contact  9.00 s landed  |v| 0.13 vxy 0.13 vz +0.02 landed
+   contact  9.00 s landed  |v| 0.12 vxy 0.12 vz +0.02 landed
+seed 22 landed t  15.3 descend->end  4.7 s touchdown hits 1 worst 0.74 final 0.73 m | hand at  3.7 s vxy 0.10 vz +0.21 z 0.31
+   contact  4.50 s landing |v| 0.75 vxy 0.08 vz -0.74 HIT 0.74
+   contact  4.60 s landing |v| 0.32 vxy 0.21 vz -0.24 landed
+   contact  4.60 s landed  |v| 0.14 vxy 0.14 vz +0.03 landed
+   contact  4.60 s landed  |v| 0.13 vxy 0.13 vz +0.02 landed
+   contact  4.60 s landed  |v| 0.12 vxy 0.12 vz +0.02 landed
+   contact  4.60 s landed  |v| 0.11 vxy 0.11 vz +0.02 landed
+   contact  4.60 s landed  |v| 0.10 vxy 0.10 vz +0.02 landed
+   contact  4.60 s landed  |v| 0.09 vxy 0.09 vz +0.02 landed
+   contact  4.60 s landed  |v| 0.08 vxy 0.08 vz +0.02 landed
+   contact  4.60 s landed  |v| 0.07 vxy 0.07 vz +0.01 landed
+   contact  4.60 s landed  |v| 0.06 vxy 0.06 vz +0.01 landed
+   contact  4.60 s landed  |v| 0.05 vxy 0.05 vz +0.01 landed
+seed 23 landed t  18.8 descend->end  8.7 s touchdown hits 1 worst 0.32 final 0.85 m | hand at  5.2 s vxy 0.30 vz -0.18 z 0.30
+   contact  7.60 s landing |v| 0.77 vxy 0.70 vz -0.32 HIT 0.32
+   contact  7.70 s landing |v| 0.62 vxy 0.62 vz +0.02 touch
+   contact  8.60 s landing |v| 0.51 vxy 0.41 vz -0.31 landed
+   contact  8.60 s landed  |v| 0.44 vxy 0.38 vz -0.23 landed
+   contact  8.60 s landed  |v| 0.30 vxy 0.30 vz +0.02 landed
+   contact  8.60 s landed  |v| 0.29 vxy 0.29 vz +0.02 landed
+   contact  8.60 s landed  |v| 0.28 vxy 0.28 vz +0.02 landed
+   contact  8.60 s landed  |v| 0.27 vxy 0.27 vz +0.02 landed
+   contact  8.60 s landed  |v| 0.27 vxy 0.27 vz -0.01 landed
+   contact  8.60 s landed  |v| 0.27 vxy 0.27 vz -0.05 landed
+   contact  8.60 s landed  |v| 0.28 vxy 0.27 vz -0.07 landed
+   contact  8.60 s landed  |v| 0.23 vxy 0.23 vz +0.03 landed
+seed 24 landed t  17.8 descend->end  7.2 s touchdown hits 1 worst 0.59 final 0.37 m | hand at  5.9 s vxy 0.14 vz -0.31 z 0.27
+   contact  7.10 s landing |v| 0.66 vxy 0.30 vz -0.59 HIT 0.59
+   contact  7.10 s landing |v| 0.33 vxy 0.24 vz -0.23 landed
+   contact  7.10 s landed  |v| 0.17 vxy 0.17 vz +0.03 landed
+   contact  7.10 s landed  |v| 0.16 vxy 0.16 vz +0.03 landed
+   contact  7.10 s landed  |v| 0.15 vxy 0.15 vz +0.03 landed
+   contact  7.10 s landed  |v| 0.14 vxy 0.14 vz +0.03 landed
+   contact  7.10 s landed  |v| 0.13 vxy 0.13 vz +0.02 landed
+   contact  7.10 s landed  |v| 0.12 vxy 0.12 vz +0.02 landed
+   contact  7.10 s landed  |v| 0.11 vxy 0.11 vz +0.02 landed
+   contact  7.10 s landed  |v| 0.10 vxy 0.10 vz +0.02 landed
+   contact  7.10 s landed  |v| 0.09 vxy 0.09 vz +0.02 landed
+   contact  7.10 s landed  |v| 0.08 vxy 0.08 vz +0.02 landed
+seed 25 landed t  15.2 descend->end  5.0 s touchdown hits 0 worst 0.00 final 0.24 m | hand at  4.1 s vxy 0.18 vz -0.26 z 0.20
+   contact  4.90 s landing |v| 0.47 vxy 0.43 vz -0.20 landed
+   contact  4.90 s landed  |v| 0.43 vxy 0.41 vz -0.12 landed
+   contact  4.90 s landed  |v| 0.37 vxy 0.37 vz +0.02 landed
+   contact  4.90 s landed  |v| 0.36 vxy 0.36 vz +0.02 landed
+   contact  4.90 s landed  |v| 0.35 vxy 0.35 vz +0.02 landed
+   contact  4.90 s landed  |v| 0.35 vxy 0.34 vz -0.01 landed
+   contact  4.90 s landed  |v| 0.34 vxy 0.34 vz -0.04 landed
+   contact  4.90 s landed  |v| 0.34 vxy 0.34 vz -0.06 landed
+   contact  4.90 s landed  |v| 0.31 vxy 0.31 vz +0.01 landed
+   contact  4.90 s landed  |v| 0.30 vxy 0.30 vz +0.03 landed
+   contact  4.90 s landed  |v| 0.29 vxy 0.29 vz +0.02 landed
+   contact  4.90 s landed  |v| 0.28 vxy 0.28 vz -0.01 landed
+seed 26 landed t  13.3 descend->end  3.1 s touchdown hits 0 worst 0.00 final 0.33 m | hand at  2.7 s vxy 0.24 vz -0.52 z 0.28
+   contact  3.00 s landing |v| 0.60 vxy 0.27 vz -0.53 landed
+   contact  3.00 s landed  |v| 0.38 vxy 0.25 vz -0.29 landed
+   contact  3.00 s landed  |v| 0.17 vxy 0.16 vz +0.04 landed
+   contact  3.00 s landed  |v| 0.16 vxy 0.15 vz +0.04 landed
+   contact  3.00 s landed  |v| 0.15 vxy 0.14 vz +0.03 landed
+   contact  3.00 s landed  |v| 0.14 vxy 0.14 vz +0.03 landed
+   contact  3.00 s landed  |v| 0.13 vxy 0.13 vz +0.03 landed
+   contact  3.00 s landed  |v| 0.12 vxy 0.12 vz +0.03 landed
+   contact  3.00 s landed  |v| 0.11 vxy 0.11 vz +0.02 landed
+   contact  3.00 s landed  |v| 0.10 vxy 0.10 vz +0.02 landed
+   contact  3.00 s landed  |v| 0.09 vxy 0.09 vz +0.02 landed
+   contact  3.00 s landed  |v| 0.08 vxy 0.08 vz +0.02 landed
+seed 27 landed t  16.3 descend->end  6.2 s touchdown hits 0 worst 0.00 final 0.30 m | hand at  5.5 s vxy 0.40 vz -0.32 z 0.20
+   contact  6.00 s landing |v| 0.74 vxy 0.70 vz -0.24 touch
+   contact  6.10 s landing |v| 0.69 vxy 0.67 vz -0.14 touch
+   contact  6.10 s landing |v| 0.60 vxy 0.60 vz +0.00 landed
+   contact  6.10 s landed  |v| 0.59 vxy 0.59 vz +0.00 landed
+   contact  6.10 s landed  |v| 0.59 vxy 0.59 vz -0.03 landed
+   contact  6.10 s landed  |v| 0.59 vxy 0.59 vz -0.06 landed
+   contact  6.10 s landed  |v| 0.57 vxy 0.57 vz -0.04 landed
+   contact  6.10 s landed  |v| 0.55 vxy 0.55 vz +0.02 landed
+   contact  6.10 s landed  |v| 0.54 vxy 0.54 vz -0.00 landed
+   contact  6.10 s landed  |v| 0.54 vxy 0.54 vz -0.03 landed
+   contact  6.10 s landed  |v| 0.53 vxy 0.53 vz -0.05 landed
+   contact  6.10 s landed  |v| 0.50 vxy 0.50 vz +0.03 landed
+seed 28 landed t  16.8 descend->end  6.4 s touchdown hits 1 worst 0.53 final 1.01 m | hand at  4.4 s vxy 0.27 vz -0.20 z 0.24
+   contact  6.30 s landing |v| 0.83 vxy 0.65 vz -0.53 HIT 0.53
+   contact  6.30 s landing |v| 0.54 vxy 0.53 vz -0.05 landed
+   contact  6.30 s landed  |v| 0.51 vxy 0.51 vz +0.06 landed
+   contact  6.30 s landed  |v| 0.51 vxy 0.50 vz +0.03 landed
+   contact  6.30 s landed  |v| 0.50 vxy 0.50 vz +0.00 landed
+   contact  6.30 s landed  |v| 0.50 vxy 0.50 vz -0.03 landed
+   contact  6.30 s landed  |v| 0.50 vxy 0.50 vz -0.06 landed
+   contact  6.30 s landed  |v| 0.50 vxy 0.49 vz -0.09 landed
+   contact  6.30 s landed  |v| 0.50 vxy 0.49 vz -0.10 landed
+   contact  6.30 s landed  |v| 0.45 vxy 0.44 vz +0.02 landed
+   contact  6.30 s landed  |v| 0.44 vxy 0.44 vz +0.02 landed
+   contact  6.30 s landed  |v| 0.43 vxy 0.43 vz -0.01 landed
+seed 29 landed t  16.7 descend->end  6.4 s touchdown hits 1 worst 0.64 final 0.02 m | hand at  5.5 s vxy 0.33 vz +0.54 z 0.27
+   contact  6.30 s landing |v| 0.87 vxy 0.59 vz -0.64 HIT 0.64
+   contact  6.30 s landing |v| 0.58 vxy 0.52 vz -0.24 landed
+seed 30 landed t  15.1 descend->end  4.7 s touchdown hits 0 worst 0.00 final 0.46 m | hand at  4.5 s vxy 0.24 vz -0.15 z 0.12
+   contact  4.60 s landing |v| 0.30 vxy 0.23 vz -0.20 landed
+   contact  4.60 s landed  |v| 0.20 vxy 0.19 vz -0.05 landed
+   contact  4.60 s landed  |v| 0.17 vxy 0.17 vz +0.01 landed
+   contact  4.60 s landed  |v| 0.16 vxy 0.16 vz +0.01 landed
+   contact  4.60 s landed  |v| 0.15 vxy 0.15 vz +0.01 landed
+   contact  4.60 s landed  |v| 0.14 vxy 0.14 vz +0.01 landed
+   contact  4.60 s landed  |v| 0.13 vxy 0.13 vz +0.01 landed
+   contact  4.60 s landed  |v| 0.12 vxy 0.12 vz +0.01 landed
+   contact  4.60 s landed  |v| 0.11 vxy 0.11 vz +0.01 landed
+   contact  4.60 s landed  |v| 0.10 vxy 0.10 vz +0.01 landed
+   contact  4.60 s landed  |v| 0.09 vxy 0.09 vz +0.01 landed
+   contact  4.60 s landed  |v| 0.08 vxy 0.08 vz +0.01 landed
+seed 31 landed t  15.4 descend->end  5.0 s touchdown hits 0 worst 0.00 final 0.31 m | hand at  4.3 s vxy 0.21 vz -0.38 z 0.26
+   contact  4.90 s landing |v| 0.36 vxy 0.23 vz -0.28 landed
+   contact  4.90 s landed  |v| 0.25 vxy 0.19 vz -0.16 landed
+   contact  4.90 s landed  |v| 0.14 vxy 0.13 vz +0.03 landed
+seed 32 landed t  14.9 descend->end  4.4 s touchdown hits 0 worst 0.00 final 0.04 m | hand at  4.3 s vxy 0.08 vz -0.34 z 0.13
+   contact  4.30 s landing |v| 0.46 vxy 0.19 vz -0.41 landed
+seed 33 landed t  15.4 descend->end  5.1 s touchdown hits 1 worst 0.67 final 0.27 m | hand at  4.3 s vxy 0.04 vz +0.16 z 0.31
+   contact  5.00 s landing |v| 0.76 vxy 0.36 vz -0.67 HIT 0.67
+   contact  5.00 s landing |v| 0.40 vxy 0.31 vz -0.26 landed
+   contact  5.00 s landed  |v| 0.23 vxy 0.23 vz +0.05 landed
+   contact  5.00 s landed  |v| 0.22 vxy 0.22 vz +0.04 landed
+   contact  5.00 s landed  |v| 0.21 vxy 0.21 vz +0.04 landed
+   contact  5.00 s landed  |v| 0.20 vxy 0.20 vz +0.04 landed
+   contact  5.00 s landed  |v| 0.19 vxy 0.19 vz +0.03 landed
+   contact  5.00 s landed  |v| 0.18 vxy 0.18 vz +0.03 landed
+   contact  5.00 s landed  |v| 0.17 vxy 0.17 vz +0.03 landed
+   contact  5.00 s landed  |v| 0.17 vxy 0.17 vz -0.00 landed
+   contact  5.00 s landed  |v| 0.17 vxy 0.17 vz -0.03 landed
+   contact  5.00 s landed  |v| 0.17 vxy 0.16 vz -0.06 landed
+seed 34 landed t  14.2 descend->end  3.9 s touchdown hits 0 worst 0.00 final 0.71 m | hand at  3.5 s vxy 0.26 vz -0.33 z 0.22
+   contact  3.80 s landing |v| 0.58 vxy 0.35 vz -0.47 landed
+   contact  3.80 s landed  |v| 0.39 vxy 0.30 vz -0.26 landed
+   contact  3.80 s landed  |v| 0.22 vxy 0.21 vz +0.04 landed
+   contact  3.80 s landed  |v| 0.21 vxy 0.20 vz +0.04 landed
+   contact  3.80 s landed  |v| 0.20 vxy 0.19 vz +0.04 landed
+   contact  3.80 s landed  |v| 0.19 vxy 0.18 vz +0.04 landed
+   contact  3.80 s landed  |v| 0.18 vxy 0.17 vz +0.03 landed
+   contact  3.80 s landed  |v| 0.17 vxy 0.17 vz +0.03 landed
+   contact  3.80 s landed  |v| 0.16 vxy 0.16 vz -0.00 landed
+   contact  3.80 s landed  |v| 0.16 vxy 0.16 vz -0.03 landed
+   contact  3.80 s landed  |v| 0.17 vxy 0.16 vz -0.06 landed
+   contact  3.80 s landed  |v| 0.17 vxy 0.15 vz -0.08 landed
+seed 35 landed t  13.5 descend->end  3.4 s touchdown hits 1 worst 0.82 final 0.16 m | hand at  3.2 s vxy 0.23 vz -0.51 z 0.21
+   contact  3.30 s landing |v| 1.08 vxy 0.70 vz -0.82 HIT 0.82
+   contact  3.30 s landing |v| 0.51 vxy 0.51 vz +0.04 landed
+   contact  3.30 s landed  |v| 0.51 vxy 0.51 vz +0.04 landed
+seed 36 landed t  15.4 descend->end  5.0 s touchdown hits 1 worst 0.70 final 1.32 m | hand at  3.7 s vxy 0.21 vz +0.03 z 0.18
+   contact  4.70 s landing |v| 1.09 vxy 0.83 vz -0.70 HIT 0.70
+   contact  4.80 s landing |v| 0.70 vxy 0.70 vz +0.04 touch
+   contact  4.90 s landing |v| 0.68 vxy 0.68 vz +0.01 touch
+   contact  4.90 s landing |v| 0.60 vxy 0.60 vz -0.00 landed
+   contact  4.90 s landed  |v| 0.59 vxy 0.59 vz -0.00 landed
+   contact  4.90 s landed  |v| 0.58 vxy 0.58 vz -0.01 landed
+   contact  4.90 s landed  |v| 0.57 vxy 0.57 vz +0.01 landed
+   contact  4.90 s landed  |v| 0.56 vxy 0.56 vz -0.01 landed
+   contact  4.90 s landed  |v| 0.56 vxy 0.56 vz -0.03 landed
+   contact  4.90 s landed  |v| 0.54 vxy 0.54 vz -0.02 landed
+   contact  4.90 s landed  |v| 0.53 vxy 0.52 vz +0.01 landed
+seed 37 landed t  20.0 descend->end  9.0 s touchdown hits 1 worst 0.58 final 1.08 m | hand at  6.4 s vxy 0.04 vz +0.39 z 0.24
+   contact  8.70 s landing |v| 1.03 vxy 0.85 vz -0.58 HIT 0.58
+   contact  8.80 s landing |v| 0.68 vxy 0.68 vz +0.09 touch
+   contact  8.90 s landing |v| 0.68 vxy 0.67 vz -0.08 touch
+   contact  8.90 s landing |v| 0.60 vxy 0.60 vz -0.00 landed
+   contact  8.90 s landed  |v| 0.59 vxy 0.59 vz -0.01 landed
+   contact  8.90 s landed  |v| 0.59 vxy 0.59 vz -0.03 landed
+   contact  8.90 s landed  |v| 0.57 vxy 0.57 vz +0.01 landed
+   contact  8.90 s landed  |v| 0.56 vxy 0.56 vz -0.01 landed
+   contact  8.90 s landed  |v| 0.54 vxy 0.54 vz +0.01 landed
+seed 38 landed t  22.5 descend->end 11.9 s touchdown hits 2 worst 0.85 final 3.56 m | hand at  5.9 s vxy 0.27 vz -0.10 z 0.29
+   contact  8.50 s landing |v| 1.33 vxy 1.03 vz -0.85 HIT 0.85
+   contact  8.60 s landing |v| 0.92 vxy 0.91 vz +0.12 touch
+   contact  8.70 s landing |v| 1.06 vxy 1.05 vz -0.16 touch
+   contact  8.80 s landing |v| 0.91 vxy 0.91 vz +0.01 touch
+   contact  8.90 s landing |v| 0.84 vxy 0.84 vz -0.00 touch
+   contact  9.00 s landing |v| 0.88 vxy 0.88 vz +0.01 touch
+   contact  9.10 s landing |v| 1.04 vxy 1.04 vz -0.00 touch
+   contact  9.20 s landing |v| 1.19 vxy 1.19 vz -0.00 touch
+   contact  9.30 s landing |v| 1.28 vxy 1.28 vz -0.00 touch
+   contact  9.40 s landing |v| 1.28 vxy 1.28 vz -0.00 touch
+   contact  9.50 s landing |v| 1.21 vxy 1.21 vz +0.00 touch
+   contact  9.60 s landing |v| 1.29 vxy 1.29 vz +0.00 touch
+seed 39 landed t  15.9 descend->end  5.6 s touchdown hits 0 worst 0.00 final 0.64 m
+   contact  5.50 s landing |v| 0.58 vxy 0.47 vz -0.34 landed
+   contact  5.50 s landed  |v| 0.44 vxy 0.42 vz -0.13 landed
+   contact  5.50 s landed  |v| 0.37 vxy 0.37 vz +0.02 landed
+   contact  5.50 s landed  |v| 0.36 vxy 0.36 vz +0.02 landed
+   contact  5.50 s landed  |v| 0.35 vxy 0.35 vz +0.02 landed
+   contact  5.50 s landed  |v| 0.34 vxy 0.34 vz +0.02 landed
+   contact  5.50 s landed  |v| 0.34 vxy 0.34 vz -0.01 landed
+   contact  5.50 s landed  |v| 0.34 vxy 0.34 vz -0.04 landed
+   contact  5.50 s landed  |v| 0.34 vxy 0.33 vz -0.07 landed
+   contact  5.50 s landed  |v| 0.30 vxy 0.30 vz +0.00 landed
+   contact  5.50 s landed  |v| 0.29 vxy 0.29 vz +0.03 landed
+   contact  5.50 s landed  |v| 0.28 vxy 0.28 vz +0.03 landed
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=

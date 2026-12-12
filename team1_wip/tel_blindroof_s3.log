@@ -1,0 +1,5 @@
+set BLIND_MAP 3.4
+set ROOF_GUARD True
+300 flying
+saved D:\4YEAR\26-2 해킹 및 방어 실습\cave-drone-sim\team1_wip\tel_blindroof_s3.npz 4043 ticks {'mission': 'rescue', 'difficulty': '하', 'score': 404.3, 'lap_time_s': 404.3, 'success': True, 'rescued_at_s': {0: 266.8}, 'laps_s': {0: 404.3}, 'artifacts_found': 1, 'artifacts_total': 1, 'returned': [0], 'crashed': [], 'crash_cause': {}, 'collisions': [6], 'worst_hit_ms': [1.4], 'out_of_course': [], 'battery_dead': [], 'coverage': 0.018, 'final_drift_m': [3.77], 'distance_m': [978.3], 'time_s': 404.3}
+argv[0]=

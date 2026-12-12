@@ -1,0 +1,11 @@
+# ROOF_TEMP=10: a ROOF_BLOCK ban lifts after 10 s when the map has no rock within 1 m over the roof (else for good).
+# Repo rb2: 5394913 + stock cavesim (same as val_rb), agents/team1.py sha256_lf de615b40 = d61e8873 (SLAM + ROOF_BLOCK +
+# LAND_HOLD) + the ROOF_TEMP switch (default 0 = d61e8873 behaviour). Seeds with unconfirmed firings in jobs_scr2:
+# std 0 (6, shaft 76 s, +41.7 s), 2 (1, it avoided SLAM-only's 1.32 m/s hit), 7, 5, 3, 6. The real firings (e20 2,
+# e20 5, std 7 at 20 s) were map-confirmed and stay for good, so e20 0/2/5 fly as before. Runs after jobs_zc.
+rt10_s0 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/rb2 0 rt10_s0.npz ROOF_TEMP=10.0
+rt10_s2 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/rb2 2 rt10_s2.npz ROOF_TEMP=10.0
+rt10_s7 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/rb2 7 rt10_s7.npz ROOF_TEMP=10.0
+rt10_s5 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/rb2 5 rt10_s5.npz ROOF_TEMP=10.0
+rt10_s3 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/rb2 3 rt10_s3.npz ROOF_TEMP=10.0
+rt10_s6 telem.py C:/Users/user/AppData/Local/Temp/claude/d614ff157e93bee0/d5cff3f4-108f-4089-aa6b-3f27048517ac/scratchpad/rb2 6 rt10_s6.npz ROOF_TEMP=10.0

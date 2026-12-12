@@ -1,0 +1,6 @@
+set Z_COST 2.0
+set ROOF_MEM 10.0
+set ASSUME_TRIM True
+set ROOF_BLOCK True
+saved ts_Rzc2_s5.npz 2033 ticks {'mission': 'rescue', 'difficulty': '하', 'score': None, 'lap_time_s': None, 'success': False, 'rescued_at_s': {}, 'laps_s': {}, 'artifacts_found': 0, 'artifacts_total': 1, 'returned': [], 'crashed': [], 'crash_cause': {}, 'collisions': [0], 'worst_hit_ms': [0.0], 'out_of_course': [0], 'battery_dead': [], 'coverage': 0.018, 'final_drift_m': [1.09], 'distance_m': [431.6], 'time_s': 203.3}
+argv[0]=

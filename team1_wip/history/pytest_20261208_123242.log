@@ -1,0 +1,242 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.15, pytest-9.1.1, pluggy-1.7.0
+rootdir: D:\4YEAR\26-2 해킹 및 방어 실습\cave-drone-sim
+collected 72 items
+
+tests\test_clearance.py ........................                         [ 33%]
+tests\test_flyable.py .                                                  [ 34%]
+tests\test_frames.py ...                                                 [ 38%]
+tests\test_lio.py .......                                                [ 48%]
+tests\test_planner_smoke.py ..                                           [ 51%]
+tests\test_sensors.py ......                                             [ 59%]
+tests\test_session.py .                                                  [ 61%]
+tests\test_sim.py ................                                       [ 83%]
+tests\test_team1_pid.py ..                                               [ 86%]
+tests\test_team1_rescue.py F...F.....                                    [100%]
+
+================================== FAILURES ===================================
+__________________ test_rescue_sensor_and_planning_contract ___________________
+
+    def test_rescue_sensor_and_planning_contract():
+        a = Agent(0, 1, {"base": [0, 0, 1.5], "target": [150, -240, 20],
+                         "lidar_channels": 16, "lidar_azimuth_steps": 256, "lidar_max_range": 35, "n_artifacts": 1})
+        assert a.inside(a.cell([150, -240, 20]))
+        obs = SimpleNamespace(pos=np.zeros(3), vel=np.zeros(3), roll=0, pitch=0, yaw=0,
+                              detections=[Detection("survivor", np.array([5, 0, 0]))])
+        a.remember(obs)
+        assert not a.all_seen()
+        obs.detections = [Detection("survivor", np.array([1.5, 0, 0]))]
+        a.remember(obs)
+        assert a.all_seen()
+        obs.lidar = np.array([[1.0, 0, 0.65]])  # visible at 33 degrees; the airframe blocks steeper rays
+        assert a.climb_cap(obs) == 0.0
+        y, z = np.meshgrid(np.linspace(-0.3, 0.3, 5), np.linspace(0.3, 0.8, 5))
+        obs.lidar = np.c_[np.ones(y.size), y.ravel(), z.ravel()]
+        assert a.climb_cap(obs) == 1.5  # a vertical wall must not masquerade as a low ceiling
+        x, y = np.meshgrid(np.linspace(1.0, 1.2, 5), np.linspace(-0.1, 0.1, 5))
+        obs.lidar = np.c_[x.ravel(), y.ravel(), np.full(x.size, 0.65)]
+        assert a.climb_cap(obs) == 0.0
+        # Extrapolating a distant sloping patch must not invent a ceiling over the drone.
+        x, y = np.meshgrid(np.linspace(4.0, 4.5, 7), np.linspace(-0.3, 0.3, 7))
+        obs.lidar = np.c_[x.ravel(), y.ravel(), (0.6 * x + 0.2).ravel()]
+        assert a.climb_cap(obs) == 1.5
+        # One LiDAR ring on a shaft wall is a line, not a plane: no roof (seed 6 climbed at 0 m/s under 21 m of air).
+        az = np.radians(np.arange(-30, 30, 1.4))
+        ring = lambda r, z: np.c_[r * np.cos(az), r * np.sin(az), np.full(az.size, z)]
+        floor = np.c_[np.linspace(-1, 1, 20), np.zeros(20), np.full(20, -1.0)]
+        obs.lidar = np.vstack([ring(2.7, 1.42), floor])
+        assert a.climb_cap(obs) == 1.5
+        obs.lidar = np.vstack([ring(2.7, 1.42), ring(2.7, 1.80), floor])     # two rings up the same wall
+        assert a.climb_cap(obs) == 1.5
+        obs.lidar = np.vstack([ring(1.96, 1.0), ring(2.6, 1.0), floor])      # two rings on a ceiling 1 m up
+        assert a.climb_cap(obs) == 0.0
+        obs.range_down = np.inf
+        obs.lidar = np.array([[1, 0.5, 0], [1, -0.5, 0]])
+        v = safe_velocity(obs, np.array([1.0, 0, -0.1]))
+        assert v[0] == 1.0 and v[2] == -0.1
+        assert safe_velocity(obs, np.array([0., 0., -1.5]))[2] == -0.5
+        obs.lidar_dirs = np.array([[1, 0, 0], [np.cos(np.radians(31)), 0, np.sin(np.radians(31))]])
+        obs.lidar_ranges = np.array([5.0, 5.0])
+        obs.lidar = obs.lidar_dirs * obs.lidar_ranges[:, None]
+        directions = np.array([[1, 0, 0], [np.cos(np.radians(50)), 0, np.sin(np.radians(50))]])
+        free = a.free_ahead(obs, directions)
+        assert free[0] > 4.0 and free[1] == 0.0
+    
+        # A mapped corridor should advance toward its mouth instead of inspecting nearby scan gaps.
+        a.origin, a.shape = np.array([0., -3., -1.]), (40, 12, 12)
+        a.L = np.zeros(a.shape, dtype=np.int8)
+        a.known = np.zeros(a.shape, dtype=bool)
+        a.flown = np.zeros(a.shape, dtype=bool)
+        a.searched = np.zeros(a.shape, dtype=bool)
+        a.known[:25, 3:10, 3:9] = True
+        for z in (2, 9):
+            a.known[:28, 2:11, z] = True
+            a.L[:28, 2:11, z] = 3
+        for y in (2, 10):
+            a.known[:28, y, 2:10] = True
+            a.L[:28, y, 2:10] = 3
+        a.lo, a.hi = np.zeros(3, dtype=int), np.array(a.shape) - 1
+        a.rescue_target = np.array([20., 0., 1.])
+        obs.pos = np.array([1.25, 0.25, 1.25])
+        path, goal, _ = a.plan(obs)
+        assert path and goal[0] > 10.0
+        a.spent_regions = [np.array([12.0, 0.25, -10.0])]
+        path, goal, _ = a.plan(obs)
+        assert path and goal[0] > 10.0  # another level is still available to explore
+        a.spent_regions = []
+        hint = a.rescue_target.copy()
+        a.rescue_target = np.array([10.0, 0.25, 0.25])  # occupied floor voxel
+        path, goal, _ = a.plan(obs)
+        assert path and np.linalg.norm(goal - a.rescue_target) < 1.0
+        a.searching = True
+        a.searched[:23] = True
+        path, goal, _ = a.plan(obs)
+        assert path and goal[0] > 11.5  # search ground beyond the camera-covered neighbourhood
+        a.searching = False
+        a.searched[:] = False
+        a.rescue_target = hint
+        y, z = np.meshgrid(np.arange(-1.75, 2.26, 0.25), np.arange(0.25, 3.76, 0.25))
+        wall = np.c_[np.full(y.size, 6.0), y.ravel(), z.ravel()]
+        a.surface = {tuple(p): (p, 2, a.tick) for p in wall}
+        path, _, _ = a.plan(obs)
+        assert not path or max(p[0] for p in path) < 6.0
+        a.tick += 31
+        path, goal, _ = a.plan(obs)
+        assert path and goal[0] > 10.0  # stale surface points must not override current free-space evidence
+        assert a.line_clear(obs.pos, np.array([10., 0.25, 1.25]))
+        points = np.random.default_rng(3).uniform(-3, 3, (1500, 3))
+>       a.icp(points - [0.2, 0.1, 0], a.cloud(points))
+        ^^^^^
+E       AttributeError: 'TeamAgent' object has no attribute 'icp'
+
+tests\test_team1_rescue.py:99: AttributeError
+___________________ test_steep_climb_is_held_to_climb_speed ___________________
+
+    def test_steep_climb_is_held_to_climb_speed():
+        """Up a slope the LiDAR cannot see (over 25 deg), no faster than a straight climb; level flight is free."""
+        obs = SimpleNamespace(roll=0.0, pitch=0.0, yaw=0.0)
+        steep = np.array([2.4, 0.0, 1.6])                                  # 34 deg up at 2.9 m/s (seed 1's flip)
+>       assert np.isclose(np.linalg.norm(Agent.blind_climb(obs, steep)), 1.5)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: TeamAgent.blind_climb() missing 1 required positional argument: 'v'
+
+tests\test_team1_rescue.py:183: TypeError
+=================================== PASSES ====================================
+_____ test_pid_damps_motion_limits_integral_and_trims_the_failed_landing ______
+---------------------------- Captured stdout call -----------------------------
+5 waypoints, return cut at 4 s -> D:\4YEAR\26-2 해킹 및 방어 실습\cave-drone-sim\team1_wip\history\_pytest_tmp\test_pid_damps_motion_limits_i0\route.json
+- generated xml file: D:\4YEAR\26-2 해킹 및 방어 실습\cave-drone-sim\team1_wip\history\pytest_20261208_123242.xml -
+============================ slowest 15 durations =============================
+76.55s call     tests/test_planner_smoke.py::test_planner_enters_the_cave_without_errors
+36.38s call     tests/test_sensors.py::test_odometry_drifts_down_a_degenerate_tunnel_while_hovering
+29.07s call     tests/test_frames.py::test_deskew_moves_returns_onto_the_rock
+28.29s call     tests/test_frames.py::test_observed_attitude_and_lidar_frames
+23.77s call     tests/test_sim.py::test_gusts_push_but_autopilot_holds
+18.56s call     tests/test_sim.py::test_hover_is_stable_and_sensed
+10.62s call     tests/test_frames.py::test_gyro_is_body_frame_and_yaw_rate_sign
+10.46s call     tests/test_sim.py::test_perfect_odometry_matches_truth
+8.70s call     tests/test_sim.py::test_imu_hover_matches_spec
+6.73s call     tests/test_sim.py::test_wall_bump_tips_but_survives
+4.28s call     tests/test_sim.py::test_leaving_the_course_ends_the_run
+4.00s call     tests/test_sim.py::test_fast_wall_impact_crashes
+3.35s call     tests/test_lio.py::test_time_counts_as_degenerate_only_while_a_registration_finds_it_so
+3.11s call     tests/test_sim.py::test_sensors_tilt_and_shapes
+1.84s call     tests/test_sim.py::test_report_rules
+=========================== short test summary info ===========================
+PASSED tests/test_clearance.py::test_tight_by_distance_to_surface
+PASSED tests/test_clearance.py::test_one_sweep_is_not_rock
+PASSED tests/test_clearance.py::test_new_surface_invalidates_cached_clearance
+PASSED tests/test_clearance.py::test_guard_sees_mapped_rock_out_of_lidar_view
+PASSED tests/test_clearance.py::test_way_back_leads_out_of_the_margin_under_a_ceiling
+PASSED tests/test_clearance.py::test_open_way_leaves_a_dead_end_through_its_mouth
+PASSED tests/test_clearance.py::test_open_way_keeps_the_preferred_way_when_it_is_open_and_drops_it_when_not
+PASSED tests/test_clearance.py::test_measured_clearance_lets_a_margin_voxel_go_only_when_the_rock_is_far_enough[0.6-True]
+PASSED tests/test_clearance.py::test_measured_clearance_lets_a_margin_voxel_go_only_when_the_rock_is_far_enough[0.4-False]
+PASSED tests/test_clearance.py::test_guard_trusts_the_rangefinder_over_mapped_cells_below[10.0-True-True]
+PASSED tests/test_clearance.py::test_guard_trusts_the_rangefinder_over_mapped_cells_below[1.05-True-False]
+PASSED tests/test_clearance.py::test_guard_trusts_the_rangefinder_over_mapped_cells_below[10.0-False-False]
+PASSED tests/test_clearance.py::test_escape_with_no_tube_open_goes_back_where_a_way_out_was_last_open
+PASSED tests/test_clearance.py::test_search_keeps_the_way_to_its_goal_when_a_replan_misses_it
+PASSED tests/test_clearance.py::test_search_does_not_go_back_to_a_frontier_it_gave_up_on
+PASSED tests/test_clearance.py::test_rotor_dust_does_not_put_rock_where_the_drone_is
+PASSED tests/test_clearance.py::test_guard_lets_the_drone_fly_along_a_slot_it_fits_through[0.7-0.0]
+PASSED tests/test_clearance.py::test_guard_lets_the_drone_fly_along_a_slot_it_fits_through[0.7-0.08]
+PASSED tests/test_clearance.py::test_guard_lets_the_drone_fly_along_a_slot_it_fits_through[0.8-0.0]
+PASSED tests/test_clearance.py::test_guard_still_stops_short_of_rock_ahead
+PASSED tests/test_clearance.py::test_sweep_finds_the_way_on_that_leads_away_from_the_goal
+PASSED tests/test_clearance.py::test_a_beam_that_goes_on_clears_the_stale_surface_it_passes
+PASSED tests/test_clearance.py::test_the_way_home_is_planned_no_further_than_the_course_rule_allows
+PASSED tests/test_clearance.py::test_a_climb_that_does_not_happen_maps_the_rock_above_and_stops_the_creep
+PASSED tests/test_flyable.py::test_closest_point_on_triangle_matches_brute_force
+PASSED tests/test_frames.py::test_observed_attitude_and_lidar_frames
+PASSED tests/test_frames.py::test_gyro_is_body_frame_and_yaw_rate_sign
+PASSED tests/test_frames.py::test_deskew_moves_returns_onto_the_rock
+PASSED tests/test_lio.py::test_revisit_pulls_back_onto_the_old_map
+PASSED tests/test_lio.py::test_corridor_axis_is_left_to_the_odometry
+PASSED tests/test_lio.py::test_fresh_ground_is_left_to_the_odometry
+PASSED tests/test_lio.py::test_drift_gate_drops_a_correction_the_odometry_cannot_have_drifted
+PASSED tests/test_lio.py::test_cell_means_stay_in_their_voxel_over_many_dense_sweeps
+PASSED tests/test_lio.py::test_time_counts_as_degenerate_only_while_a_registration_finds_it_so
+PASSED tests/test_lio.py::test_drift_gate_allows_for_the_heading_turning_what_was_flown_since
+PASSED tests/test_planner_smoke.py::test_planner_enters_the_cave_without_errors
+PASSED tests/test_planner_smoke.py::test_search_speed_still_sweeps_every_point_within_the_look_distance
+PASSED tests/test_sensors.py::test_full_lidar_scan_preserves_every_beam
+PASSED tests/test_sensors.py::test_motion_distortion_fires_each_column_from_its_own_pose
+PASSED tests/test_sensors.py::test_dust_follows_beer_lambert_and_only_near_the_floor
+PASSED tests/test_sensors.py::test_degeneracy_flags_the_tunnel_axis
+PASSED tests/test_sensors.py::test_odometry_drifts_down_a_degenerate_tunnel_while_hovering
+PASSED tests/test_sensors.py::test_imu_quantizes_saturates_and_vibrates
+PASSED tests/test_session.py::test_paused_viewer_reconnects_and_resume_reaches_other_viewers
+PASSED tests/test_sim.py::test_graph_reaches_target_size[small]
+PASSED tests/test_sim.py::test_graph_reaches_target_size[medium]
+PASSED tests/test_sim.py::test_graph_reaches_target_size[large]
+PASSED tests/test_sim.py::test_hover_is_stable_and_sensed
+PASSED tests/test_sim.py::test_fast_wall_impact_crashes
+PASSED tests/test_sim.py::test_wall_bump_tips_but_survives
+PASSED tests/test_sim.py::test_perfect_odometry_matches_truth
+PASSED tests/test_sim.py::test_report_rules
+PASSED tests/test_sim.py::test_imu_hover_matches_spec
+PASSED tests/test_sim.py::test_sensors_tilt_and_shapes
+PASSED tests/test_sim.py::test_odom_off_hides_position
+PASSED tests/test_sim.py::test_gusts_push_but_autopilot_holds
+PASSED tests/test_sim.py::test_ceiling_effect_pulls_up
+PASSED tests/test_sim.py::test_speleothems_are_solid
+PASSED tests/test_sim.py::test_rescue_lap_is_timed_from_survivor_to_home_landing
+PASSED tests/test_sim.py::test_leaving_the_course_ends_the_run
+PASSED tests/test_team1_pid.py::test_slide_goes_round_a_rock_edge_that_stops_the_straight_line
+PASSED tests/test_team1_pid.py::test_pid_damps_motion_limits_integral_and_trims_the_failed_landing
+PASSED tests/test_team1_rescue.py::test_rescue_cruise_uses_open_passages
+PASSED tests/test_team1_rescue.py::test_target_is_the_open_middle_of_its_frontier_face
+PASSED tests/test_team1_rescue.py::test_closing_brake_limits_speed_toward_rock_only
+PASSED tests/test_team1_rescue.py::test_scan_cleaning_drops_dust_and_airframe
+PASSED tests/test_team1_rescue.py::test_blind_column_overhead_is_open_until_seen
+PASSED tests/test_team1_rescue.py::test_trail_home_joins_where_it_first_passed
+PASSED tests/test_team1_rescue.py::test_mapped_roof_caps_the_climb_when_the_beams_miss_it
+PASSED tests/test_team1_rescue.py::test_wall_leaning_over_the_climb_brakes_it
+FAILED tests/test_team1_rescue.py::test_rescue_sensor_and_planning_contract
+FAILED tests/test_team1_rescue.py::test_steep_climb_is_held_to_climb_speed - ...
+================== 2 failed, 70 passed in 280.08s (0:04:40) ===================
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+argv[0]=
+exit 1

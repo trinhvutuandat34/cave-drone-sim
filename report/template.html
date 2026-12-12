@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team 1 cave rescue drone: final report</title>
+<style>
+:root { --fg:#1d2733; --mute:#5b6775; --line:#d9e0e8; --bg:#fff; --soft:#f4f7fa; --acc:#1f5fa8; --c0:#8a8a8a; --c1:#1f77b4; --c2:#e8710a; --bad:#c0392b; --ok:#1e8449; }
+* { box-sizing: border-box; }
+body { margin:0; color:var(--fg); background:var(--bg); font:16px/1.6 -apple-system, "Segoe UI", Roboto, "Malgun Gothic", sans-serif; }
+nav { position:sticky; top:0; z-index:10; background:rgba(255,255,255,.96); border-bottom:1px solid var(--line); padding:8px 16px; display:flex; flex-wrap:wrap; gap:4px 14px; font-size:13.5px; }
+nav a { color:var(--acc); text-decoration:none; white-space:nowrap; } nav a:hover { text-decoration:underline; }
+main { max-width:1000px; margin:0 auto; padding:24px 20px 80px; }
+h1 { font-size:2rem; line-height:1.2; margin:.6em 0 .3em; color:#1f3a5f; }
+h2 { font-size:1.5rem; margin:2.2em 0 .5em; padding-top:.4em; border-top:1px solid var(--line); color:#1f3a5f; }
+h3 { font-size:1.15rem; margin:1.6em 0 .3em; color:#1f3a5f; }
+p { margin:.6em 0; } code { font:.88em Consolas, "Cascadia Mono", monospace; background:var(--soft); padding:1px 5px; border-radius:4px; }
+pre { background:#16212d; color:#e6edf3; padding:12px 14px; border-radius:8px; overflow:auto; font:13px/1.5 Consolas, monospace; }
+table { border-collapse:collapse; width:100%; margin:.8em 0; font-size:14px; display:block; overflow-x:auto; }
+th, td { border:1px solid var(--line); padding:5px 9px; text-align:left; vertical-align:top; } th { background:#e9f0f7; } tbody tr:nth-child(even) { background:var(--soft); }
+figure { margin:1.2em 0; text-align:center; } figure img { max-width:100%; height:auto; border:1px solid var(--line); border-radius:6px; background:#fff; }
+figcaption { font-size:13.5px; color:var(--mute); margin-top:4px; }
+.demo { border:1px solid var(--line); border-radius:10px; padding:14px 16px 16px; margin:1.6em 0; background:var(--soft); }
+.demo h4 { margin:0 0 6px; font-size:1.05rem; color:#1f3a5f; } .demo .hint { color:var(--mute); font-size:13.5px; margin:0 0 10px; }
+.row { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin:6px 0; font-size:14px; }
+select, input[type=text], button { font:inherit; font-size:14px; padding:4px 8px; border:1px solid #b9c4d0; border-radius:6px; background:#fff; color:var(--fg); }
+button { cursor:pointer; background:#fff; } button:hover { background:#eef3f8; } button.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+input[type=range] { flex:1 1 220px; min-width:160px; }
+canvas { background:#fff; border:1px solid var(--line); border-radius:6px; max-width:100%; }
+.grid2 { display:grid; grid-template-columns: 300px 1fr; gap:12px; } @media (max-width:760px) { .grid2 { grid-template-columns:1fr; } }
+.kv { display:grid; grid-template-columns: repeat(auto-fit, minmax(120px,1fr)); gap:6px; margin:8px 0; }
+.kv div { background:#fff; border:1px solid var(--line); border-radius:6px; padding:4px 8px; font-size:13px; } .kv b { display:block; font-size:16px; }
+.legend span { display:inline-flex; align-items:center; gap:5px; margin-right:12px; font-size:13px; } .legend i { width:12px; height:12px; border-radius:3px; display:inline-block; }
+iframe { width:100%; border:1px solid var(--line); border-radius:8px; background:#0b1020; }
+.tag { display:inline-block; padding:1px 7px; border-radius:10px; font-size:12px; color:#fff; } .tag.acc { background:var(--ok); } .tag.rej { background:var(--bad); } .tag.oth { background:#7f8c8d; }
+.vrow { cursor:pointer; } .vrow td:nth-child(3) { max-width:520px; }
+.cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin:12px 0; }
+.card { border:1px solid var(--line); border-radius:10px; padding:10px 14px; background:#fff; } .card b { font-size:1.5rem; display:block; color:#1f3a5f; } .card span { color:var(--mute); font-size:13.5px; }
+.foot { margin-top:60px; color:var(--mute); font-size:13px; border-top:1px solid var(--line); padding-top:10px; }
+</style>
+</head>
+<body>
+<nav>
+<a href="#s1">Summary</a><a href="#s2">Task</a><a href="#s3">Agent</a><a href="#s4">SLAM</a><a href="#s5">Results</a><a href="#s6">Four questions</a><a href="#s7">History</a><a href="#s8">Limits</a><a href="#s9">Reproduce</a><a href="#s10">Files</a><a href="#appx">Appendix</a>
+</nav>
+<main>
+/*BODY*/
+<div class="foot">Generated from <code>report/FINAL_REPORT.md</code> by <code>report/build_html.py</code> on 2026-12-12. The Markdown file and the Word file carry the same text. Demonstrations in this page read the data embedded below; nothing is fetched.</div>
+</main>
+<script>
+const DATA = /*DATA*/;
+const COL = {"7d87055":"#8a8a8a","cfeb459b":"#1f77b4","944818d4":"#e8710a","273e7238":"#7b3fa0"};
+const AGENTS = ["7d87055","cfeb459b","944818d4","273e7238"];
+const NOTE = {"7d87055":"no SLAM, baseline","cfeb459b":"SLAM, safe reference","944818d4":"SLAM, fast reference","273e7238":"SLAM, submitted"};
+const $ = (id) => document.getElementById(id);
+const fmt = (x, d=1) => (x==null||isNaN(x)) ? "n/a" : (+x).toFixed(d);
+
+/* ---------- D1: lap explorer ---------- */
+function lapExplorer() {
+  const root = $("d-laps"); if (!root) return;
+  let kind = "std";
+  const draw = () => {
+    const W = 880, H = 300, L = 44, B = 34, T = 14, R = 10, ymin = 250, ymax = 540;
+    const x = (i) => L + (W - L - R) * (i + 0.5) / 10, y = (v) => T + (H - T - B) * (1 - (v - ymin) / (ymax - ymin));
+    let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#fff;border:1px solid #d9e0e8;border-radius:6px">`;
+    for (let v = 250; v <= 500; v += 50) s += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#e5eaf0"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#5b6775">${v}</text>`;
+    s += `<line x1="${L}" x2="${W-R}" y1="${y(500)}" y2="${y(500)}" stroke="#c0392b" stroke-dasharray="5 3"/><text x="${L+4}" y="${y(500)-4}" font-size="11" fill="#c0392b">course limit 500 s</text>`;
+    s += `<line x1="${L}" x2="${W-R}" y1="${y(300)}" y2="${y(300)}" stroke="#1e8449" stroke-dasharray="2 3"/><text x="${L+4}" y="${y(300)+13}" font-size="11" fill="#1e8449">team target 300 s</text>`;
+    const bw = 17;
+    AGENTS.forEach((a, k) => {
+      for (let sd = 0; sd < 10; sd++) {
+        const r = DATA.runs.find(q => q.agent === a && q.kind === kind && q.seed === sd); if (!r) continue;
+        const xx = x(sd) + (k - (AGENTS.length - 1) / 2) * (bw + 2) - bw / 2;
+        s += `<rect class="bar" data-id="${r.id}" x="${xx}" y="${y(r.lap)}" width="${bw}" height="${y(ymin) - y(r.lap)}" fill="${COL[a]}"><title>${a} seed ${sd}: lap ${fmt(r.lap)} s, rescued ${fmt(r.rescued)} s, worst hit ${fmt(r.hit,2)} m/s</title></rect>`;
+      }
+    });
+    for (let sd = 0; sd < 10; sd++) s += `<text x="${x(sd)}" y="${H-12}" text-anchor="middle" font-size="12" fill="#5b6775">seed ${sd}</text>`;
+    s += "</svg>";
+    $("lap-svg").innerHTML = s;
+    $("lap-svg").querySelectorAll(".bar").forEach(b => b.addEventListener("click", () => { loadRun(b.dataset.id); location.hash = "#d-replay"; }));
+    let t = `<table><thead><tr><th></th><th>median lap</th><th>mean lap</th><th>fastest</th><th>slowest</th><th>median rescue</th><th>worst hit (m/s)</th><th>median landing (m)</th></tr></thead><tbody>`;
+    AGENTS.forEach(a => {
+      const rs = DATA.runs.filter(q => q.agent === a && q.kind === kind && q.seed < 10); const L2 = rs.map(q => q.lap).sort((p, q) => p - q);
+      const med = (v) => { v = v.slice().sort((p, q) => p - q); const n = v.length; return n % 2 ? v[(n-1)/2] : (v[n/2-1] + v[n/2]) / 2; };
+      t += `<tr><td><i style="background:${COL[a]};display:inline-block;width:10px;height:10px;border-radius:2px"></i> ${a} <small>(${NOTE[a]})</small></td><td>${fmt(med(L2))}</td><td>${fmt(L2.reduce((p,q)=>p+q,0)/L2.length)}</td><td>${fmt(L2[0])}</td><td>${fmt(L2[L2.length-1])}</td><td>${fmt(med(rs.map(q=>q.rescued)))}</td><td>${fmt(Math.max(...rs.map(q=>q.hit)),2)}</td><td>${fmt(med(rs.map(q=>q.land)),2)}</td></tr>`;
+    });
+    $("lap-table").innerHTML = t + "</tbody></table>";
+  };
+  root.querySelectorAll("button[data-kind]").forEach(b => b.addEventListener("click", () => { kind = b.dataset.kind; root.querySelectorAll("button[data-kind]").forEach(x => x.classList.toggle("on", x === b)); draw(); }));
+  draw();
+}
+
+/* ---------- D2: flight replay ---------- */
+let cur = null, tNow = 0, timer = null, speedX = 8;
+function fillSelectors() {
+  const sa = $("r-agent"), sk = $("r-kind"), ss = $("r-seed"); if (!sa) return;
+  AGENTS.forEach(a => sa.add(new Option(a + " (" + NOTE[a] + ")", a)));
+  sk.add(new Option("standard hint", "std")); sk.add(new Option("20 m hint error", "e20"));
+  for (let i = 0; i < 14; i++) ss.add(new Option("seed " + i, i));
+  sa.value = "273e7238"; sk.value = "std"; ss.value = 3;
+  const go = () => { const r = DATA.runs.find(q => q.agent === sa.value && q.kind === sk.value && q.seed === +ss.value); if (r) loadRun(r.id); else $("r-info").textContent = "no run stored for this combination"; };
+  [sa, sk, ss].forEach(e => e.addEventListener("change", go));
+  $("r-play").addEventListener("click", () => { timer ? stop() : play(); });
+  $("r-speed").addEventListener("change", (e) => speedX = +e.target.value);
+  $("r-scrub").addEventListener("input", (e) => { tNow = +e.target.value; render(); });
+  go();
+}
+function loadRun(id) {
+  const r = DATA.runs.find(q => q.id === id); if (!r) return; cur = r; stop();
+  $("r-agent").value = r.agent; $("r-kind").value = r.kind; $("r-seed").value = r.seed;
+  r.dist = [0]; for (let i = 1; i < r.tr.length; i++) { const a = r.tr[i-1], b = r.tr[i]; r.dist.push(r.dist[i-1] + Math.hypot(b[0]-a[0], b[1]-a[1], b[2]-a[2])); }
+  $("r-scrub").max = r.tr.length - 1; tNow = 0; render();
+  $("r-info").innerHTML = `${r.agent}, ${r.kind === "std" ? "standard hint" : "20 m hint error"}, seed ${r.seed}: lap <b>${fmt(r.lap)} s</b>, rescued at ${fmt(r.rescued)} s, worst hit ${fmt(r.hit,2)} m/s, landed ${fmt(r.land,2)} m from base, ${r.coll} contact${r.coll===1?"":"s"}.`;
+}
+function play() { if (!cur) return; $("r-play").textContent = "Pause"; $("r-play").classList.add("on"); if (tNow >= cur.tr.length - 1) tNow = 0; let last = performance.now();
+  timer = setInterval(() => { const n = performance.now(); tNow += (n - last) / 1000 * speedX; last = n; if (tNow >= cur.tr.length - 1) { tNow = cur.tr.length - 1; stop(); } render(); }, 40); }
+function stop() { clearInterval(timer); timer = null; const b = $("r-play"); if (b) { b.textContent = "Play"; b.classList.remove("on"); } }
+function interp(arr, t) { const i = Math.min(Math.floor(t), arr.length - 2), f = t - i, a = arr[i], b = arr[i+1]; return Array.isArray(a) ? a.map((v, k) => v + (b[k] - v) * f) : (a == null || b == null ? null : a + (b - a) * f); }
+function render() {
+  if (!cur) return; const r = cur, t = Math.max(0, Math.min(tNow, r.tr.length - 1.001)); $("r-scrub").value = tNow;
+  const p = interp(r.tr, t), fl = interp(r.fl, t), ce = interp(r.ce, t);
+  const i0 = Math.floor(t), sp = Math.hypot(...r.tr[i0+1].map((v, k) => v - r.tr[i0][k]));
+  const dpos = r.dist[i0], resc = r.rescued;
+  let drift = null, dc = null; if (r.pr && r.pr.length) { let q = r.pr[0]; for (const w of r.pr) if (w[0] <= t) q = w; drift = q[1]; dc = q[2]; }
+  $("r-kv").innerHTML = `<div>time<b>${fmt(t,0)} s</b></div><div>phase<b>${t < resc ? "outbound" : "return"}</b></div><div>speed<b>${fmt(sp,1)} m/s</b></div><div>height above floor<b>${fl==null?"n/a":fmt(p[2]-fl,1)+" m"}</b></div><div>flown<b>${fmt(dpos,0)} m</b></div><div>odometry error<b>${drift==null?"n/a":fmt(drift,2)+" m"}</b></div><div>corrected error<b>${dc==null?"n/a":fmt(dc,2)+" m"}</b></div>`;
+  drawTop(r, t, p); drawSide(r, t);
+}
+function bounds() { if (bounds.b) return bounds.b; let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; DATA.runs.forEach(r => r.tr.forEach(q => { x0=Math.min(x0,q[0]); x1=Math.max(x1,q[0]); y0=Math.min(y0,q[1]); y1=Math.max(y1,q[1]); })); return bounds.b = [x0-8, x1+8, y0-12, y1+12]; }
+function drawTop(r, t, p) {
+  const c = $("c-top"), g = c.getContext("2d"), W = c.width, H = c.height, [x0, x1, y0, y1] = bounds();
+  const s = Math.min((W - 20) / (x1 - x0), (H - 20) / (y1 - y0)), ox = 10 - x0 * s, oy = 10 + y1 * s, X = (x) => ox + x * s, Y = (y) => oy - y * s;
+  g.clearRect(0, 0, W, H);
+  g.strokeStyle = "rgba(120,140,160,.22)"; g.lineWidth = 1;
+  DATA.runs.filter(q => q.agent === r.agent).forEach(q => { g.beginPath(); q.tr.forEach((a, i) => i ? g.lineTo(X(a[0]), Y(a[1])) : g.moveTo(X(a[0]), Y(a[1]))); g.stroke(); });
+  const resc = r.rescued, n = Math.floor(t) + 1;
+  const seg = (a, b, col) => { g.strokeStyle = col; g.lineWidth = 2.2; g.beginPath(); for (let i = a; i < b; i++) i === a ? g.moveTo(X(r.tr[i][0]), Y(r.tr[i][1])) : g.lineTo(X(r.tr[i][0]), Y(r.tr[i][1])); g.lineTo(X(p[0]), Y(p[1])); if (b > a) g.stroke(); };
+  seg(0, Math.min(n, Math.floor(resc) + 1), "#1f77b4"); if (t > resc) seg(Math.floor(resc), n, "#e8710a");
+  g.fillStyle = "#000"; g.beginPath(); g.arc(X(0), Y(0), 4, 0, 7); g.fill(); g.font = "11px sans-serif"; g.fillText("base", X(0) + 6, Y(0) - 4);
+  g.fillStyle = "#c0392b"; g.font = "15px sans-serif"; g.fillText("★", X(150) - 7, Y(-237.3) + 5); g.font = "11px sans-serif"; g.fillText("survivor", X(150) - 52, Y(-237.3) + 5);
+  g.fillStyle = "#111"; g.beginPath(); g.arc(X(p[0]), Y(p[1]), 5, 0, 7); g.fill();
+}
+function drawSide(r, t) {
+  const c = $("c-side"), g = c.getContext("2d"), W = c.width, H = c.height, L = 38, B = 22, T = 8, maxd = 1000, zmin = -1, zmax = 36;
+  const X = (d) => L + (W - L - 8) * d / maxd, Y = (z) => T + (H - T - B) * (1 - (z - zmin) / (zmax - zmin));
+  g.clearRect(0, 0, W, H); g.font = "10px sans-serif"; g.fillStyle = "#5b6775"; g.strokeStyle = "#e5eaf0"; g.lineWidth = 1;
+  for (let z = 0; z <= 35; z += 5) { g.beginPath(); g.moveTo(L, Y(z)); g.lineTo(W - 8, Y(z)); g.stroke(); g.fillText(z, 8, Y(z) + 3); }
+  for (let d = 0; d <= 1000; d += 200) g.fillText(d + " m", X(d) - 10, H - 6);
+  g.fillStyle = "#e1e5ea"; g.beginPath(); let first = true;
+  r.tr.forEach((q, i) => { if (r.ce[i] != null) { first ? g.moveTo(X(r.dist[i]), Y(r.ce[i])) : g.lineTo(X(r.dist[i]), Y(r.ce[i])); first = false; } });
+  for (let i = r.tr.length - 1; i >= 0; i--) if (r.fl[i] != null) g.lineTo(X(r.dist[i]), Y(r.fl[i])); g.closePath(); g.fill();
+  const xr = X(r.dist[Math.min(Math.floor(r.rescued), r.dist.length - 1)]); g.strokeStyle = "#c0392b"; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(xr, T); g.lineTo(xr, H - B); g.stroke(); g.setLineDash([]); g.fillStyle = "#c0392b"; g.fillText("rescue", xr + 4, T + 10);
+  g.strokeStyle = "#1f77b4"; g.lineWidth = 2; g.beginPath(); const n = Math.floor(t); for (let i = 0; i <= n; i++) i ? g.lineTo(X(r.dist[i]), Y(r.tr[i][2])) : g.moveTo(X(r.dist[i]), Y(r.tr[i][2]));
+  const p = interp(r.tr, t), dd = r.dist[n] + (r.dist[Math.min(n+1, r.dist.length-1)] - r.dist[n]) * (t - n); g.lineTo(X(dd), Y(p[2])); g.stroke();
+  g.fillStyle = "#111"; g.beginPath(); g.arc(X(dd), Y(p[2]), 4.5, 0, 7); g.fill();
+  g.fillStyle = "#5b6775"; g.fillText("z (m)", L + 6, 12);
+}
+
+/* ---------- D3: speed vs error ---------- */
+function speedExplorer() {
+  const root = $("d-speed"); if (!root) return; let metric = "growth";
+  const draw = () => {
+    const c = $("c-speed"), g = c.getContext("2d"), W = c.width, H = c.height, L = 54, B = 36, T = 12, R = 12;
+    const ymax = metric === "growth" ? 25 : 4, ymin = metric === "growth" ? -10 : 0, X = (v) => L + (W - L - R) * v / 3.2, Y = (v) => T + (H - T - B) * (1 - (v - ymin) / (ymax - ymin));
+    g.clearRect(0, 0, W, H); g.font = "11px sans-serif"; g.fillStyle = "#5b6775"; g.strokeStyle = "#e5eaf0";
+    for (let v = 0; v <= 3; v += 0.5) { g.beginPath(); g.moveTo(X(v), T); g.lineTo(X(v), H - B); g.stroke(); g.fillText(v.toFixed(1), X(v) - 8, H - B + 14); }
+    const st = metric === "growth" ? 5 : 1; for (let v = Math.ceil(ymin / st) * st; v <= ymax; v += st) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke(); g.fillText(v, 14, Y(v) + 4); }
+    g.fillText("mean speed in a 10 s window (m/s)", W / 2 - 80, H - 6); g.save(); g.translate(12, H / 2 + 60); g.rotate(-Math.PI / 2); g.fillText(metric === "growth" ? "raw odometry error added (mm per m flown)" : "corrected-frame error (m)", 0, 0); g.restore();
+    AGENTS.forEach(a => { if (!$("sp-" + a).checked) return; const w = DATA.win[a]; g.fillStyle = COL[a] + "55";
+      w.forEach(q => { const v = metric === "growth" ? q[1] : q[2]; if (v < ymin || v > ymax) return; g.beginPath(); g.arc(X(q[0]), Y(v), 2.4, 0, 7); g.fill(); });
+      const bins = [0, 1.5, 2, 2.5, 2.9, 3.2]; g.strokeStyle = COL[a]; g.lineWidth = 2.5; g.beginPath(); let started = false; const info = [];
+      for (let k = 0; k < bins.length - 1; k++) { const vs = w.filter(q => q[0] >= bins[k] && q[0] < bins[k+1]).map(q => metric === "growth" ? q[1] : q[2]).sort((p, q) => p - q); if (vs.length < 5) continue; const m = vs[Math.floor(vs.length / 2)], xm = X((bins[k] + Math.min(bins[k+1], 3.05)) / 2); started ? g.lineTo(xm, Y(m)) : g.moveTo(xm, Y(m)); started = true; info.push(fmt(m, metric === "growth" ? 1 : 2)); }
+      g.stroke(); g.lineWidth = 1; });
+  };
+  root.querySelectorAll("button[data-m]").forEach(b => b.addEventListener("click", () => { metric = b.dataset.m; root.querySelectorAll("button[data-m]").forEach(x => x.classList.toggle("on", x === b)); draw(); }));
+  AGENTS.forEach(a => $("sp-" + a).addEventListener("change", draw)); draw();
+}
+
+/* ---------- D4: version ledger ---------- */
+function versions() {
+  const root = $("d-ver"); if (!root) return; const q = $("v-q"), f = $("v-f"), body = $("v-body");
+  const cls = (v) => /^ACCEPTED|^INSTALLED|^VALIDATED 20\/20/.test(v) ? "acc" : (/REJECTED|FAIL|NOT PROMOTED|NOT ADOPTED/.test(v) ? "rej" : "oth");
+  const draw = () => { const k = q.value.toLowerCase(), c = f.value; let n = 0;
+    body.innerHTML = DATA.ver.filter(r => (c === "all" || cls(r.verdict) === c) && (r.hash + " " + r.label + " " + r.verdict).toLowerCase().includes(k)).map(r => { n++; const v = r.verdict.length > 220 ? r.verdict.slice(0, 220) + "…" : r.verdict;
+      return `<tr class="vrow" title="click to expand" data-full="${r.verdict.replace(/"/g, "&quot;")}"><td><code>${r.hash}</code></td><td>${r.label}</td><td><span class="tag ${cls(r.verdict)}">${cls(r.verdict) === "acc" ? "accepted" : cls(r.verdict) === "rej" ? "rejected" : "other"}</span> ${v}</td><td>${r.runs}</td></tr>`; }).join("");
+    $("v-n").textContent = n + " of " + DATA.ver.length + " versions";
+    body.querySelectorAll(".vrow").forEach(tr => tr.addEventListener("click", () => { const td = tr.children[2]; td.dataset.open = td.dataset.open ? "" : "1"; td.lastChild.textContent = td.dataset.open ? " " + tr.dataset.full : (tr.dataset.full.length > 220 ? " " + tr.dataset.full.slice(0, 220) + "…" : " " + tr.dataset.full); })); };
+  q.addEventListener("input", draw); f.addEventListener("change", draw); draw();
+}
+window.addEventListener("DOMContentLoaded", () => { lapExplorer(); fillSelectors(); speedExplorer(); versions(); });
+</script>
+</body>
+</html>

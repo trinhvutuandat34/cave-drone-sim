@@ -1,0 +1,4 @@
+set KP 2.0
+300 flying
+saved D:\4YEAR\26-2 해킹 및 방어 실습\cave-drone-sim\team1_wip\tel_kp2_s7.npz 3324 ticks {'mission': 'rescue', 'difficulty': '하', 'score': 332.4, 'lap_time_s': 332.4, 'success': True, 'rescued_at_s': {0: 198.2}, 'laps_s': {0: 332.4}, 'artifacts_found': 1, 'artifacts_total': 1, 'returned': [0], 'crashed': [], 'crash_cause': {}, 'collisions': [1], 'worst_hit_ms': [0.36], 'out_of_course': [], 'battery_dead': [], 'coverage': 0.018, 'final_drift_m': [3.4], 'distance_m': [851.5], 'time_s': 332.4}
+argv[0]=
