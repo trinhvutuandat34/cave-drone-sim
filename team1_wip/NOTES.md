@@ -2099,3 +2099,11 @@ If it passes it goes into the combined candidate with the screening's passing sw
 - Stale: report/FINAL_REPORT.md (+ html, docx) and the deck still name cfeb459b as the submitted agent.
 - Scratchpad analysis scripts cited on 12-11 kept with the versions: fin_273e7238/cmp_final.py (per-seed table vs
   944818d4 / cfeb459b / 264ebef8) and smooth.py; lat_7bc8b475/telem_latd.py (PATHX replay) and ptprobe.py.
+
+## 2026-12-13: loose end closed: cb4e87a8 (val_ag) added to the ledger
+- cb4e87a8 = eb7203a3 with AIM_INTERP = True, FLOOR_GUARD = 3.5 as defaults, built 12-09 20:12 in scratchpad val_ag
+  for a 24-run validation. Never run: the screening of the same setting failed at 21:20. Its code was in Temp only;
+  now team1_wip/val_ag_cb4e87a8/team1.py, with a VERSIONS line. Ledger 66 versions, 43 with code; report (md, html,
+  docx) and deck slide 15 updated from 65 / 42. Every other scratchpad worktree's team1.py was already saved.
+- Uncommitted on team1-agent: only team1_wip/*.npz (142 files, 257 MB, local by design, indexed in
+  telemetry_runs.csv / other_npz.csv) and runs_local_backup/route.json (2026-11-02 route, older than runs/route.json).

@@ -212,7 +212,7 @@ The effect. For the submitted agent a 20 m error costs 0.6 s of median lap (318.
 
 ## 7 How we got here
 
-The history ledger in `team1_wip/history/` lists every version of `team1.py`: 65 entries, 42 of them with a stored code copy. Four were accepted: 7d87055 as the first validated agent, cfeb459b, 944818d4 by exception, and 273e7238, which replaced cfeb459b as the submitted agent. The others were rejected, superseded, or never run. The run ledger holds 381 evaluator runs, 321 successful. A run is never removed because it failed.
+The history ledger in `team1_wip/history/` lists every version of `team1.py`: 66 entries, 43 of them with a stored code copy. Four were accepted: 7d87055 as the first validated agent, cfeb459b, 944818d4 by exception, and 273e7238, which replaced cfeb459b as the submitted agent. The others were rejected, superseded, or never run. The run ledger holds 381 evaluator runs, 321 successful. A run is never removed because it failed.
 
 The main steps:
 

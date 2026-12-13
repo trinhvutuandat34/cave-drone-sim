@@ -384,7 +384,7 @@ pres.addSection({ title: "The four questions" });
 // 14 lessons
 pres.addSection({ title: "Wrap-up" });
 {
-  const s = titled("Wrap-up", "LIGHT", "65 versions tried, 4 accepted");
+  const s = titled("Wrap-up", "LIGHT", "66 versions tried, 4 accepted");
   const t = [
     ["Nov", "PID on a recorded route 528 s; first explorers 650 to 920 s"],
     ["Dec 1-2", "Speed pass: 4 m aim, 3 m/s cap, dust filter, shaft column. Median 320.6 s, 20 of 20"],
@@ -411,7 +411,7 @@ pres.addSection({ title: "Wrap-up" });
     text(s, r[0], x + 0.25, ly + 0.15, lw - 0.5, 0.4, { fontSize: 17, bold: true, color: C.accent1 });
     text(s, r[1], x + 0.25, ly + 0.62, lw - 0.5, 1.4, { fontSize: 14, color: C.background1 });
   });
-  s.addNotes("The ledger lists every version of team1.py, rejected ones included: 65 entries, 42 of them with a stored code copy, 4 accepted. Early on a PID agent flew a recorded route in 528 s and the first map-based explorers took 650 to 920 s. The December 1 to 2 speed pass reached a 320.6 s median with 20 of 20 successes, no SLAM. The lap-time push that followed tried eight controller and planner changes; five produced hits of 1.24 to 1.44 m/s because a faster route led into a tall chamber where the roof cannot be seen and ceiling suction pinned the drone. SLAM was then required, so we rebuilt on top of it: roof rules, a landing bench on which eight rules failed, and the acceptance gates. cfeb459b passed them; 944818d4 was faster but failed two; the last round of changes on top of them, ending in 273e7238, kept the speed and passed every gate. Lessons: a change that helps on two seeds usually does nothing on twenty; the failures were roof, shaft and landing, not mapping; fixed gates kept us honest.");
+  s.addNotes("The ledger lists every version of team1.py, rejected ones included: 66 entries, 43 of them with a stored code copy, 4 accepted. Early on a PID agent flew a recorded route in 528 s and the first map-based explorers took 650 to 920 s. The December 1 to 2 speed pass reached a 320.6 s median with 20 of 20 successes, no SLAM. The lap-time push that followed tried eight controller and planner changes; five produced hits of 1.24 to 1.44 m/s because a faster route led into a tall chamber where the roof cannot be seen and ceiling suction pinned the drone. SLAM was then required, so we rebuilt on top of it: roof rules, a landing bench on which eight rules failed, and the acceptance gates. cfeb459b passed them; 944818d4 was faster but failed two; the last round of changes on top of them, ending in 273e7238, kept the speed and passed every gate. Lessons: a change that helps on two seeds usually does nothing on twenty; the failures were roof, shaft and landing, not mapping; fixed gates kept us honest.");
 }
 // 15 limits
 {
