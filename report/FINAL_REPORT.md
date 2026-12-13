@@ -1,8 +1,8 @@
 # Team 1 cave rescue drone: final report
 
-Course project, cave drone simulator, map `rescue_easy`. Report date 2026-12-12. Code and slides are due 2026-12-18, the talk is on 2026-12-21.
+Course project, cave drone simulator, map `rescue_easy`. Report date 2026-12-14. Code and slides are due 2026-12-18, the talk is on 2026-12-21.
 
-Submitted agent: `agents/team1.py`, version 273e7238 (SLAM). Two earlier SLAM versions serve as references: cfeb459b, the safe reference (submitted until 2026-12-12), and 944818d4, the fast reference. Comparison baseline: 7d87055, an earlier agent without SLAM.
+Submitted agent: `agents/team1.py`, version 273e7238 (SLAM). The file itself hashes to bf7a1d79: 273e7238 with its helper renamed to `agents/team1_flight_control.py`, since the course takes only helper files with the team prefix. Repeated on 2026-12-14 in a clean copy of the instructor's repository, its 24 validation runs are identical to those of 273e7238. Two earlier SLAM versions serve as references: cfeb459b, the safe reference (submitted until 2026-12-12), and 944818d4, the fast reference. Comparison baseline: 7d87055, an earlier agent without SLAM.
 
 Contents: 1 Summary, 2 Task, 3 Agent, 4 SLAM, 5 Results, 6 The four questions, 7 How we got here, 8 Limits, 9 Reproduce, 10 Files, Appendix.
 
@@ -212,7 +212,7 @@ The effect. For the submitted agent a 20 m error costs 0.6 s of median lap (318.
 
 ## 7 How we got here
 
-The history ledger in `team1_wip/history/` lists every version of `team1.py`: 66 entries, 43 of them with a stored code copy. Four were accepted: 7d87055 as the first validated agent, cfeb459b, 944818d4 by exception, and 273e7238, which replaced cfeb459b as the submitted agent. The others were rejected, superseded, or never run. The run ledger holds 381 evaluator runs, 321 successful. A run is never removed because it failed.
+The history ledger in `team1_wip/history/` lists every version of `team1.py`: 67 entries, 44 of them with a stored code copy. Four were accepted: 7d87055 as the first validated agent, cfeb459b, 944818d4 by exception, and 273e7238, which replaced cfeb459b as the submitted agent. The last entry, bf7a1d79, is 273e7238 with the helper renamed and flies the same. The others were rejected, superseded, or never run. The run ledger holds 405 evaluator runs, 345 successful. A run is never removed because it failed.
 
 The main steps:
 
@@ -276,14 +276,15 @@ python report/make_figures.py
 
 These scripts need numpy, matplotlib and scipy, which the course environment does not carry. We ran them from a separate virtual environment.
 
-The reference agents are kept as files: cfeb459b in `team1_wip/val_lfsf_cfeb459b/team1.py` and 944818d4 in `team1_wip/val_fu_944818d4/team1.py`. Copy one over `agents/team1.py` to fly it.
+The reference agents are kept as files: cfeb459b in `team1_wip/val_lfsf_cfeb459b/team1.py` and 944818d4 in `team1_wip/val_fu_944818d4/team1.py`. To fly one, copy it over `agents/team1.py` and copy `agents/team1_flight_control.py` to `agents/flight_control.py`: the references import the helper under its old name.
 
 ## 10 Files
 
 | path | content |
 |---|---|
-| `agents/team1.py` | the agent (273e7238) |
+| `agents/team1.py` | the agent (273e7238; the file hashes to bf7a1d79, see the top) |
 | `agents/team1_slam.py` | pose-graph SLAM; `python -m agents.team1_slam` runs a self-test |
+| `agents/team1_flight_control.py` | position PID and LiDAR braking used by the agent |
 | `docs/team1.md` | long technical write-up with every pass of the tuning |
 | `docs/diagrams/` | architecture and flight-mode diagrams |
 | `team1_wip/ACCEPTANCE.md` | the gates, fixed before testing, and their amendments |

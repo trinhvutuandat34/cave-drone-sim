@@ -2107,3 +2107,25 @@ If it passes it goes into the combined candidate with the screening's passing sw
   docx) and deck slide 15 updated from 65 / 42. Every other scratchpad worktree's team1.py was already saved.
 - Uncommitted on team1-agent: only team1_wip/*.npz (142 files, 257 MB, local by design, indexed in
   telemetry_runs.csv / other_npz.csv) and runs_local_backup/route.json (2026-11-02 route, older than runs/route.json).
+
+## 2026-12-14 04:46: bf7a1d79 (273e7238 with the helper renamed) revalidated and installed (user: "Yes, rename and rerun")
+- Problem (found 12-13): agents/team1.py (273e7238) imported agents.flight_control, which is neither in origin/main
+  nor named team1_*; the guide (section 8) takes agents/team1.py plus team1_* helpers. A clean origin/main copy plus
+  our team1*.py failed: ModuleNotFoundError: No module named 'agents.flight_control'.
+- Change: git mv agents/flight_control.py agents/team1_flight_control.py (content unchanged, 045129cb); import updated
+  in agents/team1.py (line 32), agents/team1_pid.py, agents/eval_rescue.py (source hash list), tests/test_team1_pid.py
+  and tests/test_team1_rescue.py. agents/team1.py = bf7a1d79 (LF = raw); copy team1_wip/sub_bf7a1d79/team1.py. Left
+  as they are: archived version copies, team1_trials.py / team1_slam_only.py / team1_lookadapt.py, telem.py's FILES
+  list, historic doc lines. pytest: 73 passed (history/pytest_20261213_215842).
+- Rule fixed before the runs: all 24 runs must be the same flights as 273e7238's val_lat (cmp_same.py: score, true
+  and odom trails, every progress row) and gates.py must report no hard-gate failure.
+- Runs: scratchpad clean_submit = git archive origin/main + agents/team1*.py + agents/eval_rescue.py (cavesim, maps
+  and the instructor's agents equal origin/main after CR strip; import check OK); 24 jobs std 0-13, e20 0-9, two at
+  a time, 12-13 22:05 to 12-14 04:46.
+- Result: 24 of 24 identical (cmp_same.py exit 0). gates.py: no hard-gate failure, same numbers as 273e7238 (S1
+  worst 0.89, S2 2 in 2 runs, S3 15 vs 17 p 0.883, S4 max 1.71, S5 0.40 / 0.56, battery min 0.65; std median 318.2,
+  e20 318.8). The progress files are byte-identical to val_lat's, so build_history.py archived only the 24 result
+  files; the progress content is in history/runs under the val_lat names.
+- Ledger: VERSIONS bf7a1d79 (INSTALLED); 273e7238's verdict notes the file was replaced. 67 versions, 44 with code;
+  405 evaluator runs, 345 successful. ACCEPTANCE section 13. Report (md, html, docx) and deck slide 15 updated; report
+  section 9 now says how to fly the reference copies (they import the old helper name).

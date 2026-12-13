@@ -29,7 +29,7 @@ from scipy.spatial import cKDTree
 from skimage.graph import MCP_Geometric
 
 from cavesim.api import Agent, Command, body_rotation
-from agents.flight_control import PID, safe_velocity
+from agents.team1_flight_control import PID, safe_velocity
 from agents.team1_slam import Slam, between, compose
 
 RES = 0.5                                   # m per voxel: resolve the narrow rescue passages

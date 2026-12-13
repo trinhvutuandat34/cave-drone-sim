@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 
 from agents.waypoints import load_log, thin
-from agents.flight_control import PID, safe_velocity
+from agents.team1_flight_control import PID, safe_velocity
 from cavesim.api import Agent, Command, body_rotation
 
 ROOT = Path(__file__).resolve().parents[1]

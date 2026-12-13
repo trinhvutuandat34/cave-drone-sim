@@ -160,3 +160,17 @@ information, not as a gate.
 - agents/team1.py is now 273e7238 and replaces cfeb459b. Unchanged: every gate and threshold, cfeb459b as the safe
   reference and 944818d4 as the fast reference for any later candidate, 7d87055 as the frozen no-SLAM baseline and
   the S3 reference.
+
+## 13. Addendum 2026-12-14: bf7a1d79, the submitted file of 273e7238 (user: "Yes, rename and rerun")
+- The student guide (section 8) takes `agents/<team>.py` plus helper files whose names start with the same prefix.
+  273e7238 imported `agents.flight_control`, which is not in the instructor's repository: in a clean copy of
+  origin/main with our `agents/team1*.py` the agent failed to load (ModuleNotFoundError).
+- Fix: `agents/flight_control.py` renamed to `agents/team1_flight_control.py` (content unchanged, sha256 045129cb),
+  import line changed. agents/team1.py is now bf7a1d79; it differs from 273e7238 only in that line.
+- Section 1 voids a validation on any change, so the 24 runs (std 0-13, e20 0-9) were repeated in a clean copy of
+  origin/main plus only our agents/team1*.py and agents/eval_rescue.py: all 24 flights are identical to 273e7238's
+  (evaluator score, true and odometry trails, every progress row; team1_wip/sub_bf7a1d79/cmp_same.py) and gates.py
+  reports no hard-gate failure. The numbers of section 12 hold for bf7a1d79.
+- Unchanged: every gate and threshold, cfeb459b as the safe reference, 944818d4 as the fast reference, 7d87055 as the
+  no-SLAM baseline. The stored reference copies still import agents.flight_control: to fly one, copy
+  agents/team1_flight_control.py to agents/flight_control.py as well.

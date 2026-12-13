@@ -11,8 +11,9 @@ Follow `.agents/skills/karpathy-guidelines/SKILL.md` on every code change. In th
   like the existing switches. No new helper files unless needed; helpers are named `team1_*`.
 
 ## 3. Surgical changes
-- `agents/team1.py` is the installed, validated agent (273e7238, ACCEPTANCE section 12). Any edit voids its
-  validation. Try changes in a scratchpad worktree, never in this checkout.
+- `agents/team1.py` is the installed, validated agent (bf7a1d79 = 273e7238 with the helper import renamed,
+  ACCEPTANCE sections 12-13). Any edit voids its validation. Try changes in a scratchpad worktree, never in this
+  checkout. The submission is `agents/team1.py` plus `agents/team1_*.py`: import no other agents/ module.
 - `cavesim/` and `maps/` belong to the instructor. Validation runs on the stock simulator
   (`git checkout origin/main -- cavesim` in the worktree).
 - Push only to remote `fork`, never `origin`. Commit and push only with the user's OK.

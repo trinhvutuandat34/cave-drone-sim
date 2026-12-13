@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from agents.flight_control import safe_velocity
+from agents.team1_flight_control import safe_velocity
 from agents.team1_pid import PID, prepare_route, slide
 
 

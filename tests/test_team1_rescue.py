@@ -6,7 +6,7 @@ import numpy as np
 from agents.team1 import Agent
 from agents.team1_slam import Scan, match, rot_z
 from cavesim.api import Detection, Observation
-from agents.flight_control import safe_velocity
+from agents.team1_flight_control import safe_velocity
 
 INFO = {"base": [0, 0, 1.5], "target": [150, -240, 20],
         "lidar_channels": 16, "lidar_azimuth_steps": 256, "lidar_max_range": 35, "n_artifacts": 1}

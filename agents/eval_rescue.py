@@ -32,7 +32,7 @@ def main():
     agent = module.Agent
     # LF-normalised, like the Git blob: a Windows checkout (CRLF) hashes the same as the Mac one.
     sources = {p.name: hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest() for p in
-               [Path(module.__file__), root / "agents/flight_control.py"]}
+               [Path(module.__file__), root / "agents/team1_flight_control.py"]}
     failed = False
     for seed in args.seeds:
         # The error is in the name: two evaluations started in the same second must not share files.
