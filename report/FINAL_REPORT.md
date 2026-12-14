@@ -58,6 +58,8 @@ Speed caps, in the order they matter near rock:
 | map brake | in such a climb, brake for rock the map already holds within 2 m in a 20 degree cone ahead | the LiDAR cannot see it there, but the map saw it earlier |
 | roof guard | descend out of suction when the roof is within 0.8 m | ceiling pull reaches 0.35 g at zero clearance |
 
+Source of an idea: sizing the tube brake's deceleration from the tilt limit comes from the instructor's demo agent vDEMO (`stop_speed()` in `agents/planner.py`, 3.5 m/s², three quarters of g·tan 25°). We took the idea, not the code; our brake formula is the one in the table.
+
 What the submitted version adds to cfeb459b, each change screened alone on paired seeds before it was kept:
 
 - Flown columns (FLOWN_UP). Cells straight above a cell the drone has flown, up to the next rock, count as part of the course in rescue planning. The referee's course test casts rays up and down, and these cells pass it, so the planner may climb a shaft it has entered instead of searching around it.
@@ -231,6 +233,24 @@ Lessons we would give another team:
 - The failures were in the roof, the shaft and the landing, not in mapping. Most contacts above 1.2 m/s happened while climbing into the LiDAR's blind cone.
 - Writing down the acceptance gates before running anything let us reject versions that were faster on average.
 - Check the checking code. The audit we wrote for the LAT screen first used a test that could not fail, then one that flagged rock behind a tunnel ceiling as a violation. We corrected it after the first result, said so in the notes, and let the 24-run validation decide.
+
+### 7.1 Failure cases and their records
+
+Each failure below was found in a stored run, and the same code and seed fly the same lap again (`--seed N`). The probe logs in `runs/diagnostics/` record, every 0.1 s, the true speed, each speed limiter's output and the aim point (`runs/diagnostics/README.md` explains the columns). Result files keep the trail for the viewer's replay (`docs/team1.md`, "Verification status"), and the 92 validation runs replay in this report's HTML page (section 5). The first seven cases are analysed in detail in `docs/team1.md`, "Second pass" and "Third pass".
+
+| case (version, seed) | what the record shows | fix | record |
+|---|---|---|---|
+| flip in the blind cone (first frozen version, std 1) | crash at 156.2 s: after the goal switched at the shaft top, the path climbed at 34° and 2.9 m/s into the cone the LiDAR cannot see; rock showed 1.26 m away, the hit was 1.54 m/s and the drone flipped | steep climbs held to 1.5 m/s (the blind-climb cap) | `runs/diagnostics/seed1_blind_climb_flip.log` |
+| drift hid the hint (second frozen version, std 2) | no rescue by 310 s, when the run was stopped: 9.3 m of odometry drift at the shaft top put the exact hint inside rock, and the drone circled the shaft top from 196 s | a second search trigger, 30 s within 5 m plus 2 percent of the distance flown | `runs/diagnostics/seed2_drifted_hint_no_rescue_progress.jsonl` |
+| hint inside rock (intermediate version, error-20 seed 0) | no rescue, landed at 721 s: the hint lay 17 m above the survivor and the drone hovered 10 m above it, outside the detector's 6 m range, until it gave up at 590 s | search within the stated error, nearest unsurveyed floor first: rescue at 242.7 s | `runs/diagnostics/seed0_err20_before_search_fix.log` and `seed0_err20_after_search_fix.log` |
+| ceiling suction (std 0) | at 87-88 s the roof estimate flickered to none, a climb started, and suction pulled the drone into the roof at 1.75 m/s against a zero climb command | the climb cap also takes the first rock the map holds straight overhead, within 4 m | `runs/diagnostics/seed0_ceiling_suction_hit.log` |
+| leaning shaft wall (std 3) | at 149-150 s the climb cap stayed at 1.5 m/s while the nearest return fell from 1.17 to 0.51 m; wall turbulence took the drone to 2.15 m/s against a 0.9 m/s command, and it hit at 1.75 m/s | the climb brakes to stop 0.8 m short of any return more than 12° above level, and the held-back climb is flown sideways | `runs/diagnostics/seed3_leaning_shaft_wall.log` |
+| out of course in the shaft (std 6) | the drone climbed the blind column past the survivor's level to the roof, was drawn into a crack by ceiling suction and left the course at 269 s | the column stops 1.5 m below any roof the steepest beams report and 1 m above the survivor's level | `runs/diagnostics/seed6_shaft_out_of_course.log` |
+| trail home into the cave (std 6) | at 404 s, 8 m from base, the breadcrumb fallback turned the drone 50 m back into the cave: lap 468.9 s | join the trail at a crumb within 6 m, in clear sight, with the shortest way home | `runs/diagnostics/seed6_trail_back_into_cave.log` |
+| unseen roof in a tall chamber (lap-time variants, 2026-12-04) | at 30-50 s, 8-11 m above the floor, the frontier goal sat under a roof the LiDAR cannot see; the drone climbed at 1-1.5 m/s, saw the roof at about 0.4 m and ceiling suction pinned it: hits of 1.24-1.44 m/s | none: escaping after capture did not work, so the variants were rejected | `team1_wip/REPORT.md`, "Hidden failure mode found" |
+| false roof in the shaft (SLAM only, std 2) | a 1.32 m/s hit in the shaft: side walls 1-2 m away and tilted 40-50° read as a roof 0.3-1 m up | ROOF_BLOCK with a landing hold (d61e8873), later ROOF_CONFIRM | row `tsS_s2.npz` of `team1_wip/history/telemetry_runs.csv`; `team1_wip/NOTES.md`, 2026-12-04 22:15 |
+| low pocket in the search (944818d4, error-20 seed 8) | six in-flight contacts between 160 and 190 s near the shaft floor, while the search reached for a goal in a low pocket; worst 1.38 m/s, lap 418.1 s | none in 944818d4, which fails gates S1 and S2; the submitted agent flew this seed in 307.4 s without a contact | `team1_wip/history/runs/team1_rescue_easy_err20_seed8_20261210_073931.json` |
+| hard touchdown (264ebef8, error-20 seed 6) | a 1.37 m/s touchdown in descend mode; its parent fa3ce59f, with the same landing code, touched down at 0.73 m/s on this seed | none: the touchdown speed follows the floor gusts (the landing bench above); the submitted agent touched down at 0.47 m/s on this seed | `team1_wip/history/runs/team1_rescue_easy_err20_seed6_20261211_063745.json` |
 
 ## 8 Limits
 

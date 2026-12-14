@@ -797,10 +797,13 @@ python -m agents.team1_slam
 python -m pytest tests
 ```
 
+The recorded demo is `report/demo/team1_demo_seed3.mp4`: seed 3 in the viewer, replayed at 3× (1 min 44 s, lap 294.6 s,
+rescue at 164.9 s, the same flight as the validation run). The HTML report plays it in section 9.
+
 Use `C:\Users\user\miniforge3\envs\cave-drone\python.exe` (the PATH python has no numpy). One lap takes about
 15 minutes of wall time; run at most two at once.
 
 Where things are: `agents/team1.py` (agent), `agents/team1_slam.py` (SLAM), `agents/team1_flight_control.py`
 (PID, tube brake), `team1_wip/ACCEPTANCE.md` (gates), `team1_wip/NOTES.md` (dated log),
 `team1_wip/REPORT.md` (every change tested), `team1_wip/history/` (ledgers), `report/FINAL_REPORT.md`,
-`report/final_report.html`, `report/slides/team1_final_presentation.pptx`.
+`report/final_report.html`, `report/slides/team1_final_presentation.pptx`, `report/demo/` (demo video).

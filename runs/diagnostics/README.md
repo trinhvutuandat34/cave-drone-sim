@@ -1,5 +1,8 @@
 # Diagnostic runs (2026-12-01)
 
+Written 2026-12-01 to 02. Here "the final code" and "the final version" mean 7d87055 (agent `0adabf69…`), the
+validated agent of that time and now the no-SLAM baseline, not the submitted SLAM agent 273e7238.
+
 Per-tick logs behind the failure analysis in [`docs/team1.md`](../../docs/team1.md), section
 "Second pass". `probe.py` flies `agents.team1` headless and records, every 0.1 s, the true speed,
 each speed limiter's output, and how far ahead the PID aim point sits and what stopped it

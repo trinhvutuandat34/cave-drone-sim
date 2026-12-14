@@ -412,7 +412,10 @@ restart the validation.
 
 ## Verification status
 
-The final version (agent hash `0adabf69…`, flight control `045129cb…`) was flown once per seed on
+The submitted agent is 273e7238 with SLAM (file hash bf7a1d79), validated on 24 of 24 runs; its
+per-seed results are in `report/FINAL_REPORT.md`, section 5 and appendix A. The tables below
+validate 7d87055, the first validated agent, without SLAM, now the comparison baseline. That
+version (agent hash `0adabf69…`, flight control `045129cb…`) was flown once per seed on
 the course's **unmodified** simulator (`cavesim/` as in the instructor's repository, run on
 Windows), with default noise and disturbances, one drone and LiDAR lite. Commands:
 `python -m agents.eval_rescue --seeds 0 1 2 3 4 5 6 7 8 9` and the same with `--target-error 20`.
@@ -453,10 +456,10 @@ distance is from the stored true trail; contacts include any touchdown bump.
 
 **10/10 pass.** Lap median **348.8 s**, mean 359.5 s (325.3–398.0 s); worst contact 1.17 m/s (a crash needs 2.0 m/s); landing 0.14–1.12 m from base (limit 3 m).
 
-Every final result has `finished: true`, `success: true`, `returned: [0]`, no crash, course
+Every result in these tables has `finished: true`, `success: true`, `returned: [0]`, no crash, course
 departure or exhausted battery. Two earlier frozen versions failed during validation (seed 1
 flipped in the blind cone; seed 2 never searched because drift hid the exact hint) and were fixed,
-items 9 and 10 above; every run in these tables was flown again on the final code.
+items 9 and 10 above; every run in these tables was flown again on 7d87055's code.
 
 ### Previous validated version (fallback)
 
@@ -543,7 +546,7 @@ python -m agents.eval_rescue --seeds 0 1 2 3 4 5 6 7 8 9
 ```
 
 The third-pass diagnostics and ablations ran on this branch's `cavesim/`; they compare variants
-on the same simulator, so the branch changes do not bias them. The final code was first flown on
+on the same simulator, so the branch changes do not bias them. 7d87055's code was first flown on
 this branch's `cavesim/` too: 18 of 18 runs passed (results in
 [`runs/diagnostics/branch_sim/`](../runs/diagnostics/branch_sim/)). Twelve of those laps match the
 unmodified simulator's to the 0.1 s. On the other six the two simulators part ways somewhere
