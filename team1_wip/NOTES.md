@@ -2129,3 +2129,21 @@ If it passes it goes into the combined candidate with the screening's passing sw
 - Ledger: VERSIONS bf7a1d79 (INSTALLED); 273e7238's verdict notes the file was replaced. 67 versions, 44 with code;
   405 evaluator runs, 345 successful. ACCEPTANCE section 13. Report (md, html, docx) and deck slide 15 updated; report
   section 9 now says how to fly the reference copies (they import the old helper name).
+
+## 2026-12-14 17:00: demo video recorded (report/demo/team1_demo_seed3.mp4)
+- Deliverable 3 of the student guide (section 8: one viewer screen recording). Seed 3 of bf7a1d79, standard hint,
+  flown by `cavesim.run --speed 0 --record` in scratchpad clean_submit (stock cavesim and viewer). The first try died
+  when the PC lost power at 11:17 (Kernel-Power 41); the clock came back 4.7 h slow until Windows reset it at 16:15.
+- Rule fixed before the run: the recorded flight must equal validation run team1_rescue_easy_seed3_20261213_224313
+  (score, true and odom trails). Result: identical (lap 294.6 s, rescue 164.9 s, one 0.56 m/s touchdown contact,
+  landing 0.18 m from base; 590 trail points each).
+- Recording: report/demo/capture.py drives a headless Edge on the finished run's viewer with a virtual clock, one JPEG
+  per replay state (3x, 30 fps, 1.5 s still start, 4 s on the result panel); report/demo/encode.py encodes H.264 with
+  WebCodecs and writes the MP4 itself (no ffmpeg on this PC). 3,112 frames, 103.7 s, 1920x1080. Checked by decoding
+  frames at 8 times in Edge (start, entrance, tunnel, cave, rescue, return, landing, result panel).
+- The first capture showed `"difficulty": "하"` on the result panel (Python's json.dumps escapes Korean; the
+  viewer's JSON.stringify does not). capture.py now passes ensure_ascii=False; the re-capture differs only there.
+- Encoded at 2 Mbit/s: 25.4 MiB. 3 Mbit/s gave 38.0 MiB with no visible gain (decoded frames within 0.9 dB PSNR of
+  each other at all 8 check times).
+- docs/team1.md "Recording the demo video" updated (it still had 7d87055's seed 3 numbers); report sections 9 and 10
+  point to the video.

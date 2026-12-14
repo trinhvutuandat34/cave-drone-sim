@@ -255,6 +255,8 @@ Fly the demo seed with the viewer:
 python -m cavesim.run --agent agents.team1 --map rescue_easy --drones 1 --lidar lite --seed 3 --wait
 ```
 
+`report/demo/team1_demo_seed3.mp4` is this flight, recorded from the viewer: lap 294.6 s, the same flight as the validation run (`docs/team1.md`, "Recording the demo video").
+
 Evaluate on the instructor's simulator (a fresh worktree with the unmodified `cavesim/`):
 
 ```
@@ -292,6 +294,7 @@ The reference agents are kept as files: cfeb459b in `team1_wip/val_lfsf_cfeb459b
 | `team1_wip/NOTES.md` | dated log of all work |
 | `team1_wip/history/` | run ledger and version ledger, every run kept |
 | `report/` | this report: Markdown, HTML with demonstrations, Word file, figures, scripts, data |
+| `report/demo/` | demo video `team1_demo_seed3.mp4` (seed 3 in the viewer, 3× replay), its run record and the scripts that made it |
 
 ## Appendix A: per-seed laps (seconds)
 

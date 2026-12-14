@@ -38,18 +38,37 @@ python -m agents.eval_rescue --seeds 0 1 2 3 4 5 6 7 8 9 --target-error 20
 
 ### Recording the demo video
 
-The video has to be recorded by hand; nothing here records the screen. On a machine with no other
-simulation running (each takes a CPU core and about 1 GB):
+The submitted video is `report/demo/team1_demo_seed3.mp4` (1920×1080, 30 fps, 1 min 44 s). It shows seed 3
+of the installed agent, flown by `cavesim.run` on the stock simulator and played back at 3× on the viewer's
+replay bar. The flight matches the validation run exactly: lap 294.6 s against the 318.2 s median of standard
+seeds 0-9, rescue at 164.9 s, no in-flight contact, one 0.56 m/s touchdown, and landing 0.18 m from base.
+The scripts beside the video made it without a screen recorder (Windows with Edge, no ffmpeg needed). Run
+them in a copy with the stock `cavesim/` and `viewer/` (`git checkout origin/main -- cavesim viewer`, as in
+report section 9); this branch changes both:
+
+```bash
+python -m cavesim.run --agent agents.team1 --map rescue_easy --drones 1 --lidar lite --seed 3 --speed 0 --no-browser --record report/demo/demo_seed3.json
+python report/demo/capture.py <frames dir> report/demo/demo_seed3.json    # once the mission is over, while that server stays up
+python report/demo/encode.py <frames dir> report/demo/team1_demo_seed3.mp4
+```
+
+`capture.py` opens the finished run in a headless Edge viewer and saves one frame per replay state (0.1 s of
+sim time). `encode.py` turns the frames into H.264 with the browser's WebCodecs. `demo_seed3.json` is the
+recorded run (score and trails); its score and both trails equal those of validation run
+`team1_wip/history/runs/team1_rescue_easy_seed3_20261213_224313.json`.
+
+To record a run by hand instead, use a machine with no other simulation running (each one takes a CPU core
+and about 1 GB):
 
 1. Start a screen recorder for the browser window (Windows: `Win+Alt+R` with the Xbox Game Bar, or OBS).
-2. Run the seed shown in the demo (seed 3 is a clean lap of the validated version: 311.1 s against the 320.6 s median, no contact, landing 0.55 m from base, and the same lap on both simulator copies; any seed works):
+2. Run the seed shown in the demo (any seed works):
 
    ```bash
    python -m cavesim.run --agent agents.team1 --map rescue_easy --drones 1 --lidar lite --seed 3 --wait --record runs/demo_seed3.json
    ```
 
    The viewer opens at `http://localhost:8000/viewer/?ws=8765`; the mission starts when it connects
-   (`--wait`). It runs at real time (about 311 s) if the machine keeps up; otherwise the viewer's
+   (`--wait`). It runs at real time (about 295 s) if the machine keeps up; otherwise the viewer's
    clock is still simulated time.
 3. Show, in order: the entrance by GPS, the LiDAR map growing in the cave, the shaft climb, the survivor
    detection (rescue time in the panel), the return, and the landing with the final score
