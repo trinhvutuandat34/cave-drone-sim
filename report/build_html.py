@@ -56,6 +56,13 @@ def iframe(path, h, title):
     return f'<iframe title="{title}" style="height:{h}px" srcdoc="{html.escape(src, quote=True)}"></iframe>'
 
 
+VIDEO = "demo/team1_demo_seed3.mp4"   # relative to report/; the player goes under the paragraph that names it
+PLAYER = ('<div class="demo" id="d-video"><h4>Demonstration: demo video</h4>'
+          '<p class="hint">Seed 3 of the submitted agent in the viewer, replayed at 3×. The player loads '
+          f'<code>{VIDEO}</code> from beside this page, so it plays when the page is opened from the repository\'s '
+          '<code>report/</code> folder.</p>'
+          f'<video controls preload="metadata" src="{VIDEO}" style="width:100%;background:#000;border-radius:6px"></video></div>')
+
 blocks = parse_md(open("report/FINAL_REPORT.md", encoding="utf-8").read())
 sections, cur = [], None          # [(h2 key, [html...])]
 head = []
@@ -71,6 +78,8 @@ for i, b in enumerate(blocks):
         body.append(f"<h{b['level']}>{html.escape(b['text'])}</h{b['level']}>")
     elif t == "p":
         body.append(f"<p>{esc_inline(b['text'])}</p>")
+        if VIDEO in b["text"]:
+            body.append(PLAYER)
     elif t in ("ul", "ol"):
         body.append(f"<{t}>" + "".join(f"<li>{esc_inline(x)}</li>" for x in b["items"]) + f"</{t}>")
     elif t == "table":
