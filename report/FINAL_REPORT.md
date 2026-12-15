@@ -19,7 +19,7 @@ The submitted version is the last of a line of changes to cfeb459b. It is as fas
 | 944818d4 (fast reference) | yes | 310.1 s | 329.7 s | 318.8 s | 24 of 24 | 1.38 m/s |
 | 273e7238 (submitted) | yes | 318.2 s | 318.8 s | 317.1 s | 24 of 24 | 0.89 m/s |
 
-A frame breaks at 2.0 m/s, so no run came close to a crash. Over 20 paired seeds against 7d87055, the submitted agent is 25.2 s faster on average and faster on 15 of 20 seeds (one-sided Wilcoxon p 0.0005); cfeb459b is 6.8 s faster (p 0.31) and 944818d4 15.1 s faster (p 0.14). Over all 24 paired runs, 273e7238 is 18.6 s faster than cfeb459b (21 of 24 seeds, p < 0.0001). Against 944818d4 the mean difference is -9.5 s but the median is +0.9 s and it is faster on only 11 of 24 seeds (p 0.24): the same speed, without 944818d4's slow tail and with 2 in-flight contacts instead of 13.
+A frame breaks at 2.0 m/s, and an off-centre hit can flip the drone at less: an early version flipped after a 1.54 m/s hit (section 7.1). The submitted agent's worst hit was 0.89 m/s. Over 20 paired seeds against 7d87055, the submitted agent is 25.2 s faster on average and faster on 15 of 20 seeds (one-sided Wilcoxon p 0.0005); cfeb459b is 6.8 s faster (p 0.31) and 944818d4 15.1 s faster (p 0.14). Over all 24 paired runs, 273e7238 is 18.6 s faster than cfeb459b (21 of 24 seeds, p < 0.0001). Against 944818d4 the mean difference is -9.5 s but the median is +0.9 s and it is faster on only 11 of 24 seeds (p 0.24): the same speed, without 944818d4's slow tail and with 2 in-flight contacts instead of 13.
 
 What SLAM bought is a smaller map error at rescue in the typical case and a near-exact frame at landing. The median corrected position error at rescue was 2.3 m without SLAM and 1.2 m for the submitted agent; the worst was 9.5 m without SLAM and 4.9 m for the submitted agent (section 4).
 
@@ -29,7 +29,7 @@ The map is a DARPA SubT cave tile world. The base sits at (0, 0, 1.5) and the ca
 
 A mission succeeds when the drone gets within 3 m of the survivor with a clear line of sight, then lands within 3 m of the base. The score is the lap time. The agent sees only what the simulator gives it: IMU, a 16-ring LiDAR with 256 columns at 10 Hz, a downward range finder, GPS outside the cave, a survivor detector and a location hint. The simulator adds drifting odometry, LiDAR dropouts, rotor dust, wall turbulence, a ceiling pull and a gust draft. A hard hit of 2.0 m/s or more breaks the frame.
 
-Two hint settings are used. The standard hint gives the survivor position exactly. The 20 m case adds a position error of up to 20 m, which puts the hint inside solid rock on every seed we checked.
+Two hint settings are used. The standard hint gives the survivor position exactly. The 20 m case moves the hint exactly 20 m from the survivor in a random 3D direction, which puts it inside solid rock on every seed we checked.
 
 Every validation run used the instructor's unmodified `cavesim/`, default noise, one drone, LiDAR lite, and the evaluator `python -m agents.eval_rescue`. The agent never reads the map files or the simulator state. Analysis in this report that uses the true cave geometry (section 6) runs offline on stored trails.
 
@@ -44,7 +44,7 @@ Data flows through six stages.
 3. Planning. The planner searches the free cells of the map with a cost that keeps 1.5 m away from rock where the passage allows it. In explore mode the goal is a frontier, scored by travel cost and distance to the survivor hint. Targets sit on the most open cell of a frontier face.
 4. Following. A PID aims at a point 4 m ahead on the path. Speed is the smallest of several caps, listed below.
 5. Survivor. A detection alone is not trusted. The drone approaches within 2 m before turning home, which leaves margin for the referee's 3 m rule. Inside the hint's error ball it sweeps the nearest unsurveyed floor first.
-6. Return and landing. The drone returns over the map, or over its own breadcrumbs if the map has no route. It lands on the base position in the corrected frame and hands the last metre to the simulator's touchdown during a lull in the floor gusts. GPS only checks the landing spot.
+6. Return and landing. The drone returns over the map, or over its own breadcrumbs if the map has no route. It lands on the base position in the corrected frame, flying the descent itself down to a 0.3 m rangefinder reading. Then it hands the touchdown to the simulator when a lull in the floor gusts brings its sideways drift under 0.25 m/s, on reaching the floor, or after 2 s, whichever comes first. GPS only checks the landing spot.
 
 Speed caps, in the order they matter near rock:
 
@@ -202,7 +202,7 @@ Not tested. We have no run with a forced terrain-following or altitude-holding r
 
 ### 6.4 The survivor hint and the 20 m error
 
-The agent is given the survivor's position, either exactly or with an error of up to 20 m. With an exact hint the drone flies to the frontier nearest the hint. With a 20 m error the hint lies inside rock, 6 to 20 m from any flyable space on seeds 0 to 9, so the agent searches.
+The agent is given the survivor's position, either exactly or moved 20 m in a random 3D direction. With an exact hint the drone flies to the frontier nearest the hint. With a 20 m error the hint lies inside rock, 6 to 20 m from any flyable space on seeds 0 to 9, so the agent searches.
 
 The rules in the agent:
 
