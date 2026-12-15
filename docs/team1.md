@@ -52,6 +52,9 @@ python report/demo/capture.py <frames dir> report/demo/demo_seed3.json    # once
 python report/demo/encode.py <frames dir> report/demo/team1_demo_seed3.mp4
 ```
 
+Slide 4 of the deck embeds the same file (`report/slides/build_slides.js`). Its poster frame, shown until Play, is
+the video at 62 s (`python report/slides/make_poster.py`, writes `report/slides/demo_poster.png`).
+
 `capture.py` opens the finished run in a headless Edge viewer and saves one frame per replay state (0.1 s of
 sim time). `encode.py` turns the frames into H.264 with the browser's WebCodecs. `demo_seed3.json` is the
 recorded run (score and trails); its score and both trails equal those of validation run

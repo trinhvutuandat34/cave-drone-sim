@@ -2147,3 +2147,18 @@ If it passes it goes into the combined candidate with the screening's passing sw
   each other at all 8 check times).
 - docs/team1.md "Recording the demo video" updated (it still had 7d87055's seed 3 numbers); report sections 9 and 10
   point to the video.
+
+## 2026-12-15 19:40: demo video added to the deck (user: "add the demo video to the slide deck")
+- New slide 4 (Opening, after the task slide): "Seed 3 from take-off to landing, replayed at 3x". The video is
+  embedded (pptxgenjs addMedia, click to play) beside four stat chips (lap 294.6 s, survivor 164.9 s, one 0.56 m/s
+  touchdown, landed 0.18 m from base), with speaker notes on what to point out. Deck 21 slides, 27.7 MB (was 0.47).
+- Poster frame: report/slides/make_poster.py (headless Edge via report/demo/cdp.py) screenshots the video at 62 s
+  (survivor found, return leg starting) into report/slides/demo_poster.png. Two traps: the stdlib HTTP server
+  ignores Range requests, so the video could not seek (every frame came out at 0.1 s); it now plays from a Blob.
+  requestVideoFrameCallback never fires on a paused video in headless Edge (hung); a 300 ms wait replaces it.
+  The script deletes its Edge profile after each run (~40 MB each; 438 MB left by the first tries, removed).
+- Checks (no PowerPoint or LibreOffice on this PC, so not opened in PowerPoint): embedded ppt/media/media-4-1.mp4 is
+  byte-identical to report/demo/team1_demo_seed3.mp4; cover image = demo_poster.png; slide XML has PowerPoint's
+  videoFile + p14:media pair, zip test clean, python-pptx reads the shape as MEDIA. The 20 old slides and notes are
+  unchanged apart from slide numbers. check_fit.py: 0 issues. FINAL_REPORT is unchanged (it does not list the
+  deck's slides); QA_STUDY_GUIDE Part L and docs/team1.md "Recording the demo video" mention slide 4.

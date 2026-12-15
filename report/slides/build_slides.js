@@ -123,6 +123,19 @@ pres.addSection({ title: "Opening" });
   text(s, "Success: reach within 3 m with a clear line of sight, then land within 3 m of the base. Noise on odometry, LiDAR dropouts, rotor dust, wall turbulence and ceiling pull are all simulated.", M, 6.15, CW, 0.75, { fontSize: 14, color: C.text2 });
   s.addNotes("The map is a DARPA SubT cave tile world. Base at the origin, survivor at x 150, y minus 237, z 20. The route is a long narrow tunnel system, then a vertical shaft of about 18 m. Left figure: ten standard-hint flights of the submitted agent, blue out, orange back. Right figure: height along one flight against the flyable space; the shaft climb sits between 330 and 350 m of flight. The agent only sees IMU, LiDAR, a down range finder, GPS outside, a survivor detector and the hint. We used the instructor's unmodified simulator.");
 }
+// 3b demo video (poster: make_poster.py)
+{
+  const s = titled("Opening", "LIGHT", "Seed 3 from take-off to landing, replayed at 3x");
+  const vw = 8.5, vh = vw * 9 / 16, y = 1.5;
+  s.addMedia({ type: "video", path: path.join(ROOT, "report", "demo", "team1_demo_seed3.mp4"), cover: "data:image/png;base64," + fs.readFileSync(path.join(ROOT, "report", "slides", "demo_poster.png")).toString("base64"), x: M, y, w: vw, h: vh, objectName: "Demo video" });
+  const x = M + vw + 0.25, w = 13.333 - M - x, h = 1.1, g = (vh - 4 * h) / 3;
+  chip(s, "294.6 s", "lap time, limit 500 s", x, y, w, h, "Stat demo lap");
+  chip(s, "164.9 s", "survivor reached", x, y + (h + g), w, h, "Stat demo rescue");
+  chip(s, "0.56 m/s", "one touchdown contact", x, y + 2 * (h + g), w, h, "Stat demo touchdown");
+  chip(s, "0.18 m", "landed from base", x, y + 3 * (h + g), w, h, "Stat demo landing");
+  text(s, "The submitted agent on the stock simulator, recorded in the viewer: the same flight as validation run seed 3. Click the video to play (1 min 44 s). File: report/demo/team1_demo_seed3.mp4.", M, y + vh + 0.12, CW, 0.5, { fontSize: 14, color: C.text2 });
+  s.addNotes("Play the video. It is standard seed 3 of the submitted agent, flown by the instructor's unmodified simulator and recorded from the viewer at three times speed; the flight is identical to validation run seed 3 (same score and trails). Things to point out: the take-off and the tunnel entrance; the drone holding the middle of the passage; the climb up the 18 m shaft, where the props hide the roof from the LiDAR; the survivor found at 164.9 s; the return, 130 s against 165 s on the way out; and the landing 0.18 m from the base. The panel on the left shows the estimated position error. Lap 294.6 s, one low-speed touchdown contact at 0.56 m/s.");
+}
 // 4 architecture
 pres.addSection({ title: "Method" });
 {

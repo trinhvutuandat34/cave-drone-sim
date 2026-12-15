@@ -798,7 +798,8 @@ python -m pytest tests
 ```
 
 The recorded demo is `report/demo/team1_demo_seed3.mp4`: seed 3 in the viewer, replayed at 3× (1 min 44 s, lap 294.6 s,
-rescue at 164.9 s, the same flight as the validation run). The HTML report plays it in section 9.
+rescue at 164.9 s, the same flight as the validation run). The HTML report plays it in section 9, and slide 4 of
+the deck embeds it.
 
 Use `C:\Users\user\miniforge3\envs\cave-drone\python.exe` (the PATH python has no numpy). One lap takes about
 15 minutes of wall time; run at most two at once.
